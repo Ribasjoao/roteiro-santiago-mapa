@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Interativo: Roteiro Santiago (30/12 a 03/01)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS (Sem necessidade de API Key) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Fundo de contingência caso ocorra queda temporária de rede em algum tile */
+        .leaflet-container {
+            background-color: #e2e8f0;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        /* Marcadores customizados no Leaflet */
+        .custom-div-icon {
+            background: transparent;
+            border: none;
+        }
+        .marker-pin {
+            width: 28px;
+            height: 28px;
+            border-radius: 50% 50% 50% 0;
+            position: absolute;
+            transform: rotate(-45deg);
+            left: 50%;
+            top: 50%;
+            margin: -22px 0 0 -14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.35);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        .marker-pin:hover {
+            transform: rotate(-45deg) scale(1.08);
+        }
+        .marker-pin span {
+            transform: rotate(45deg);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 11px;
+        }
+        .home-marker {
+            width: 38px;
+            height: 38px;
+            background: #0f172a;
+            border-radius: 9999px;
+            border: 3px solid #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fbbf24;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.4);
+            margin: -19px 0 0 -19px;
+            font-size: 16px;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -2px rgba(15, 23, 42, 0.05);
+        }
+        .leaflet-popup-content {
+            margin: 12px 14px;
+            font-family: 'Inter', sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Cabeçalho Principal -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 z-20 shadow-xs shrink-0">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-xs shrink-0">
+                    <i data-lucide="map" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                            Roteiro Santiago & Andes <span class="text-indigo-600">(30/12/2026 a 03/01/2027)</span>
+                        </h1>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                            <i data-lucide="shield-check" class="w-3 h-3"></i> ArcGIS • Sem API Key
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-900 shrink-0"></span>
+                        Base: Av. Ricardo Lyon 322, Providencia (-33.4245917, -70.6083379)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Abas de Navegação -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0" id="day-tabs" aria-label="Dias do roteiro">
+            <!-- Injetado via JavaScript -->
+        </nav>
+    </header>
+
+    <!-- Área Principal -->
+    <main class="flex-1 flex flex-col-reverse lg:flex-row overflow-hidden relative">
+
+        <!-- Painel Lateral (Detalhes, Trechos, Paradas e Comparativo) -->
+        <aside class="w-full lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-[54%] lg:h-full z-10 shadow-lg lg:shadow-none">
+            <div id="sidebar-content" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+                <!-- Conteúdo dinâmico via JavaScript -->
+            </div>
+        </aside>
+
+        <!-- Mapa Interativo -->
+        <section class="flex-1 relative h-[46%] lg:h-full bg-slate-200">
+            <div id="map" class="w-full h-full z-0"></div>
+
+            <!-- Badge de Status da Rota no Canto Superior Esquerdo -->
+            <div id="route-status-pill" class="hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-xl shadow-xs border border-slate-200/80 absolute top-4 left-4 z-[1000] text-[11px] font-medium text-slate-600">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="route-status-text">Carregando mapa ArcGIS e rotas...</span>
+            </div>
+
+            <!-- Botão Enquadrar Rota -->
+            <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" class="bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-4 right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <i data-lucide="maximize-2" class="w-4 h-4 text-indigo-600"></i>
+                <span class="hidden sm:inline">Enquadrar Rota</span>
+            </button>
+
+            <!-- Legenda Flutuante -->
+            <div class="hidden sm:flex flex-col gap-1.5 bg-white/95 backdrop-blur-xs p-3 rounded-xl shadow-md border border-slate-200/80 absolute bottom-5 right-5 z-[1000] text-xs max-w-[245px]">
+                <div class="font-bold text-slate-700 border-b border-slate-100 pb-1 flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i> Legenda do Mapa
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-4 h-4 rounded-full bg-slate-900 border-2 border-amber-400 inline-flex items-center justify-center text-[9px] text-amber-400 font-bold shrink-0">★</span>
+                    <span class="text-slate-600 truncate">Hotel: Av. Ricardo Lyon 322</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block shrink-0"></span>
+                    <span class="text-slate-600">Dia 1 (30/12) — Chegada & Centro</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block shrink-0"></span>
+                    <span class="text-slate-600">Dia 2 (31/12) — Andes & Termas</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-amber-500 inline-block shrink-0"></span>
+                    <span class="text-slate-600">Dia 3 (01/01) — Parques Feriado</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-600 inline-block shrink-0"></span>
+                    <span class="text-slate-600">Dia 4 (02/01) — Costanera & Alyan</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-violet-600 inline-block shrink-0"></span>
+                    <span class="text-slate-600">Dia 5 (03/01) — Retorno Aeroporto</span>
+                </div>
+                <div class="pt-1 border-t border-slate-100 text-[10px] text-slate-400">
+                    Mapa: ArcGIS World Street Map • Rotas: OSRM
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <script>
+        // =========================================================================
+        // 1. DADOS DO ROTEIRO E COORDENADAS EXATAS (30/12/2026 a 03/01/2027)
+        // =========================================================================
+        const HOTEL_COORDS = [-33.4245917, -70.6083379];
+        const AIRPORT_COORDS = [-33.3897615, -70.7944022];
+
+        const BASE_HOTEL = {
+            name: "Hospedagem Base — Av. Ricardo Lyon 322",
+            address: "Av. Ricardo Lyon 322, Providencia, Santiago",
+            coords: HOTEL_COORDS,
+            notes: "Base em Providencia (-33.4245917, -70.6083379), a poucos minutos da Estação Los Leones do Metrô, com acesso rápido ao Centro, parques e saídas para os Andes e Pirque."
+        };
+
+        const ITINERARY_DATA = {
+            all: {
+                id: "all",
+                label: "Todos os Dias",
+                shortLabel: "Todos os Dias",
+                color: "#4f46e5",
+                title: "Visão Geral: 5 Dias em Santiago & Andes",
+                subtitle: "30/12/2026 (Chegada) até 03/01/2027 (Retorno ao Aeroporto)",
+                summary: "Mapa consolidado com todos os deslocamentos a partir da Av. Ricardo Lyon 322 (-33.4245917, -70.6083379): Centro Histórico (30/12), Cajón del Maipo, Embalse El Yeso e Termas Valle de Colina (31/12), Parques no feriado (01/01), Costanera e Vinícola Alyan em Pirque (02/01) e retorno ao Aeroporto (03/01)."
+            },
+            day1: {
+                id: "day1",
+                label: "Dia 1 (30/12)",
+                shortLabel: "30/12",
+                color: "#4f46e5",
+                badgeBg: "bg-indigo-100 text-indigo-800",
+                title: "Dia 1 (30/12/2026) — Chegada e Centro Histórico",
+                subtitle: "Aeroporto -> Hospedagem [22,1 km / ~19-35 min] -> Circuito Urbano [~16,4 km]",
+                carVerdict: {
+                    worthIt: false,
+                    badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 1",
+                    reason: "O trajeto do aeroporto até a Av. Ricardo Lyon 322 (22,1 km / ~19–35 min) é simples de transfer oficial, e o circuito urbano (~16,4 km somando idas, metrô e deslocamentos pela região central) concentra pontos muito próximos a pé e bem atendidos pelo metrô, evitando trânsito e estacionamento no centro."
+                },
+                totalStats: {
+                    distance: "22,1 km (Aeroporto) + ~16,4 km (Rota urbana)",
+                    recommendedModal: "Transfer + Metrô / Uber + Caminhada",
+                    estimatedCost: "Transfer (~R$ 75–110) + Urbano (~R$ 25–45)"
+                },
+                routeSequence: [
+                    AIRPORT_COORDS,
+                    HOTEL_COORDS,
+                    [-33.4418656, -70.6619937], // Calle Agustinas
+                    [-33.4334537, -70.6510394], // Mercado Central
+                    [-33.4378192, -70.6504879], // Plaza de Armas / Catedral
+                    [-33.442403, -70.6539274],  // Palacio de la Moneda
+                    [-33.4402778, -70.6433333], // Cerro Santa Lucía
+                    [-33.4384002, -70.6413193]  // Bocanáriz Lastarria
+                ],
+                stops: [
+                    {
+                        step: 1,
+                        time: "Chegada",
+                        name: "Aeroporto Arturo Merino Benítez",
+                        address: "Pudahuel, Santiago (-33.3897615, -70.7944022)",
+                        coords: AIRPORT_COORDS,
+                        desc: "Desembarque em Santiago e início do deslocamento para a hospedagem em Providencia (22,1 km / ~19–35 min)."
+                    },
+                    {
+                        step: 2,
+                        time: "Check-in",
+                        name: "Hospedagem — Av. Ricardo Lyon 322",
+                        address: "Av. Ricardo Lyon 322, Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Ponto base da viagem para deixar bagagens e seguir em direção ao Centro Histórico."
+                    },
+                    {
+                        step: 3,
+                        time: "Tarde",
+                        name: "Calle Agustinas",
+                        address: "Centro, Santiago (-33.4418656, -70.6619937)",
+                        coords: [-33.4418656, -70.6619937],
+                        desc: "Região tradicional de casas de câmbio no centro para trocar Reais por Pesos Chilenos."
+                    },
+                    {
+                        step: 4,
+                        time: "Tarde",
+                        name: "Mercado Central",
+                        address: "San Pablo / Centro (-33.4334537, -70.6510394)",
+                        coords: [-33.4334537, -70.6510394],
+                        desc: "Estrutura histórica em ferro e clássica parada para frutos do mar e culinária chilena."
+                    },
+                    {
+                        step: 5,
+                        time: "Tarde",
+                        name: "Plaza de Armas / Catedral",
+                        address: "Centro Histórico (-33.4378192, -70.6504879)",
+                        coords: [-33.4378192, -70.6504879],
+                        desc: "Marco zero de Santiago, Catedral Metropolitana, entorno histórico e letreiro STGO."
+                    },
+                    {
+                        step: 6,
+                        time: "Fim de Tarde",
+                        name: "Palacio de la Moneda",
+                        address: "Centro Cívico (-33.442403, -70.6539274)",
+                        coords: [-33.442403, -70.6539274],
+                        desc: "Sede do governo chileno e praças cívicas no coração do centro."
+                    },
+                    {
+                        step: 7,
+                        time: "Fim de Tarde",
+                        name: "Cerro Santa Lucía",
+                        address: "Av. Libertador Bernardo O'Higgins (-33.4402778, -70.6433333)",
+                        coords: [-33.4402778, -70.6433333],
+                        desc: "Mirante histórico de Santiago com jardins, escadarias e vista da cidade."
+                    },
+                    {
+                        step: 8,
+                        time: "Noite",
+                        name: "Bocanáriz — Bairro Lastarria",
+                        address: "Lastarria, Santiago (-33.4384002, -70.6413193)",
+                        coords: [-33.4384002, -70.6413193],
+                        desc: "Encerramento do Dia 1 com degustação de vinhos chilenos e jantar no charmoso bairro Lastarria."
+                    }
+                ],
+                legs: [
+                    {
+                        from: "Aeroporto Arturo Merino Benítez",
+                        to: "Hospedagem (Av. Ricardo Lyon 322)",
+                        dist: "22,1 km",
+                        time: "~19 - 35 min",
+                        modal: "Transfer Oficial",
+                        detail: "Ligação direta via autopista urbana até Providencia."
+                    },
+                    {
+                        from: "Hospedagem -> Agustinas -> Mercado -> Plaza -> Moneda -> Santa Lucía -> Bocanáriz",
+                        to: "Rota Urbana Completa (Dia 1)",
+                        dist: "~16,4 km",
+                        time: "Tarde / Noite",
+                        modal: "Metrô / Caminhada / Uber",
+                        detail: "Conecta a base em Providencia aos pontos centrais e Lastarria."
+                    }
+                ]
+            },
+            day2: {
+                id: "day2",
+                label: "Dia 2 (31/12)",
+                shortLabel: "31/12",
+                color: "#059669",
+                badgeBg: "bg-emerald-100 text-emerald-800",
+                title: "Dia 2 (31/12/2026) — Andes de Verão e Retorno",
+                subtitle: "Hospedagem -> San José de Maipo -> Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
+                carVerdict: {
+                    worthIt: false,
+                    badge: "PREFIRA TOUR / AGÊNCIA NO DIA 2",
+                    reason: "A rota de montanha até o Embalse El Yeso e as Termas Valle de Colina tem trechos de estrada de terra/cascalho (rípio), curvas de altitude e trechos sem sinal de celular. Além disso, o passeio costuma incluir piquenique com vinho e o Chile aplica Lei Seca com tolerância zero (0,0 g/L)."
+                },
+                totalStats: {
+                    distance: "~230 km (ida e volta na Cordilheira)",
+                    recommendedModal: "Tour / Agência em Van",
+                    estimatedCost: "Tour Full Day (~R$ 320–420/pessoa)"
+                },
+                routeSequence: [
+                    HOTEL_COORDS,
+                    [-33.6403, -70.3514],  // San José de Maipo
+                    [-33.6795, -70.1058],  // Embalse El Yeso
+                    [-33.5886, -70.0669],  // Termas Valle de Colina
+                    HOTEL_COORDS           // Retorno à Hospedagem
+                ],
+                stops: [
+                    {
+                        step: 1,
+                        time: "Saída",
+                        name: "Hospedagem — Av. Ricardo Lyon 322",
+                        address: "Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Ponto de partida em direção ao Cajón del Maipo e retorno ao fim do passeio."
+                    },
+                    {
+                        step: 2,
+                        time: "Manhã",
+                        name: "San José de Maipo",
+                        address: "Cajón del Maipo (-33.6403, -70.3514)",
+                        coords: [-33.6403, -70.3514],
+                        desc: "Principal vilarejo da região do Cajón del Maipo no caminho de subida aos Andes."
+                    },
+                    {
+                        step: 3,
+                        time: "Manhã / Meio-Dia",
+                        name: "Embalse El Yeso",
+                        address: "Cordilheira dos Andes (-33.6795, -70.1058)",
+                        coords: [-33.6795, -70.1058],
+                        desc: "Lagoa de água azul-turquesa cercada pelas montanhas andinas, ideal para piquenique e vinhos ao ar livre."
+                    },
+                    {
+                        step: 4,
+                        time: "Tarde",
+                        name: "Termas Valle de Colina",
+                        address: "Vale de Colina (-33.5886, -70.0669)",
+                        coords: [-33.5886, -70.0669],
+                        desc: "Piscinas naturais de águas termais ao ar livre na região andina (ativa na primavera/verão)."
+                    },
+                    {
+                        step: 5,
+                        time: "Retorno",
+                        name: "Retorno à Hospedagem (Av. Ricardo Lyon 322)",
+                        address: "Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Volta para Providencia para descanso e preparativos da noite de 31/12."
+                    }
+                ],
+                legs: [
+                    {
+                        from: "Hospedagem (Av. Ricardo Lyon 322)",
+                        to: "San José de Maipo",
+                        dist: "~50 km",
+                        time: "~1h10",
+                        modal: "Van de Turismo",
+                        detail: "Subida pelo vale do Rio Maipo rumo à cordilheira."
+                    },
+                    {
+                        from: "San José de Maipo",
+                        to: "Embalse El Yeso",
+                        dist: "~45 km",
+                        time: "~1h15",
+                        modal: "Van de Turismo",
+                        detail: "Estrada de montanha com curvas e trechos de terra/rípio."
+                    },
+                    {
+                        from: "Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
+                        to: "Termas e Retorno a Providencia",
+                        dist: "~135 km (somando volta)",
+                        time: "Restante do dia",
+                        modal: "Van de Turismo",
+                        detail: "Banho termal no vale andino e retorno para a base em Santiago."
+                    }
+                ]
+            },
+            day3: {
+                id: "day3",
+                label: "Dia 3 (01/01)",
+                shortLabel: "01/01",
+                color: "#d97706",
+                badgeBg: "bg-amber-100 text-amber-800",
+                title: "Dia 3 (01/01/2027) — Parques Urbanos (~29,6 km)",
+                subtitle: "Hospedagem -> Cerro San Cristóbal -> Parque Bicentenário -> Parque Araucano",
+                carVerdict: {
+                    worthIt: false,
+                    badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 3",
+                    reason: "O circuito completo soma cerca de 29,6 km entre Providencia, Vitacura e Las Condes. Fazer o dia de Uber e caminhada sai bem mais barato que diária + estacionamento em dia de feriado."
+                },
+                totalStats: {
+                    distance: "~29,6 km (circuito de parques)",
+                    recommendedModal: "Uber entre parques + Caminhada",
+                    estimatedCost: "~R$ 75–95 em corridas de Uber"
+                },
+                routeSequence: [
+                    HOTEL_COORDS,
+                    [-33.4202404, -70.6313749], // Cerro San Cristóbal
+                    [-33.3986278, -70.6024804], // Parque Bicentenário
+                    [-33.4022043, -70.5724892]  // Parque Araucano
+                ],
+                stops: [
+                    {
+                        step: 1,
+                        time: "Início",
+                        name: "Hospedagem — Av. Ricardo Lyon 322",
+                        address: "Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Saída da base em Providencia rumo ao Parque Metropolitano / Cerro San Cristóbal."
+                    },
+                    {
+                        step: 2,
+                        time: "Manhã",
+                        name: "Cerro San Cristóbal",
+                        address: "Parque Metropolitano (-33.4202404, -70.6313749)",
+                        coords: [-33.4202404, -70.6313749],
+                        desc: "Vista panorâmica de Santiago e dos Andes em um dos maiores parques urbanos da cidade."
+                    },
+                    {
+                        step: 3,
+                        time: "Tarde",
+                        name: "Parque Bicentenário",
+                        address: "Vitacura (-33.3986278, -70.6024804)",
+                        coords: [-33.3986278, -70.6024804],
+                        desc: "Áreas verdes, lagoa e passeio tranquilo em Vitacura, ótimo para o feriado de 1º de janeiro."
+                    },
+                    {
+                        step: 4,
+                        time: "Fim de Tarde / Noite",
+                        name: "Parque Araucano",
+                        address: "Las Condes (-33.4022043, -70.5724892)",
+                        coords: [-33.4022043, -70.5724892],
+                        desc: "Ampla área arborizada em Las Condes para caminhar e relaxar ao ar livre no verão."
+                    }
+                ],
+                legs: [
+                    {
+                        from: "Hospedagem (Av. Ricardo Lyon 322)",
+                        to: "Cerro San Cristóbal -> Parque Bicentenário -> Parque Araucano",
+                        dist: "~29,6 km (circuito)",
+                        time: "Deslocamentos curtos de 8–15 min",
+                        modal: "Uber + Caminhada",
+                        detail: "Liga Providencia ao Cerro San Cristóbal, Vitacura e Las Condes com praticidade."
+                    }
+                ]
+            },
+            day4: {
+                id: "day4",
+                label: "Dia 4 (02/01)",
+                shortLabel: "02/01",
+                color: "#e11d48",
+                badgeBg: "bg-rose-100 text-rose-800",
+                title: "Dia 4 (02/01/2027) — Compras e Vinícola Alyan (~43,9 km)",
+                subtitle: "Hospedagem -> Costanera Center -> Vinícola Alyan Family Wines (Pirque) -> Hospedagem",
+                carVerdict: {
+                    worthIt: false,
+                    badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 4",
+                    reason: "O Costanera Center fica pertinho da hospedagem e o Alyan Sunset em Pirque (~43,9 km no trajeto de ida pela rota do Vale do Maipo) gira em torno de degustação de vinhos e jantar harmonizado. Ir sem dirigir evita qualquer risco com a Lei Seca chilena."
+                },
+                totalStats: {
+                    distance: "~43,9 km (ida a Pirque) + volta à base",
+                    recommendedModal: "Caminhada (Costanera) + Transfer / Uber (Alyan)",
+                    estimatedCost: "Transfer/Tour Alyan (~R$ 220–260/casal)"
+                },
+                routeSequence: [
+                    HOTEL_COORDS,
+                    [-33.4173748, -70.6072617], // Costanera Center
+                    [-33.6932563, -70.5349653], // Vinícola Alyan Family Wines (Pirque)
+                    HOTEL_COORDS                // Retorno à Hospedagem
+                ],
+                stops: [
+                    {
+                        step: 1,
+                        time: "Manhã / Tarde",
+                        name: "Costanera Center",
+                        address: "Providencia (-33.4173748, -70.6072617)",
+                        coords: [-33.4173748, -70.6072617],
+                        desc: "Shopping e complexo comercial próximo à base para compras e mirante."
+                    },
+                    {
+                        step: 2,
+                        time: "Pôr do Sol / Noite",
+                        name: "Vinícola Alyan Family Wines (Pirque)",
+                        address: "Pirque, Vale do Maipo (-33.6932563, -70.5349653)",
+                        coords: [-33.6932563, -70.5349653],
+                        desc: "Experiência Alyan Sunset com degustação de vinhos exclusivos e jantar no Vale do Maipo."
+                    },
+                    {
+                        step: 3,
+                        time: "Retorno",
+                        name: "Retorno à Hospedagem (Av. Ricardo Lyon 322)",
+                        address: "Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Volta tranquila para a hospedagem após o jantar e a degustação."
+                    }
+                ],
+                legs: [
+                    {
+                        from: "Hospedagem (Av. Ricardo Lyon 322)",
+                        to: "Costanera Center",
+                        dist: "~0,9 km",
+                        time: "~12 min a pé",
+                        modal: "Caminhada",
+                        detail: "Acesso super rápido a partir da Av. Ricardo Lyon."
+                    },
+                    {
+                        from: "Hospedagem / Costanera",
+                        to: "Vinícola Alyan Family Wines (Pirque)",
+                        dist: "~43,9 km",
+                        time: "~50 - 60 min",
+                        modal: "Transfer do Passeio / Uber",
+                        detail: "Deslocamento ao sul em direção a Pirque e retorno ao fim da noite."
+                    }
+                ]
+            },
+            day5: {
+                id: "day5",
+                label: "Dia 5 (03/01)",
+                shortLabel: "03/01",
+                color: "#7c3aed",
+                badgeBg: "bg-violet-100 text-violet-800",
+                title: "Dia 5 (03/01/2027) — Retorno ao Aeroporto (22,1 km)",
+                subtitle: "Hospedagem (Av. Ricardo Lyon 322) -> Aeroporto Arturo Merino Benítez",
+                carVerdict: {
+                    worthIt: false,
+                    badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 5",
+                    reason: "Para um voo internacional às 11h00, ir direto de transfer evita perder tempo com abastecimento, fila e vistoria de devolução de veículo."
+                },
+                totalStats: {
+                    distance: "22,1 km",
+                    recommendedModal: "Transfer Agendado (Transvip / Delfos)",
+                    estimatedCost: "~R$ 75–110/pessoa"
+                },
+                routeSequence: [
+                    HOTEL_COORDS,
+                    AIRPORT_COORDS
+                ],
+                stops: [
+                    {
+                        step: 1,
+                        time: "Saída",
+                        name: "Hospedagem — Av. Ricardo Lyon 322",
+                        address: "Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Check-out e saída com antecedência para o voo internacional das 11h00."
+                    },
+                    {
+                        step: 2,
+                        time: "Embarque",
+                        name: "Aeroporto Arturo Merino Benítez",
+                        address: "Pudahuel, Santiago (-33.3897615, -70.7944022)",
+                        coords: AIRPORT_COORDS,
+                        desc: "Chegada ao aeroporto (22,1 km da hospedagem) para despacho, controle migratório e embarque."
+                    }
+                ],
+                legs: [
+                    {
+                        from: "Hospedagem (Av. Ricardo Lyon 322)",
+                        to: "Aeroporto Arturo Merino Benítez",
+                        dist: "22,1 km",
+                        time: "~20 - 35 min",
+                        modal: "Transfer Agendado",
+                        detail: "Trajeto direto do hotel até o terminal de embarque."
+                    }
+                ]
+            },
+            summary: {
+                id: "summary",
+                label: "Carro vs. Sem Carro",
+                shortLabel: "Carro vs. Sem Carro",
+                color: "#0f172a",
+                title: "Carro vs. Sem Carro: Análise Financeira e Prática",
+                subtitle: "Comparativo para 5 dias (30/12/2026 a 03/01/2027) baseado na Av. Ricardo Lyon 322"
+            }
+        };
+
+        // =========================================================================
+        // 2. INICIALIZAÇÃO DO MAPA LEAFLET (ARCGIS SEM API KEY + FALLBACKS)
+        // =========================================================================
+        const map = L.map('map', {
+            zoomControl: true
+        }).setView(HOTEL_COORDS, 12);
+
+        // Servidores ArcGIS públicos sem necessidade de API Key (evita bloqueio 403)
+        // Nota: ArcGIS MapServer usa ordem de parâmetros /{z}/{y}/{x}
+        const TILE_PROVIDERS = [
+            {
+                name: 'ArcGIS World Street Map',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+            },
+            {
+                name: 'ArcGIS World Topo Map',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'
+            },
+            {
+                name: 'ArcGIS World Imagery',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+            }
+        ];
+
+        let activeProviderName = TILE_PROVIDERS[0].name;
+
+        const ResilientArcGisLayer = L.TileLayer.extend({
+            createTile: function (coords, done) {
+                const tile = document.createElement('img');
+                tile.alt = '';
+                tile.setAttribute('role', 'presentation');
+
+                let providerIdx = 0;
+
+                const attemptLoad = () => {
+                    const provider = TILE_PROVIDERS[providerIdx];
+                    tile.src = provider.url
+                        .replace('{z}', coords.z)
+                        .replace('{y}', coords.y)
+                        .replace('{x}', coords.x);
+                };
+
+                tile.onload = () => {
+                    activeProviderName = TILE_PROVIDERS[providerIdx].name;
+                    done(null, tile);
+                };
+
+                tile.onerror = () => {
+                    providerIdx += 1;
+                    if (providerIdx < TILE_PROVIDERS.length) {
+                        attemptLoad();
+                    } else {
+                        // Fallback visual limpo: mantém o tile transparente sobre o grid vetorial
+                        // sem exibir mensagens de erro ou bloqueio
+                        tile.style.visibility = 'hidden';
+                        done(null, tile);
+                    }
+                };
+
+                attemptLoad();
+                return tile;
+            }
+        });
+
+        new ResilientArcGisLayer(TILE_PROVIDERS[0].url, {
+            attribution: 'Tiles &copy; Esri (ArcGIS World Street Map)',
+            maxZoom: 19
+        }).addTo(map);
+
+        const routeLayerGroup = L.layerGroup().addTo(map);
+        let currentTab = 'all';
+        let currentBounds = null;
+        let renderToken = 0;
+
+        // Ícone fixo da hospedagem base
+        const homeIcon = L.divIcon({
+            className: 'custom-div-icon',
+            html: `<div class="home-marker" title="Hospedagem Base: Av. Ricardo Lyon 322">★</div>`,
+            iconSize: [38, 38],
+            iconAnchor: [0, 0]
+        });
+
+        function createStepIcon(number, color) {
+            return L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div class="marker-pin" style="background-color: ${color};"><span>${number}</span></div>`,
+                iconSize: [28, 38],
+                iconAnchor: [0, 0]
+            });
+        }
+
+        // =========================================================================
+        // 3. TRAÇADO DE ROTA REAL VIA OSRM (COM FALLBACK LIMPO EM LINHA CONECTADA)
+        // =========================================================================
+        async function fetchRoadGeometry(points) {
+            if (!points || points.length < 2) return { coords: points || [], isRoad: false };
+
+            const coordString = points.map(p => `${p[1]},${p[0]}`).join(';');
+            const url = `https://router.project-osrm.org/route/v1/driving/${coordString}?overview=full&geometries=geojson`;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3500);
+                const response = await fetch(url, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) throw new Error('OSRM resposta indisponível');
+                const data = await response.json();
+
+                if (data.code === 'Ok' && data.routes && data.routes[0] && data.routes[0].geometry) {
+                    return {
+                        coords: data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]),
+                        isRoad: true
+                    };
+                }
+            } catch (err) {
+                // Fallback imediato e limpo conectando as coordenadas exatas
+            }
+
+            return { coords: points, isRoad: false };
+        }
+
+        async function renderMapForTab(tabId) {
+            const token = ++renderToken;
+            routeLayerGroup.clearLayers();
+            const boundsPoints = [HOTEL_COORDS];
+            const statusTextEl = document.getElementById('route-status-text');
+
+            if (statusTextEl) {
+                statusTextEl.textContent = 'Traçando rotas conectando os pontos...';
+            }
+
+            // Marcador fixo do hotel base
+            const homeMarker = L.marker(HOTEL_COORDS, { icon: homeIcon, zIndexOffset: 1000 })
+                .bindPopup(`
+                    <div class="min-w-[210px]">
+                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 rounded-full mb-1">Hospedagem Base</span>
+                        <h3 class="font-bold text-slate-900 text-sm">${BASE_HOTEL.name}</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${BASE_HOTEL.address}</p>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">${BASE_HOTEL.notes}</p>
+                    </div>
+                `);
+            routeLayerGroup.addLayer(homeMarker);
+
+            const daysToPlot = (tabId === 'all' || tabId === 'summary')
+                ? ['day1', 'day2', 'day3', 'day4', 'day5']
+                : [tabId];
+
+            let anyRoadSuccess = false;
+
+            for (const dKey of daysToPlot) {
+                const day = ITINERARY_DATA[dKey];
+                if (!day || !day.stops) continue;
+
+                day.stops.forEach(stop => {
+                    boundsPoints.push(stop.coords);
+                    const isSameAsHotel = (
+                        Math.abs(stop.coords[0] - HOTEL_COORDS[0]) < 0.00001 &&
+                        Math.abs(stop.coords[1] - HOTEL_COORDS[1]) < 0.00001
+                    );
+
+                    if (!isSameAsHotel) {
+                        const marker = L.marker(stop.coords, {
+                            icon: createStepIcon(stop.step, day.color)
+                        }).bindPopup(`
+                            <div class="min-w-[210px] max-w-[265px]">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full text-white" style="background-color: ${day.color}">
+                                        ${day.shortLabel} • Ponto ${stop.step}
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-sm leading-snug">${stop.name}</h3>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${stop.address}</p>
+                                <p class="text-xs text-slate-700 mt-2 leading-relaxed">${stop.desc}</p>
+                            </div>
+                        `);
+                        routeLayerGroup.addLayer(marker);
+                    }
+                });
+
+                const routeResult = await fetchRoadGeometry(day.routeSequence);
+                if (token !== renderToken) return;
+
+                if (routeResult.isRoad) {
+                    anyRoadSuccess = true;
+                }
+
+                const polyline = L.polyline(routeResult.coords, {
+                    color: day.color,
+                    weight: tabId === 'all' ? 3.5 : 4.5,
+                    opacity: tabId === 'all' ? 0.78 : 0.92,
+                    dashArray: routeResult.isRoad ? null : '7, 6'
+                });
+                routeLayerGroup.addLayer(polyline);
+            }
+
+            if (statusTextEl) {
+                statusTextEl.textContent = anyRoadSuccess
+                    ? `${activeProviderName} • Rotas conectadas (OSRM)`
+                    : `${activeProviderName} • Rotas conectadas entre pontos`;
+            }
+
+            if (boundsPoints.length > 0 && token === renderToken) {
+                currentBounds = L.latLngBounds(boundsPoints);
+                map.fitBounds(currentBounds, { padding: [45, 45], maxZoom: 15 });
+            }
+        }
+
+        function resetCurrentBounds() {
+            if (currentBounds) {
+                map.fitBounds(currentBounds, { padding: [45, 45], maxZoom: 15 });
+            }
+        }
+
+        function focusOnStop(lat, lng) {
+            map.flyTo([lat, lng], 15, { duration: 0.75 });
+        }
+
+        // =========================================================================
+        // 4. RENDERIZAÇÃO DO PAINEL LATERAL
+        // =========================================================================
+        function renderSidebar(tabId) {
+            const container = document.getElementById('sidebar-content');
+
+            if (tabId === 'all') {
+                container.innerHTML = `
+                    <div class="bg-gradient-to-br from-indigo-600 to-slate-900 text-white p-4 rounded-2xl shadow-xs">
+                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-white/15 rounded-full mb-2">Visão Geral • 30/12/2026 a 03/01/2027</span>
+                        <h2 class="text-lg font-bold leading-snug">${ITINERARY_DATA.all.title}</h2>
+                        <p class="text-xs text-indigo-100 mt-1 leading-relaxed">${ITINERARY_DATA.all.summary}</p>
+                    </div>
+
+                    <!-- Destaque Prático Sem API Key e Sem Carro -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <div class="flex items-start gap-3">
+                            <div class="bg-emerald-600 text-white p-2 rounded-xl shrink-0 mt-0.5">
+                                <i data-lucide="compass" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-emerald-950 text-sm">Funciona direto, sem chave e sem precisar de carro</h3>
+                                <p class="text-xs text-emerald-900/90 mt-1 leading-relaxed">
+                                    Partindo da <strong>Av. Ricardo Lyon 322 (Providencia)</strong>, você economiza evitando aluguel de carro na maioria dos dias, evita a <strong>Lei Seca (0,0 g/L)</strong> nas degustações de vinho e não enfrenta trechos de terra/cascalho nos Andes por conta própria.
+                                </p>
+                                <button onclick="selectTab('summary')" type="button" class="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-950 underline cursor-pointer">
+                                    Abrir análise completa: Carro vs. Sem Carro →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Dias -->
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Selecione um dia para ver pontos e trechos</h3>
+                        ${['day1', 'day2', 'day3', 'day4', 'day5'].map(key => {
+                            const d = ITINERARY_DATA[key];
+                            return `
+                                <div onclick="selectTab('${key}')" class="group cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-300 rounded-xl p-3.5 transition">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full ${d.badgeBg}">${d.label}</span>
+                                        <span class="text-[11px] font-semibold text-slate-500">${d.stops.length} pontos</span>
+                                    </div>
+                                    <h4 class="font-bold text-slate-900 text-sm mt-2 group-hover:text-indigo-600 transition">${d.title}</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">${d.subtitle}</p>
+                                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                                        <span class="font-semibold text-slate-700">${d.totalStats.distance}</span>
+                                        <span class="text-indigo-600 font-bold group-hover:translate-x-0.5 transition">Explorar →</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (tabId === 'summary') {
+                container.innerHTML = `
+                    <div class="bg-slate-900 text-white p-4 rounded-2xl">
+                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Análise Financeira & Prática</span>
+                        <h2 class="text-base sm:text-lg font-bold">${ITINERARY_DATA.summary.title}</h2>
+                        <p class="text-xs text-slate-300 mt-1">${ITINERARY_DATA.summary.subtitle}</p>
+                    </div>
+
+                    <!-- Comparativo Financeiro -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-2xl p-3.5">
+                            <div class="flex items-center gap-1.5 text-rose-700 font-bold text-xs uppercase tracking-wider">
+                                <i data-lucide="car" class="w-4 h-4"></i> Alugando Carro
+                            </div>
+                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~R$ 2.150 – R$ 2.650</div>
+                            <p class="text-[11px] text-slate-500">Estimativa total (5 dias / casal)</p>
+                            <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
+                                <li class="flex justify-between gap-2"><span>Diárias + seguro + TAG:</span> <strong>R$ 1.550–1.950</strong></li>
+                                <li class="flex justify-between gap-2"><span>Combustível (Andes/Pirque):</span> <strong>R$ 280–350</strong></li>
+                                <li class="flex justify-between gap-2"><span>Estacionamentos:</span> <strong>R$ 180–220</strong></li>
+                                <li class="flex justify-between gap-2"><span>Termas (2 pax):</span> <strong>~R$ 140</strong></li>
+                            </ul>
+                        </div>
+
+                        <div class="border-2 border-emerald-500 bg-emerald-50/40 rounded-2xl p-3.5 relative">
+                            <span class="absolute -top-2.5 right-3 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">MAIS VANTAJOSO</span>
+                            <div class="flex items-center gap-1.5 text-emerald-700 font-bold text-xs uppercase tracking-wider">
+                                <i data-lucide="wallet" class="w-4 h-4"></i> Sem Carro (Tours/Apps)
+                            </div>
+                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~R$ 1.350 – R$ 1.650</div>
+                            <p class="text-[11px] text-slate-500">Estimativa total (5 dias / casal)</p>
+                            <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
+                                <li class="flex justify-between gap-2"><span>Transfers Aeroporto (ida/volta):</span> <strong>R$ 300–400</strong></li>
+                                <li class="flex justify-between gap-2"><span>Andes + Termas (2 pax):</span> <strong>R$ 680–820</strong></li>
+                                <li class="flex justify-between gap-2"><span>Alyan Sunset / Pirque:</span> <strong>R$ 220–260</strong></li>
+                                <li class="flex justify-between gap-2"><span>Uber + Metrô urbano:</span> <strong>R$ 150–175</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Pontos Críticos -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Fatores decisivos na prática</h3>
+
+                        <div class="p-3 bg-amber-50 border border-amber-200/80 rounded-xl text-xs text-amber-950">
+                            <div class="font-bold flex items-center gap-1.5 mb-1">
+                                <i data-lucide="wine" class="w-4 h-4 text-amber-700"></i> Lei Seca no Chile (Tolerância Zero)
+                            </div>
+                            <p class="leading-relaxed">
+                                No Chile, o limite de álcool no sangue para dirigir é praticamente zero (0,0 g/L). Tanto no <strong>Embalse El Yeso</strong> (piquenique com vinho) quanto no <strong>Alyan Sunset</strong> (degustação de vinhos e jantar em Pirque), ir de tour, transfer ou app permite aproveitar sem risco de multa severa ou retenção.
+                            </p>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-700">
+                            <div class="font-bold text-slate-900 flex items-center gap-1.5 mb-1">
+                                <i data-lucide="mountain" class="w-4 h-4 text-emerald-700"></i> Estrada de rípio e montanha (Cajón del Maipo / Termas)
+                            </div>
+                            <p class="leading-relaxed">
+                                A subida até o Embalse El Yeso e as Termas Valle de Colina envolve estradas de montanha, trechos de terra/cascalho (rípio) e áreas sem sinal de celular. Ir em passeio organizado reduz estresse mecânico e de navegação.
+                            </p>
+                        </div>
+
+                        <div class="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs text-emerald-950">
+                            <div class="font-bold flex items-center gap-1.5 mb-1">
+                                <i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-700"></i> Economia estimada sem carro: ~R$ 800 a R$ 1.000
+                            </div>
+                            <p class="leading-relaxed">
+                                Como você fica hospedado na <strong>Av. Ricardo Lyon 322</strong> e só faz deslocamentos maiores fora da cidade em dois dias (Andes e Pirque), evitar diária de locadora + seguro + estacionamento gera economia relevante no orçamento da viagem.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const day = ITINERARY_DATA[tabId];
+                container.innerHTML = `
+                    <div>
+                        <span class="px-2.5 py-1 text-xs font-bold rounded-full ${day.badgeBg}">${day.label}</span>
+                        <h2 class="text-lg font-bold text-slate-900 mt-2 leading-snug">${day.title}</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">${day.subtitle}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="bg-slate-50 border border-slate-200/80 p-3 rounded-xl">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Distância / Tempo</span>
+                            <span class="text-xs font-bold text-slate-800 mt-0.5 block">${day.totalStats.distance}</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 p-3 rounded-xl">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Modal & Estimativa</span>
+                            <span class="text-xs font-bold text-slate-800 mt-0.5 block">${day.totalStats.recommendedModal}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+                        <div class="flex items-center gap-2 text-amber-900 font-bold text-xs">
+                            <i data-lucide="car-front" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                            <span>${day.carVerdict.badge}</span>
+                        </div>
+                        <p class="text-xs text-amber-900/90 mt-1.5 leading-relaxed">
+                            ${day.carVerdict.reason}
+                        </p>
+                    </div>
+
+                    <!-- Trechos -->
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="route" class="w-3.5 h-3.5"></i> Trechos do Dia
+                        </h3>
+                        ${day.legs.map((leg, idx) => `
+                            <div class="bg-white border border-slate-200 rounded-xl p-3">
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-indigo-600 mb-1">
+                                    <span>Trecho ${idx + 1} • ${leg.modal}</span>
+                                    <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${leg.dist} • ${leg.time}</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-800">
+                                    ${leg.from} <span class="text-slate-400 font-normal">→</span> ${leg.to}
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1">${leg.detail}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Paradas Clicáveis -->
+                    <div class="space-y-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pontos no Mapa (clique para focar)
+                        </h3>
+                        <div class="relative pl-4 border-l-2 border-slate-200 space-y-3 my-2">
+                            ${day.stops.map(stop => `
+                                <div onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]})" class="cursor-pointer group relative bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 hover:border-indigo-200 rounded-xl p-3 transition">
+                                    <span class="absolute -left-[25px] top-3 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-2xs" style="background-color: ${day.color}">
+                                        ${stop.step}
+                                    </span>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
+                                        <span class="text-[10px] font-bold text-indigo-600 opacity-0 group-hover:opacity-100 transition">Centralizar ↗</span>
+                                    </div>
+                                    <h4 class="text-xs font-bold text-slate-900 mt-0.5">${stop.name}</h4>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">${stop.address}</p>
+                                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 5. CONTROLE DE ABAS E INICIALIZAÇÃO
+        // =========================================================================
+        function renderTabs() {
+            const tabContainer = document.getElementById('day-tabs');
+            const tabKeys = ['all', 'day1', 'day2', 'day3', 'day4', 'day5', 'summary'];
+
+            tabContainer.innerHTML = tabKeys.map(key => {
+                const item = ITINERARY_DATA[key];
+                const isActive = currentTab === key;
+                const activeClasses = isActive
+                    ? 'bg-slate-900 text-white shadow-2xs'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700';
+
+                return `
+                    <button
+                        type="button"
+                        onclick="selectTab('${key}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeClasses}"
+                    >
+                        ${(key !== 'all' && key !== 'summary') ? `<span class="w-2 h-2 rounded-full" style="background-color: ${item.color}"></span>` : ''}
+                        ${item.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectTab(tabId) {
+            currentTab = tabId;
+            renderTabs();
+            renderSidebar(tabId);
+            renderMapForTab(tabId);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            selectTab('all');
+        });
+    </script>
+</body>
+</html>
