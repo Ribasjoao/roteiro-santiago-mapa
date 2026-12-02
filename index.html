@@ -100,6 +100,9 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        #exchange-rate[aria-invalid="true"] {
+            border-color: #e11d48;
+        }
         @supports (height: 100dvh) {
             body {
                 height: 100dvh;
@@ -139,6 +142,21 @@
                     </p>
                 </div>
             </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-start lg:self-auto shrink-0">
+            <label for="exchange-rate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">R$ 1 =</label>
+            <input id="exchange-rate" type="number" min="0.01" step="0.1" value="160" inputmode="decimal"
+                aria-label="Cotação em pesos chilenos por real brasileiro"
+                aria-describedby="exchange-rate-error"
+                oninput="updateExchangeRate(this.value)"
+                class="w-20 min-h-11 rounded-lg border border-slate-300 px-2 text-sm text-slate-900">
+            <span class="text-[11px] font-semibold text-slate-600">CLP</span>
+            <button id="currency-toggle" type="button" onclick="toggleCurrency()" aria-pressed="false"
+                class="min-h-11 rounded-lg bg-indigo-50 px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-100">
+                Exibir em: BRL
+            </button>
+            <span id="exchange-rate-error" class="hidden text-[10px] font-medium text-rose-700" role="status"></span>
         </div>
 
         <!-- Abas de Navegação -->
@@ -634,13 +652,113 @@
             },
             summary: {
                 id: "summary",
-                label: "Carro vs. Sem Carro",
-                shortLabel: "Carro vs. Sem Carro",
+                label: "Gastos & Carro",
+                shortLabel: "Gastos & Carro",
                 color: "#0f172a",
-                title: "Carro vs. Sem Carro: Análise Financeira e Prática",
+                title: "Gastos & Carro: orçamento e comparação",
                 subtitle: "Comparativo para 5 dias (30/12/2026 a 03/01/2027) baseado na Av. Ricardo Lyon 322"
+            },
+            schedule: {
+                id: "schedule",
+                label: "Horários & Feriado",
+                shortLabel: "Horários",
+                color: "#0f766e",
+                title: "Horários & Feriado",
+                subtitle: "Planejamento sugerido para os dias 30/12/2026 a 03/01/2027"
             }
         };
+
+        const DAILY_BUDGETS = {
+            day1: {
+                clp: 45000,
+                items: [
+                    { label: "Transfer aeroporto (Transvip/Delfos)", clp: 12000 },
+                    { label: "Almoço no Mercado Central (El Galeón)", clp: 12000 },
+                    { label: "Metrô e Uber", clp: 5000 },
+                    { label: "Jantar no Bocanáriz (Lastarria)", clp: 16000 }
+                ]
+            },
+            day2: {
+                clp: 115000,
+                items: [
+                    { label: "Tour Andes de verão, Embalse El Yeso e Termas", clp: 95000 },
+                    { label: "Jantar/ceia de Réveillon", clp: 20000 }
+                ]
+            },
+            day3: {
+                clp: 55000,
+                items: [
+                    { label: "Funicular/teleférico do Cerro San Cristóbal", clp: 8000 },
+                    { label: "Almoço no Mestizo (Parque Bicentenário)", clp: 36000 },
+                    { label: "Bares à noite (Kross Bar / Jardín Mallinkrodt)", clp: 11000 }
+                ]
+            },
+            day4: {
+                clp: 110000,
+                items: [
+                    { label: "Deslocamentos/compras no Costanera Center", clp: 10000 },
+                    { label: "Alyan Sunset: degustação e jantar", clp: 100000 }
+                ]
+            },
+            day5: {
+                clp: 25000,
+                items: [
+                    { label: "Transfer cedo para o aeroporto", clp: 20000 },
+                    { label: "Alimentação antes do embarque", clp: 5000 }
+                ]
+            }
+        };
+
+        const DAILY_SCHEDULES = {
+            day1: {
+                items: [
+                    { time: "11h00", title: "Pouso no Aeroporto Arturo Merino Benítez", detail: "Reserve cerca de 1h–1h30 para imigração, bagagens e saída do terminal." },
+                    { time: "12h00–14h30", title: "Transfer e chegada a Providencia", detail: "O trajeto até a hospedagem pode levar aproximadamente 1h–1h30, conforme trânsito." },
+                    { time: "Até ~18h", title: "Câmbio na Calle Agustinas", detail: "Faça o câmbio antes do City Tour; casas de câmbio costumam fechar por volta das 18h. Confirme horários na data." },
+                    { time: "Tarde/noite", title: "Centro Histórico, Mercado Central e Lastarria", detail: "Deixe o passeio pelo Centro Histórico para a tarde; jantar no Bocanáriz." }
+                ],
+                note: "Atrasos na imigração ou no transfer podem encurtar o tempo para o câmbio. Priorize Agustinas antes dos passeios."
+            },
+            day2: {
+                items: [
+                    { time: "06h30–07h00", title: "Saída para Cajón del Maipo", detail: "Confirme o horário com a agência e leve água, roupa de banho e proteção solar." },
+                    { time: "Manhã/tarde", title: "Embalse El Yeso e Termas de Colina", detail: "A ordem e a duração dependem das condições da estrada e do tour." },
+                    { time: "Até 17h30–18h30", title: "Retorno obrigatório a Santiago", detail: "Combine esse limite com a agência antes de reservar; não conte com retorno tarde na véspera." },
+                    { time: "Noite", title: "Ceia de Réveillon", detail: "Restaurantes podem funcionar apenas com reserva antecipada. Transporte público e aplicativos ficam disputados na madrugada." }
+                ],
+                note: "Confirme por escrito o roteiro, o retorno previsto e a reserva da ceia; horários de tours podem mudar por clima ou estrada."
+            },
+            day3: {
+                items: [
+                    { time: "Dia todo", title: "Feriado irrenunciável no Chile", detail: "Comércio, shoppings (Costanera Center e Parque Arauco), supermercados e a maioria das vinícolas e museus fecham. Aplique como regra de planejamento e confirme exceções." },
+                    { time: "Manhã", title: "Parque Metropolitano / Cerro San Cristóbal", detail: "Parques são o foco do roteiro; confirme a abertura e operação de funicular/teleférico no feriado." },
+                    { time: "Tarde", title: "Parque Bicentenário e Parque Araucano", detail: "Opções ao ar livre; confirme acessos e serviços disponíveis." },
+                    { time: "Noite", title: "Restaurante ou bar aberto", detail: "Mestizo, Kross Bar ou Jardín Mallinkrodt são opções a verificar; confirme funcionamento e faça reserva quando possível." }
+                ],
+                note: "Não presuma que atrações, restaurantes ou bares estarão abertos: valide os horários diretamente perto da viagem."
+            },
+            day4: {
+                items: [
+                    { time: "Manhã/tarde", title: "Comércio e Costanera Center", detail: "Reabertura normal esperada após o feriado; confirme o horário do shopping e das lojas." },
+                    { time: "15h30–16h00", title: "Saída rumo a Pirque", detail: "Reserve o transfer/Uber com antecedência para chegar à vinícola sem correria." },
+                    { time: "~21h00", title: "Pôr do sol e Alyan Sunset", detail: "Horário aproximado de verão; degustação e jantar na Vinícola Alyan Family Wines." },
+                    { time: "~22h30", title: "Retorno a Providencia", detail: "Combine transporte de volta antes de iniciar a experiência." }
+                ],
+                note: "Horário do pôr do sol e operação do passeio variam; reconfirme a reserva e o transporte de retorno."
+            },
+            day5: {
+                items: [
+                    { time: "07h30–08h00", title: "Check-out e saída para o aeroporto", detail: "Para o voo internacional às 11h00, planeje chegar com 3 horas de antecedência e considere o trânsito." },
+                    { time: "Manhã", title: "Transfer direto ao aeroporto", detail: "Sem passeios pela manhã; deixe o transporte agendado e confira o terminal do voo." }
+                ],
+                note: "Os horários são referências de planejamento. Siga as recomendações da companhia aérea e confirme o tempo de deslocamento na véspera."
+            }
+        };
+
+        const DAY_KEYS = ['day1', 'day2', 'day3', 'day4', 'day5'];
+        const EXCHANGE_RATE_DEFAULT = 160;
+        let exchangeRateClpPerBrl = EXCHANGE_RATE_DEFAULT;
+        let mainCurrency = 'BRL';
 
         // =========================================================================
         // 2. INICIALIZAÇÃO DO MAPA LEAFLET (ARCGIS SEM API KEY + FALLBACKS)
@@ -794,8 +912,8 @@
                 `);
             routeLayerGroup.addLayer(homeMarker);
 
-            const daysToPlot = (tabId === 'all' || tabId === 'summary')
-                ? ['day1', 'day2', 'day3', 'day4', 'day5']
+            const daysToPlot = (tabId === 'all' || tabId === 'summary' || tabId === 'schedule')
+                ? DAY_KEYS
                 : [tabId];
 
             const daysToRender = [];
@@ -876,6 +994,146 @@
             map.flyTo([lat, lng], 15, { duration: 0.75 });
         }
 
+        function formatMoney(clp, currency) {
+            if (currency === 'CLP') {
+                return `$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(clp)} CLP`;
+            }
+
+            const roundedBrl = Math.round((clp / exchangeRateClpPerBrl) / 5) * 5;
+            return `R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(roundedBrl)}`;
+        }
+
+        function formatBrlEstimate(brl) {
+            if (mainCurrency === 'BRL') {
+                return `R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(brl)}`;
+            }
+
+            const clp = Math.round((brl * exchangeRateClpPerBrl) / 1000) * 1000;
+            return `$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(clp)} CLP`;
+        }
+
+        function formatBrlRange(min, max) {
+            return `${formatBrlEstimate(min)} – ${formatBrlEstimate(max)}`;
+        }
+
+        function renderBudgetAmount(clp) {
+            const secondaryCurrency = mainCurrency === 'BRL' ? 'CLP' : 'BRL';
+            return `<span class="font-bold text-slate-900">${formatMoney(clp, mainCurrency)}</span>
+                <span class="block text-[10px] font-medium text-slate-500">≈ ${formatMoney(clp, secondaryCurrency)}</span>`;
+        }
+
+        function getTripTotalClp() {
+            return DAY_KEYS.reduce((total, key) => total + DAILY_BUDGETS[key].clp, 0);
+        }
+
+        function getCumulativeBudgetClp(dayKey) {
+            const endIndex = DAY_KEYS.indexOf(dayKey);
+            return DAY_KEYS.slice(0, endIndex + 1).reduce((total, key) => total + DAILY_BUDGETS[key].clp, 0);
+        }
+
+        function renderBudgetCard(dayKey) {
+            const day = ITINERARY_DATA[dayKey];
+            const budget = DAILY_BUDGETS[dayKey];
+            return `
+                <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3" aria-label="Gastos estimados ${day.label}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Estimativa do dia</h3>
+                            <p class="mt-1">${renderBudgetAmount(budget.clp)}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Acumulado</span>
+                            <p class="mt-1">${renderBudgetAmount(getCumulativeBudgetClp(dayKey))}</p>
+                        </div>
+                    </div>
+                    <ul class="divide-y divide-indigo-100 text-xs">
+                        ${budget.items.map(item => `
+                            <li class="flex items-start justify-between gap-3 py-2">
+                                <span class="text-slate-700">${item.label}</span>
+                                <span class="shrink-0 text-right">${renderBudgetAmount(item.clp)}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <p class="text-[10px] leading-relaxed text-slate-500">Valores aproximados; o rateio dos itens é indicativo, equivalentes em BRL são arredondados para R$ 5 e compras pessoais podem variar.</p>
+                </section>
+            `;
+        }
+
+        function renderTripBudgetCard() {
+            return `
+                <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Orçamento estimado da viagem</h3>
+                            <p class="mt-1 text-lg">${renderBudgetAmount(getTripTotalClp())}</p>
+                        </div>
+                        <i data-lucide="wallet" class="h-5 w-5 shrink-0 text-indigo-700"></i>
+                    </div>
+                    <ul class="divide-y divide-indigo-100 text-xs">
+                        ${DAY_KEYS.map(key => `
+                            <li class="flex items-center justify-between gap-3 py-2">
+                                <span class="text-slate-700">${ITINERARY_DATA[key].label}</span>
+                                <span class="text-right">${renderBudgetAmount(DAILY_BUDGETS[key].clp)}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <p class="text-[10px] leading-relaxed text-slate-500">Total acumulado dos cinco dias: ${formatMoney(getTripTotalClp(), mainCurrency)}. Cotação editável acima; os valores são estimativas, não preços confirmados.</p>
+                </section>
+            `;
+        }
+
+        function renderScheduleCard(dayKey) {
+            const day = ITINERARY_DATA[dayKey];
+            const schedule = DAILY_SCHEDULES[dayKey];
+            return `
+                <section class="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 space-y-3" aria-label="Horários e observações ${day.label}">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-teal-800">${day.label} • horários e feriado</h3>
+                        <ol class="mt-3 space-y-3">
+                            ${schedule.items.map(item => `
+                                <li class="flex gap-3 text-xs">
+                                    <span class="w-24 shrink-0 font-bold text-teal-800">${item.time}</span>
+                                    <span class="min-w-0 text-slate-700"><strong class="text-slate-900">${item.title}</strong><span class="mt-0.5 block leading-relaxed">${item.detail}</span></span>
+                                </li>
+                            `).join('')}
+                        </ol>
+                    </div>
+                    <p class="rounded-lg border border-teal-200 bg-white/70 p-3 text-[11px] leading-relaxed text-teal-950">${schedule.note}</p>
+                </section>
+            `;
+        }
+
+        function updateExchangeRate(value) {
+            const input = document.getElementById('exchange-rate');
+            const error = document.getElementById('exchange-rate-error');
+            const rate = Number(value);
+            if (!Number.isFinite(rate) || rate <= 0) {
+                input.setAttribute('aria-invalid', 'true');
+                error.textContent = 'Informe uma cotação maior que zero.';
+                error.classList.remove('hidden');
+                return;
+            }
+
+            exchangeRateClpPerBrl = rate;
+            input.removeAttribute('aria-invalid');
+            error.textContent = '';
+            error.classList.add('hidden');
+            renderSidebar(currentTab);
+        }
+
+        function updateCurrencyControls() {
+            const toggle = document.getElementById('currency-toggle');
+            toggle.textContent = `Exibir em: ${mainCurrency}`;
+            toggle.setAttribute('aria-pressed', String(mainCurrency === 'CLP'));
+            toggle.title = `Trocar moeda principal. Cotação atual: R$ 1 = ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(exchangeRateClpPerBrl)} CLP`;
+        }
+
+        function toggleCurrency() {
+            mainCurrency = mainCurrency === 'BRL' ? 'CLP' : 'BRL';
+            updateCurrencyControls();
+            renderSidebar(currentTab);
+        }
+
         // =========================================================================
         // 4. RENDERIZAÇÃO DO PAINEL LATERAL
         // =========================================================================
@@ -902,11 +1160,13 @@
                                     Partindo da <strong>Av. Ricardo Lyon 322 (Providencia)</strong>, você economiza evitando aluguel de carro na maioria dos dias, evita a <strong>Lei Seca (0,0 g/L)</strong> nas degustações de vinho e não enfrenta trechos de terra/cascalho nos Andes por conta própria.
                                 </p>
                                 <button onclick="selectTab('summary')" type="button" class="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-950 underline cursor-pointer">
-                                    Abrir análise completa: Carro vs. Sem Carro →
+                                    Abrir análise completa: Gastos & Carro →
                                 </button>
                             </div>
                         </div>
                     </div>
+
+                    ${renderTripBudgetCard()}
 
                     <!-- Lista de Dias -->
                     <div class="space-y-2.5">
@@ -930,13 +1190,27 @@
                         }).join('')}
                     </div>
                 `;
+            } else if (tabId === 'schedule') {
+                container.innerHTML = `
+                    <div class="rounded-2xl bg-teal-900 p-4 text-white">
+                        <span class="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold mb-1.5">Planejamento diário</span>
+                        <h2 class="text-lg font-bold">${ITINERARY_DATA.schedule.title}</h2>
+                        <p class="mt-1 text-xs text-teal-100">${ITINERARY_DATA.schedule.subtitle}</p>
+                    </div>
+                    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+                        Horários e funcionamento em feriados são estimativas: confirme diretamente com atrações, restaurantes, vinícolas e transportes antes da viagem.
+                    </div>
+                    ${DAY_KEYS.map(renderScheduleCard).join('')}
+                `;
             } else if (tabId === 'summary') {
                 container.innerHTML = `
                     <div class="bg-slate-900 text-white p-4 rounded-2xl">
-                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Análise Financeira & Prática</span>
+                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Orçamento e comparação prática</span>
                         <h2 class="text-base sm:text-lg font-bold">${ITINERARY_DATA.summary.title}</h2>
                         <p class="text-xs text-slate-300 mt-1">${ITINERARY_DATA.summary.subtitle}</p>
                     </div>
+
+                    ${renderTripBudgetCard()}
 
                     <!-- Comparativo Financeiro -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -944,13 +1218,13 @@
                             <div class="flex items-center gap-1.5 text-rose-700 font-bold text-xs uppercase tracking-wider">
                                 <i data-lucide="car" class="w-4 h-4"></i> Alugando Carro
                             </div>
-                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~R$ 2.150 – R$ 2.650</div>
+                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${formatBrlRange(2150, 2650)}</div>
                             <p class="text-[11px] text-slate-500">Estimativa total (5 dias / casal)</p>
                             <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
-                                <li class="flex justify-between gap-2"><span>Diárias + seguro + TAG:</span> <strong>R$ 1.550–1.950</strong></li>
-                                <li class="flex justify-between gap-2"><span>Combustível (Andes/Pirque):</span> <strong>R$ 280–350</strong></li>
-                                <li class="flex justify-between gap-2"><span>Estacionamentos:</span> <strong>R$ 180–220</strong></li>
-                                <li class="flex justify-between gap-2"><span>Termas (2 pax):</span> <strong>~R$ 140</strong></li>
+                                <li class="flex justify-between gap-2"><span>Diárias + seguro + TAG:</span> <strong>${formatBrlRange(1550, 1950)}</strong></li>
+                                <li class="flex justify-between gap-2"><span>Combustível (Andes/Pirque):</span> <strong>${formatBrlRange(280, 350)}</strong></li>
+                                <li class="flex justify-between gap-2"><span>Estacionamentos:</span> <strong>${formatBrlRange(180, 220)}</strong></li>
+                                <li class="flex justify-between gap-2"><span>Termas (2 pax):</span> <strong>~${formatBrlEstimate(140)}</strong></li>
                             </ul>
                         </div>
 
@@ -959,13 +1233,13 @@
                             <div class="flex items-center gap-1.5 text-emerald-700 font-bold text-xs uppercase tracking-wider">
                                 <i data-lucide="wallet" class="w-4 h-4"></i> Sem Carro (Tours/Apps)
                             </div>
-                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~R$ 1.350 – R$ 1.650</div>
+                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${formatBrlRange(1350, 1650)}</div>
                             <p class="text-[11px] text-slate-500">Estimativa total (5 dias / casal)</p>
                             <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
-                                <li class="flex justify-between gap-2"><span>Transfers Aeroporto (ida/volta):</span> <strong>R$ 300–400</strong></li>
-                                <li class="flex justify-between gap-2"><span>Andes + Termas (2 pax):</span> <strong>R$ 680–820</strong></li>
-                                <li class="flex justify-between gap-2"><span>Alyan Sunset / Pirque:</span> <strong>R$ 220–260</strong></li>
-                                <li class="flex justify-between gap-2"><span>Uber + Metrô urbano:</span> <strong>R$ 150–175</strong></li>
+                                <li class="flex justify-between gap-2"><span>Transfers Aeroporto (ida/volta):</span> <strong>${formatBrlRange(300, 400)}</strong></li>
+                                <li class="flex justify-between gap-2"><span>Andes + Termas (2 pax):</span> <strong>${formatBrlRange(680, 820)}</strong></li>
+                                <li class="flex justify-between gap-2"><span>Alyan Sunset / Pirque:</span> <strong>${formatBrlRange(220, 260)}</strong></li>
+                                <li class="flex justify-between gap-2"><span>Uber + Metrô urbano:</span> <strong>${formatBrlRange(150, 175)}</strong></li>
                             </ul>
                         </div>
                     </div>
@@ -976,10 +1250,10 @@
 
                         <div class="p-3 bg-amber-50 border border-amber-200/80 rounded-xl text-xs text-amber-950">
                             <div class="font-bold flex items-center gap-1.5 mb-1">
-                                <i data-lucide="wine" class="w-4 h-4 text-amber-700"></i> Lei Seca no Chile (Tolerância Zero)
+                                <i data-lucide="wine" class="w-4 h-4 text-amber-700"></i> Álcool e direção no Chile
                             </div>
                             <p class="leading-relaxed">
-                                No Chile, o limite de álcool no sangue para dirigir é praticamente zero (0,0 g/L). Tanto no <strong>Embalse El Yeso</strong> (piquenique com vinho) quanto no <strong>Alyan Sunset</strong> (degustação de vinhos e jantar em Pirque), ir de tour, transfer ou app permite aproveitar sem risco de multa severa ou retenção.
+                                A legislação chilena é rigorosa com álcool e direção. No <strong>Embalse El Yeso</strong> e no <strong>Alyan Sunset</strong>, prefira tour, transfer ou app para não dirigir após qualquer degustação.
                             </p>
                         </div>
 
@@ -994,7 +1268,7 @@
 
                         <div class="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs text-emerald-950">
                             <div class="font-bold flex items-center gap-1.5 mb-1">
-                                <i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-700"></i> Economia estimada sem carro: ~R$ 800 a R$ 1.000
+                                <i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-700"></i> Economia estimada sem carro: ${formatBrlRange(800, 1000)}
                             </div>
                             <p class="leading-relaxed">
                                 Como você fica hospedado na <strong>Av. Ricardo Lyon 322</strong> e só faz deslocamentos maiores fora da cidade em dois dias (Andes e Pirque), evitar diária de locadora + seguro + estacionamento gera economia relevante no orçamento da viagem.
@@ -1031,6 +1305,9 @@
                             ${day.carVerdict.reason}
                         </p>
                     </div>
+
+                    ${renderBudgetCard(tabId)}
+                    ${renderScheduleCard(tabId)}
 
                     <!-- Trechos -->
                     <div class="space-y-2.5">
@@ -1084,7 +1361,7 @@
         // =========================================================================
         function renderTabs() {
             const tabContainer = document.getElementById('day-tabs');
-            const tabKeys = ['all', 'day1', 'day2', 'day3', 'day4', 'day5', 'summary'];
+            const tabKeys = ['all', ...DAY_KEYS, 'summary', 'schedule'];
 
             tabContainer.innerHTML = tabKeys.map(key => {
                 const item = ITINERARY_DATA[key];
@@ -1114,6 +1391,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            updateCurrencyControls();
             selectTab('all');
         });
     </script>
