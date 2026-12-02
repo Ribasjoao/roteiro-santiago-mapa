@@ -100,6 +100,19 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        @supports (height: 100dvh) {
+            body {
+                height: 100dvh;
+            }
+        }
+        @media (pointer: coarse) {
+            .leaflet-control-zoom a {
+                min-width: 44px;
+                min-height: 44px;
+                line-height: 44px;
+                font-size: 24px;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
@@ -135,17 +148,17 @@
     </header>
 
     <!-- Área Principal -->
-    <main class="flex-1 flex flex-col-reverse lg:flex-row overflow-hidden relative">
+    <main class="flex-1 min-h-0 flex flex-col-reverse lg:flex-row overflow-hidden relative">
 
         <!-- Painel Lateral (Detalhes, Trechos, Paradas e Comparativo) -->
-        <aside class="w-full lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-[54%] lg:h-full z-10 shadow-lg lg:shadow-none">
+        <aside class="w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-[54%] lg:h-full z-10 shadow-lg lg:shadow-none">
             <div id="sidebar-content" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
                 <!-- Conteúdo dinâmico via JavaScript -->
             </div>
         </aside>
 
         <!-- Mapa Interativo -->
-        <section class="flex-1 relative h-[46%] lg:h-full bg-slate-200">
+        <section class="flex-1 min-h-0 relative h-[46%] lg:h-full bg-slate-200">
             <div id="map" class="w-full h-full z-0"></div>
 
             <!-- Badge de Status da Rota no Canto Superior Esquerdo -->
@@ -155,7 +168,7 @@
             </div>
 
             <!-- Botão Enquadrar Rota -->
-            <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" class="bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-4 right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+            <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" aria-label="Centralizar mapa na rota atual" class="min-h-11 min-w-11 bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-4 right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
                 <i data-lucide="maximize-2" class="w-4 h-4 text-indigo-600"></i>
                 <span class="hidden sm:inline">Enquadrar Rota</span>
             </button>
@@ -1084,7 +1097,7 @@
                     <button
                         type="button"
                         onclick="selectTab('${key}')"
-                        class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeClasses}"
+                        class="min-h-11 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeClasses}"
                     >
                         ${(key !== 'all' && key !== 'summary') ? `<span class="w-2 h-2 rounded-full" style="background-color: ${item.color}"></span>` : ''}
                         ${item.label}
