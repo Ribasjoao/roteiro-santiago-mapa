@@ -702,6 +702,7 @@
         let currentTab = 'all';
         let currentBounds = null;
         let renderToken = 0;
+        let activeRouteController = null;
 
         // Ícone fixo da hospedagem base
         const homeIcon = L.divIcon({
@@ -723,17 +724,18 @@
         // =========================================================================
         // 3. TRAÇADO DE ROTA REAL VIA OSRM (COM FALLBACK LIMPO EM LINHA CONECTADA)
         // =========================================================================
-        async function fetchRoadGeometry(points) {
+        async function fetchRoadGeometry(points, renderSignal) {
             if (!points || points.length < 2) return { coords: points || [], isRoad: false };
 
             const coordString = points.map(p => `${p[1]},${p[0]}`).join(';');
             const url = `https://router.project-osrm.org/route/v1/driving/${coordString}?overview=full&geometries=geojson`;
+            const controller = new AbortController();
+            const abortRequest = () => controller.abort();
+            renderSignal.addEventListener('abort', abortRequest, { once: true });
+            const timeoutId = setTimeout(abortRequest, 3500);
 
             try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 3500);
                 const response = await fetch(url, { signal: controller.signal });
-                clearTimeout(timeoutId);
 
                 if (!response.ok) throw new Error('OSRM resposta indisponível');
                 const data = await response.json();
@@ -746,6 +748,9 @@
                 }
             } catch (err) {
                 // Fallback imediato e limpo conectando as coordenadas exatas
+            } finally {
+                clearTimeout(timeoutId);
+                renderSignal.removeEventListener('abort', abortRequest);
             }
 
             return { coords: points, isRoad: false };
@@ -753,12 +758,15 @@
 
         async function renderMapForTab(tabId) {
             const token = ++renderToken;
+            if (activeRouteController) activeRouteController.abort();
+            const routeController = new AbortController();
+            activeRouteController = routeController;
             routeLayerGroup.clearLayers();
             const boundsPoints = [HOTEL_COORDS];
             const statusTextEl = document.getElementById('route-status-text');
 
             if (statusTextEl) {
-                statusTextEl.textContent = 'Traçando rotas conectando os pontos...';
+                statusTextEl.textContent = 'Calculando rotas...';
             }
 
             // Marcador fixo do hotel base
@@ -777,7 +785,7 @@
                 ? ['day1', 'day2', 'day3', 'day4', 'day5']
                 : [tabId];
 
-            let anyRoadSuccess = false;
+            const daysToRender = [];
 
             for (const dKey of daysToPlot) {
                 const day = ITINERARY_DATA[dKey];
@@ -810,26 +818,33 @@
                     }
                 });
 
-                const routeResult = await fetchRoadGeometry(day.routeSequence);
-                if (token !== renderToken) return;
+                daysToRender.push(day);
+            }
 
-                if (routeResult.isRoad) {
-                    anyRoadSuccess = true;
-                }
+            const routeResults = await Promise.all(daysToRender.map(async day => ({
+                day,
+                result: await fetchRoadGeometry(day.routeSequence, routeController.signal)
+            })));
+            if (token !== renderToken) return;
 
-                const polyline = L.polyline(routeResult.coords, {
+            const successfulRoutes = routeResults.filter(({ result }) => result.isRoad).length;
+            for (const { day, result } of routeResults) {
+                const polyline = L.polyline(result.coords, {
                     color: day.color,
                     weight: tabId === 'all' ? 3.5 : 4.5,
                     opacity: tabId === 'all' ? 0.78 : 0.92,
-                    dashArray: routeResult.isRoad ? null : '7, 6'
+                    dashArray: result.isRoad ? null : '7, 6'
                 });
                 routeLayerGroup.addLayer(polyline);
             }
 
             if (statusTextEl) {
-                statusTextEl.textContent = anyRoadSuccess
-                    ? `${activeProviderName} • Rotas conectadas (OSRM)`
-                    : `${activeProviderName} • Rotas conectadas entre pontos`;
+                const routeStatus = successfulRoutes === routeResults.length
+                    ? 'Rotas pelas ruas (OSRM)'
+                    : successfulRoutes > 0
+                        ? 'Rotas parciais; linhas aproximadas no restante'
+                        : 'OSRM indisponível; linhas aproximadas';
+                statusTextEl.textContent = `${activeProviderName} • ${routeStatus}`;
             }
 
             if (boundsPoints.length > 0 && token === renderToken) {
@@ -886,7 +901,7 @@
                         ${['day1', 'day2', 'day3', 'day4', 'day5'].map(key => {
                             const d = ITINERARY_DATA[key];
                             return `
-                                <div onclick="selectTab('${key}')" class="group cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-300 rounded-xl p-3.5 transition">
+                                <button type="button" onclick="selectTab('${key}')" class="group w-full text-left cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-300 rounded-xl p-3.5 transition">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="px-2.5 py-0.5 text-xs font-bold rounded-full ${d.badgeBg}">${d.label}</span>
                                         <span class="text-[11px] font-semibold text-slate-500">${d.stops.length} pontos</span>
@@ -897,7 +912,7 @@
                                         <span class="font-semibold text-slate-700">${d.totalStats.distance}</span>
                                         <span class="text-indigo-600 font-bold group-hover:translate-x-0.5 transition">Explorar →</span>
                                     </div>
-                                </div>
+                                </button>
                             `;
                         }).join('')}
                     </div>
@@ -1030,7 +1045,7 @@
                         </h3>
                         <div class="relative pl-4 border-l-2 border-slate-200 space-y-3 my-2">
                             ${day.stops.map(stop => `
-                                <div onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]})" class="cursor-pointer group relative bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 hover:border-indigo-200 rounded-xl p-3 transition">
+                                <button type="button" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]})" class="w-full text-left cursor-pointer group relative bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 hover:border-indigo-200 rounded-xl p-3 transition">
                                     <span class="absolute -left-[25px] top-3 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-2xs" style="background-color: ${day.color}">
                                         ${stop.step}
                                     </span>
@@ -1041,7 +1056,7 @@
                                     <h4 class="text-xs font-bold text-slate-900 mt-0.5">${stop.name}</h4>
                                     <p class="text-[11px] text-slate-500 mt-0.5">${stop.address}</p>
                                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
-                                </div>
+                                </button>
                             `).join('')}
                         </div>
                     </div>
