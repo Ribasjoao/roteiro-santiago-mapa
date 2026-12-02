@@ -146,7 +146,7 @@
 
         <div class="flex items-center gap-2 self-start lg:self-auto shrink-0">
             <label for="exchange-rate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">R$ 1 =</label>
-            <input id="exchange-rate" type="number" min="0.01" step="0.1" value="186" inputmode="decimal"
+            <input id="exchange-rate" type="number" min="0.01" step="0.1" value="183" inputmode="decimal"
                 aria-label="Cotação em pesos chilenos por real brasileiro"
                 aria-describedby="exchange-rate-error"
                 oninput="updateExchangeRate(this.value)"
@@ -270,7 +270,7 @@
                 totalStats: {
                     distance: "22,1 km (Aeroporto) + ~16,4 km (Rota urbana)",
                     recommendedModal: "Transfer + Metrô / Uber + Caminhada",
-                    estimatedCost: "CLP 115.000 (≈ R$ 618 para o casal)"
+                    estimatedCost: "CLP 98.000–153.000 (≈ R$ 536–836 para o casal)"
                 },
                 routeSequence: [
                     AIRPORT_COORDS,
@@ -383,7 +383,7 @@
                 totalStats: {
                     distance: "~230 km (ida e volta na Cordilheira)",
                     recommendedModal: "Tour / Agência em Van",
-                    estimatedCost: "CLP 340.000 (≈ R$ 1.828 para o casal)"
+                    estimatedCost: "CLP 354.000–462.000 (≈ R$ 1.934–2.525 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
@@ -477,7 +477,7 @@
                 totalStats: {
                     distance: "~29,6 km (circuito de parques)",
                     recommendedModal: "Uber entre parques + Caminhada",
-                    estimatedCost: "CLP 105.000 (≈ R$ 565 para o casal)"
+                    estimatedCost: "CLP 91.780–131.780 (≈ R$ 502–720 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
@@ -546,7 +546,7 @@
                 totalStats: {
                     distance: "~43,9 km (ida a Pirque) + volta à base",
                     recommendedModal: "Caminhada (Costanera) + Transfer / Uber (Alyan)",
-                    estimatedCost: "CLP 195.000 (≈ R$ 1.048 para o casal)"
+                    estimatedCost: "CLP 206.000–232.000 (≈ R$ 1.126–1.268 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
@@ -615,7 +615,7 @@
                 totalStats: {
                     distance: "22,1 km",
                     recommendedModal: "Transfer Agendado (Transvip / Delfos)",
-                    estimatedCost: "CLP 35.000 (≈ R$ 188 para o casal)"
+                    estimatedCost: "CLP 28.000–43.000 (≈ R$ 153–235 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
@@ -670,46 +670,64 @@
 
         const DAILY_BUDGETS = {
             day1: {
-                clp: 115000,
+                minClp: 98000,
+                maxClp: 153000,
                 items: [
-                    { label: "Transfer aeroporto compartilhado (Transvip/Delfos)", clp: 25000 },
-                    { label: "Almoço no Mercado Central (El Galeón)", clp: 35000 },
-                    { label: "Metrô e Uber", clp: 10000 },
-                    { label: "Jantar com vinho no Bocanáriz (Lastarria)", clp: 45000 }
+                    { label: "Transfer compartilhado Transvip/Delfos", minClp: 20000, maxClp: 28000 },
+                    { label: "Almoço no Mercado Central (El Galeón)", minClp: 25000, maxClp: 40000 },
+                    { label: "Metrô/Uber", minClp: 8000, maxClp: 15000 },
+                    { label: "Jantar com vinho no Bocanáriz", minClp: 45000, maxClp: 70000 }
                 ]
             },
             day2: {
-                clp: 340000,
+                minClp: 354000,
+                maxClp: 462000,
                 items: [
-                    { label: "Tour Cajón del Maipo, Embalse El Yeso e Termas de Colina", clp: 180000 },
-                    { label: "Ceia especial de Réveillon com menu fechado", clp: 160000 }
-                ]
+                    {
+                        label: "Tour Cajón del Maipo, Embalse El Yeso e Termas de Colina",
+                        minClp: 144000,
+                        maxClp: 182000,
+                        detail: "Operadores locais: CLP 144.000–150.000 o casal; agência brasileira: até ~CLP 182.000."
+                    },
+                    { label: "Ceia de Réveillon em restaurante/hotel", minClp: 210000, maxClp: 280000 }
+                ],
+                warning: {
+                    additionalClp: 318000,
+                    dayMinClp: 742000,
+                    dayMaxClp: 780000,
+                    text: "O Restaurante Giratório cobra cerca de CLP 299.000 por pessoa (CLP 598.000 o casal), acima da faixa-base da ceia."
+                }
             },
             day3: {
-                clp: 105000,
+                minClp: 91780,
+                maxClp: 131780,
                 items: [
-                    { label: "Funicular/teleférico do Cerro San Cristóbal", clp: 15000 },
-                    { label: "Almoço no Mestizo (Parque Bicentenário)", clp: 55000 },
-                    { label: "Bares/cervejarias abertos no feriado", clp: 35000 }
+                    { label: "Teleférico + Funicular do Cerro San Cristóbal", minClp: 16780, maxClp: 16780 },
+                    { label: "Almoço no Mestizo (Parque Bicentenário)", minClp: 45000, maxClp: 65000 },
+                    { label: "Bares/cervejarias abertos no feriado", minClp: 30000, maxClp: 50000 }
                 ]
             },
             day4: {
-                clp: 195000,
+                minClp: 206000,
+                maxClp: 232000,
                 items: [
-                    { label: "Sky Costanera e almoço", clp: 60000 },
-                    { label: "Ingresso oficial Alyan Sunset (CLP 56.000/pessoa × 2)", clp: 112000 },
-                    { label: "Uber ida e volta para Pirque", clp: 23000 }
+                    { label: "Sky Costanera (horário normal ou Sunset)", minClp: 50000, maxClp: 60000 },
+                    { label: "Alyan Sunset Experience direto no site (CLP 56.000 × 2)", minClp: 112000, maxClp: 112000 },
+                    { label: "Transporte/transfer para Pirque", minClp: 44000, maxClp: 60000 }
                 ],
                 alternative: {
-                    agencyPackageClp: 200000,
-                    replacesClp: 135000
+                    agencyMinBrl: 1580,
+                    agencyMaxBrl: 1700,
+                    directMinClp: 156000,
+                    directMaxClp: 172000
                 }
             },
             day5: {
-                clp: 35000,
+                minClp: 28000,
+                maxClp: 43000,
                 items: [
-                    { label: "Transfer/Uber para o aeroporto", clp: 22000 },
-                    { label: "Alimentação antes do voo", clp: 13000 }
+                    { label: "Transfer compartilhado/Uber para o aeroporto", minClp: 20000, maxClp: 28000 },
+                    { label: "Café/lanche antes do voo", minClp: 8000, maxClp: 15000 }
                 ]
             }
         };
@@ -728,7 +746,7 @@
                 items: [
                     { time: "06h30–07h00", title: "Saída para Cajón del Maipo", detail: "Confirme o horário com a agência e leve água, roupa de banho e proteção solar." },
                     { time: "Manhã/tarde", title: "Embalse El Yeso e Termas de Colina", detail: "A ordem e a duração dependem das condições da estrada e do tour." },
-                    { time: "Até 17h30–18h30", title: "Retorno obrigatório a Santiago", detail: "Combine esse limite com a agência antes de reservar; não conte com retorno tarde na véspera." },
+                    { time: "Até 17h30–18h30", title: "Retorno obrigatório a Santiago", detail: "Combine esse limite com a agência antes de reservar para ter tempo de descansar e tomar banho antes da noite." },
                     { time: "Noite", title: "Ceia de Réveillon", detail: "Restaurantes podem funcionar apenas com reserva antecipada. Transporte público e aplicativos ficam disputados na madrugada." }
                 ],
                 note: "Confirme por escrito o roteiro, o retorno previsto e a reserva da ceia; horários de tours podem mudar por clima ou estrada."
@@ -761,19 +779,19 @@
         };
 
         const DAY_KEYS = ['day1', 'day2', 'day3', 'day4', 'day5'];
-        const EXCHANGE_RATE_DEFAULT = 186;
+        const EXCHANGE_RATE_DEFAULT = 183;
         const CAR_COMPARISON_BRL = { min: 2150, max: 2660 };
-        const NO_CAR_COMPARISON_CLP = 275000;
         const NO_CAR_COMPARISON_ITEMS = [
-            { label: "Transfer aeroporto (ida)", clp: 25000 },
-            { label: "Metrô/Uber urbano", clp: 10000 },
-            { label: "Tour Andes + Termas (casal)", clp: 180000 },
-            { label: "Funicular/teleférico", clp: 15000 },
-            { label: "Uber Alyan/Pirque (ida e volta)", clp: 23000 },
-            { label: "Transfer aeroporto (volta)", clp: 22000 }
+            { label: "Transfer aeroporto (ida)", minClp: 20000, maxClp: 28000 },
+            { label: "Metrô/Uber urbano", minClp: 8000, maxClp: 15000 },
+            { label: "Tour Andes + Termas (casal)", minClp: 144000, maxClp: 182000 },
+            { label: "Teleférico + Funicular", minClp: 16780, maxClp: 16780 },
+            { label: "Transporte para Alyan/Pirque", minClp: 44000, maxClp: 60000 },
+            { label: "Transfer aeroporto (volta)", minClp: 20000, maxClp: 28000 }
         ];
         let exchangeRateClpPerBrl = EXCHANGE_RATE_DEFAULT;
         let mainCurrency = 'BRL';
+        let budgetScenario = 'average';
 
         // =========================================================================
         // 2. INICIALIZAÇÃO DO MAPA LEAFLET (ARCGIS SEM API KEY + FALLBACKS)
@@ -1035,10 +1053,90 @@
             return `${formatMoney(min, mainCurrency)} – ${formatMoney(max, mainCurrency)}`;
         }
 
-        function getCarSavingsRangeClp() {
+        function formatCurrencyRange(min, max, currency) {
+            return `${formatMoney(min, currency)} – ${formatMoney(max, currency)}`;
+        }
+
+        function renderBudgetRange(min, max, roundUpperBrl = false) {
+            const secondaryCurrency = mainCurrency === 'BRL' ? 'CLP' : 'BRL';
+            const primaryRange = roundUpperBrl && mainCurrency === 'BRL'
+                ? `${formatMoney(min, 'BRL')} – R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Math.ceil(max / exchangeRateClpPerBrl))}`
+                : formatCurrencyRange(min, max, mainCurrency);
+            const secondaryRange = roundUpperBrl && secondaryCurrency === 'BRL'
+                ? `${formatMoney(min, 'BRL')} – R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Math.ceil(max / exchangeRateClpPerBrl))}`
+                : formatCurrencyRange(min, max, secondaryCurrency);
+            return `<span class="font-bold text-slate-900">${primaryRange}</span>
+                <span class="block text-[10px] font-medium text-slate-500">≈ ${secondaryRange}</span>`;
+        }
+
+        function renderBudgetAmount(clp, roundUpBrl = false) {
+            const secondaryCurrency = mainCurrency === 'BRL' ? 'CLP' : 'BRL';
+            const brlAmount = roundUpBrl
+                ? `R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Math.ceil(clp / exchangeRateClpPerBrl))}`
+                : formatMoney(clp, 'BRL');
+            const primaryAmount = mainCurrency === 'BRL' && roundUpBrl
+                ? brlAmount
+                : formatMoney(clp, mainCurrency);
+            return `<span class="font-bold text-slate-900">${primaryAmount}</span>
+                <span class="block text-[10px] font-medium text-slate-500">≈ ${secondaryCurrency === 'BRL' ? brlAmount : formatMoney(clp, secondaryCurrency)}</span>`;
+        }
+
+        function getScenarioValue(min, max) {
+            if (budgetScenario === 'minimum') return min;
+            if (budgetScenario === 'maximum') return max;
+            return Math.round((min + max) / 2);
+        }
+
+        function getScenarioLabel() {
             return {
-                min: CAR_COMPARISON_BRL.min * exchangeRateClpPerBrl - NO_CAR_COMPARISON_CLP,
-                max: CAR_COMPARISON_BRL.max * exchangeRateClpPerBrl - NO_CAR_COMPARISON_CLP
+                minimum: 'Mínima',
+                average: 'Média',
+                maximum: 'Máxima'
+            }[budgetScenario];
+        }
+
+        function getTripBudgetRange() {
+            return DAY_KEYS.reduce((total, key) => ({
+                min: total.min + DAILY_BUDGETS[key].minClp,
+                max: total.max + DAILY_BUDGETS[key].maxClp
+            }), { min: 0, max: 0 });
+        }
+
+        function getNoCarBudgetRange() {
+            return NO_CAR_COMPARISON_ITEMS.reduce((total, item) => ({
+                min: total.min + item.minClp,
+                max: total.max + item.maxClp
+            }), { min: 0, max: 0 });
+        }
+
+        function getScenarioTripTotal() {
+            return DAY_KEYS.reduce((total, key) => {
+                const budget = DAILY_BUDGETS[key];
+                return total + getScenarioValue(budget.minClp, budget.maxClp);
+            }, 0);
+        }
+
+        function getScenarioCumulativeTotal(dayKey) {
+            const endIndex = DAY_KEYS.indexOf(dayKey);
+            return DAY_KEYS.slice(0, endIndex + 1).reduce((total, key) => {
+                const budget = DAILY_BUDGETS[key];
+                return total + getScenarioValue(budget.minClp, budget.maxClp);
+            }, 0);
+        }
+
+        function getCumulativeBudgetRange(dayKey) {
+            const endIndex = DAY_KEYS.indexOf(dayKey);
+            return DAY_KEYS.slice(0, endIndex + 1).reduce((total, key) => ({
+                min: total.min + DAILY_BUDGETS[key].minClp,
+                max: total.max + DAILY_BUDGETS[key].maxClp
+            }), { min: 0, max: 0 });
+        }
+
+        function getCarSavingsRangeClp() {
+            const noCarRange = getNoCarBudgetRange();
+            return {
+                min: CAR_COMPARISON_BRL.min * exchangeRateClpPerBrl - noCarRange.max,
+                max: CAR_COMPARISON_BRL.max * exchangeRateClpPerBrl - noCarRange.min
             };
         }
 
@@ -1062,73 +1160,121 @@
             };
         }
 
-        function renderBudgetAmount(clp) {
-            const secondaryCurrency = mainCurrency === 'BRL' ? 'CLP' : 'BRL';
-            return `<span class="font-bold text-slate-900">${formatMoney(clp, mainCurrency)}</span>
-                <span class="block text-[10px] font-medium text-slate-500">≈ ${formatMoney(clp, secondaryCurrency)}</span>`;
+        function getDirectAgencyComparison() {
+            const alternative = DAILY_BUDGETS.day4.alternative;
+            const agencyMinClp = alternative.agencyMinBrl * exchangeRateClpPerBrl;
+            const agencyMaxClp = alternative.agencyMaxBrl * exchangeRateClpPerBrl;
+            return {
+                agencyMinClp,
+                agencyMaxClp,
+                savingsMinClp: agencyMinClp - alternative.directMaxClp,
+                savingsMaxClp: agencyMaxClp - alternative.directMinClp
+            };
         }
 
-        function getTripTotalClp() {
-            return DAY_KEYS.reduce((total, key) => total + DAILY_BUDGETS[key].clp, 0);
-        }
-
-        function getCumulativeBudgetClp(dayKey) {
-            const endIndex = DAY_KEYS.indexOf(dayKey);
-            return DAY_KEYS.slice(0, endIndex + 1).reduce((total, key) => total + DAILY_BUDGETS[key].clp, 0);
+        function updateBudgetScenario(value) {
+            if (!['minimum', 'average', 'maximum'].includes(value)) return;
+            budgetScenario = value;
+            renderSidebar(currentTab);
         }
 
         function renderBudgetCard(dayKey) {
             const day = ITINERARY_DATA[dayKey];
             const budget = DAILY_BUDGETS[dayKey];
+            const cumulative = getCumulativeBudgetRange(dayKey);
             return `
                 <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3" aria-label="Gastos estimados ${day.label}">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Estimativa do casal no dia</h3>
-                            <p class="mt-1">${renderBudgetAmount(budget.clp)}</p>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Faixa estimada do casal no dia</h3>
+                            <p class="mt-1">${renderBudgetRange(budget.minClp, budget.maxClp)}</p>
+                            <p class="mt-1 text-[10px] text-slate-600">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioValue(budget.minClp, budget.maxClp))}</p>
                         </div>
                         <div class="text-right">
                             <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Acumulado</span>
-                            <p class="mt-1">${renderBudgetAmount(getCumulativeBudgetClp(dayKey))}</p>
+                            <p class="mt-1">${renderBudgetRange(cumulative.min, cumulative.max, dayKey === 'day5')}</p>
+                            <p class="mt-1 text-[10px] text-slate-600">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioCumulativeTotal(dayKey), dayKey === 'day5' && budgetScenario === 'maximum')}</p>
                         </div>
                     </div>
                     <ul class="divide-y divide-indigo-100 text-xs">
                         ${budget.items.map(item => `
                             <li class="flex items-start justify-between gap-3 py-2">
-                                <span class="text-slate-700">${item.label}</span>
-                                <span class="shrink-0 text-right">${renderBudgetAmount(item.clp)}</span>
+                                <span class="min-w-0 text-slate-700">${item.label}${item.detail ? `<span class="mt-0.5 block text-[10px] text-slate-500">${item.detail}</span>` : ''}</span>
+                                <span class="shrink-0 text-right">${renderBudgetRange(item.minClp, item.maxClp)}</span>
                             </li>
                         `).join('')}
                     </ul>
-                    <p class="text-[10px] leading-relaxed text-slate-500">Estimativas para o casal, sem compras pessoais; conversões em BRL arredondadas para o real inteiro.</p>
-                    ${budget.alternative ? `
+                    <p class="text-[10px] leading-relaxed text-slate-500">Faixas estimadas para 2 pessoas, sem compras pessoais; BRL arredondado para o real inteiro.</p>
+                    ${budget.warning ? `
                         <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-950">
-                            Alternativa: pacote de agência com transfer (~${renderBudgetAmount(budget.alternative.agencyPackageClp)}) em vez de ingresso + Uber (~${renderBudgetAmount(budget.alternative.replacesClp)}). Selecionando o pacote, o Dia 4 fica em ${renderBudgetAmount(budget.clp - budget.alternative.replacesClp + budget.alternative.agencyPackageClp)} e a viagem em ${renderBudgetAmount(getTripTotalClp() - budget.alternative.replacesClp + budget.alternative.agencyPackageClp)}.
+                            ${budget.warning.text} Com essa escolha, o Dia 2 fica em ${renderBudgetRange(budget.warning.dayMinClp, budget.warning.dayMaxClp)} (cerca de ${renderBudgetAmount(budget.warning.additionalClp)} acima do teto da faixa-base).
                         </p>
+                    ` : ''}
+                    ${budget.alternative ? `
+                        ${renderDirectAgencyCard()}
                     ` : ''}
                 </section>
             `;
         }
 
+        function renderDirectAgencyCard() {
+            const alternative = DAILY_BUDGETS.day4.alternative;
+            const comparison = getDirectAgencyComparison();
+            const outcome = comparison.savingsMinClp > 0
+                ? {
+                    label: "A compra direta economiza aproximadamente",
+                    minClp: comparison.savingsMinClp,
+                    maxClp: comparison.savingsMaxClp
+                }
+                : comparison.savingsMaxClp < 0
+                    ? {
+                        label: "O pacote de agência pode economizar aproximadamente",
+                        minClp: alternative.directMinClp - comparison.agencyMaxClp,
+                        maxClp: alternative.directMaxClp - comparison.agencyMinClp
+                    }
+                    : null;
+            return `
+                <div class="rounded-lg border border-emerald-200 bg-white p-3 text-[11px] leading-relaxed text-emerald-950">
+                    <h4 class="font-bold">Alyan Sunset: direto em CLP ou pacote de agência?</h4>
+                    <p class="mt-1">Compra direta no site + transporte local: ${renderBudgetRange(alternative.directMinClp, alternative.directMaxClp)} (CLP 112.000 de ingressos para o casal + transporte de CLP 44.000–60.000).</p>
+                    <p class="mt-1">Agências brasileiras com transfer: ${formatBrlRange(alternative.agencyMinBrl, alternative.agencyMaxBrl)} (${formatCurrencyRange(comparison.agencyMinClp, comparison.agencyMaxClp, 'CLP')} na cotação selecionada).</p>
+                    <p class="mt-1 font-semibold">${outcome
+                        ? `${outcome.label} ${renderBudgetRange(outcome.minClp, outcome.maxClp)}.`
+                        : 'As faixas se sobrepõem nesta cotação; compare o preço final e o que cada pacote inclui.'}</p>
+                </div>
+            `;
+        }
+
         function renderTripBudgetCard() {
+            const trip = getTripBudgetRange();
             return `
                 <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Orçamento estimado do casal</h3>
-                            <p class="mt-1 text-lg">${renderBudgetAmount(getTripTotalClp())}</p>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Acumulado estimado do casal (2 pessoas)</h3>
+                            <p class="mt-1">${renderBudgetRange(trip.min, trip.max, true)}</p>
                         </div>
                         <i data-lucide="wallet" class="h-5 w-5 shrink-0 text-indigo-700"></i>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-white p-3">
+                        <label for="budget-scenario" class="text-xs font-bold text-slate-700">Simulador de faixa</label>
+                        <select id="budget-scenario" onchange="updateBudgetScenario(this.value)" class="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-900">
+                            <option value="minimum" ${budgetScenario === 'minimum' ? 'selected' : ''}>Mínima</option>
+                            <option value="average" ${budgetScenario === 'average' ? 'selected' : ''}>Média</option>
+                            <option value="maximum" ${budgetScenario === 'maximum' ? 'selected' : ''}>Máxima</option>
+                        </select>
+                        <span class="w-full text-xs text-slate-600">Total no cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioTripTotal(), budgetScenario === 'maximum')}</span>
                     </div>
                     <ul class="divide-y divide-indigo-100 text-xs">
                         ${DAY_KEYS.map(key => `
                             <li class="flex items-center justify-between gap-3 py-2">
                                 <span class="text-slate-700">${ITINERARY_DATA[key].label}</span>
-                                <span class="text-right">${renderBudgetAmount(DAILY_BUDGETS[key].clp)}</span>
+                                <span class="text-right">${renderBudgetRange(DAILY_BUDGETS[key].minClp, DAILY_BUDGETS[key].maxClp)}</span>
                             </li>
                         `).join('')}
                     </ul>
-                    <p class="text-[10px] leading-relaxed text-slate-500">Total dos cinco dias para 2 pessoas, sem compras pessoais. Cotação editável acima; valores e inclusões devem ser confirmados com cada fornecedor.</p>
+                    ${renderDirectAgencyCard()}
+                    <p class="text-[10px] leading-relaxed text-slate-500">Estimativas para o casal, sem compras pessoais. A faixa Média usa o ponto médio; o teto total em BRL arredonda para cima para não subestimar. Confirme preços e inclusões com cada fornecedor.</p>
                 </section>
             `;
         }
@@ -1169,6 +1315,7 @@
             input.removeAttribute('aria-invalid');
             error.textContent = '';
             error.classList.add('hidden');
+            updateCurrencyControls();
             renderSidebar(currentTab);
         }
 
@@ -1255,6 +1402,7 @@
                 `;
             } else if (tabId === 'summary') {
                 const comparisonOutcome = getCarComparisonOutcome();
+                const noCarRange = getNoCarBudgetRange();
                 container.innerHTML = `
                     <div class="bg-slate-900 text-white p-4 rounded-2xl">
                         <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Orçamento e comparação prática</span>
@@ -1285,11 +1433,11 @@
                             <div class="flex items-center gap-1.5 text-emerald-700 font-bold text-xs uppercase tracking-wider">
                                 <i data-lucide="wallet" class="w-4 h-4"></i> Sem Carro (Tours/Apps)
                             </div>
-                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${renderBudgetAmount(NO_CAR_COMPARISON_CLP)}</div>
+                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${renderBudgetRange(noCarRange.min, noCarRange.max)}</div>
                             <p class="text-[11px] text-slate-500">Transporte e passeios variáveis (5 dias / casal)</p>
                             <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
                                 ${NO_CAR_COMPARISON_ITEMS.map(item => `
-                                    <li class="flex justify-between gap-2"><span>${item.label}:</span> <strong>${formatMoney(item.clp, mainCurrency)}</strong></li>
+                                    <li class="flex justify-between gap-2"><span>${item.label}:</span> <strong>${formatCurrencyRange(item.minClp, item.maxClp, mainCurrency)}</strong></li>
                                 `).join('')}
                             </ul>
                         </div>
