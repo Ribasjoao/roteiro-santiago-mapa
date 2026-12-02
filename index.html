@@ -146,7 +146,7 @@
 
         <div class="flex items-center gap-2 self-start lg:self-auto shrink-0">
             <label for="exchange-rate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">R$ 1 =</label>
-            <input id="exchange-rate" type="number" min="0.01" step="0.1" value="160" inputmode="decimal"
+            <input id="exchange-rate" type="number" min="0.01" step="0.1" value="186" inputmode="decimal"
                 aria-label="Cotação em pesos chilenos por real brasileiro"
                 aria-describedby="exchange-rate-error"
                 oninput="updateExchangeRate(this.value)"
@@ -270,7 +270,7 @@
                 totalStats: {
                     distance: "22,1 km (Aeroporto) + ~16,4 km (Rota urbana)",
                     recommendedModal: "Transfer + Metrô / Uber + Caminhada",
-                    estimatedCost: "Transfer (~R$ 75–110) + Urbano (~R$ 25–45)"
+                    estimatedCost: "CLP 115.000 (≈ R$ 618 para o casal)"
                 },
                 routeSequence: [
                     AIRPORT_COORDS,
@@ -383,7 +383,7 @@
                 totalStats: {
                     distance: "~230 km (ida e volta na Cordilheira)",
                     recommendedModal: "Tour / Agência em Van",
-                    estimatedCost: "Tour Full Day (~R$ 320–420/pessoa)"
+                    estimatedCost: "CLP 340.000 (≈ R$ 1.828 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
@@ -477,7 +477,7 @@
                 totalStats: {
                     distance: "~29,6 km (circuito de parques)",
                     recommendedModal: "Uber entre parques + Caminhada",
-                    estimatedCost: "~R$ 75–95 em corridas de Uber"
+                    estimatedCost: "CLP 105.000 (≈ R$ 565 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
@@ -546,7 +546,7 @@
                 totalStats: {
                     distance: "~43,9 km (ida a Pirque) + volta à base",
                     recommendedModal: "Caminhada (Costanera) + Transfer / Uber (Alyan)",
-                    estimatedCost: "Transfer/Tour Alyan (~R$ 220–260/casal)"
+                    estimatedCost: "CLP 195.000 (≈ R$ 1.048 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
@@ -615,7 +615,7 @@
                 totalStats: {
                     distance: "22,1 km",
                     recommendedModal: "Transfer Agendado (Transvip / Delfos)",
-                    estimatedCost: "~R$ 75–110/pessoa"
+                    estimatedCost: "CLP 35.000 (≈ R$ 188 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
@@ -656,7 +656,7 @@
                 shortLabel: "Gastos & Carro",
                 color: "#0f172a",
                 title: "Gastos & Carro: orçamento e comparação",
-                subtitle: "Comparativo para 5 dias (30/12/2026 a 03/01/2027) baseado na Av. Ricardo Lyon 322"
+                subtitle: "Custos de transporte e passeios para 2 pessoas; refeições e compras pessoais fora desta comparação"
             },
             schedule: {
                 id: "schedule",
@@ -670,41 +670,46 @@
 
         const DAILY_BUDGETS = {
             day1: {
-                clp: 45000,
+                clp: 115000,
                 items: [
-                    { label: "Transfer aeroporto (Transvip/Delfos)", clp: 12000 },
-                    { label: "Almoço no Mercado Central (El Galeón)", clp: 12000 },
-                    { label: "Metrô e Uber", clp: 5000 },
-                    { label: "Jantar no Bocanáriz (Lastarria)", clp: 16000 }
+                    { label: "Transfer aeroporto compartilhado (Transvip/Delfos)", clp: 25000 },
+                    { label: "Almoço no Mercado Central (El Galeón)", clp: 35000 },
+                    { label: "Metrô e Uber", clp: 10000 },
+                    { label: "Jantar com vinho no Bocanáriz (Lastarria)", clp: 45000 }
                 ]
             },
             day2: {
-                clp: 115000,
+                clp: 340000,
                 items: [
-                    { label: "Tour Andes de verão, Embalse El Yeso e Termas", clp: 95000 },
-                    { label: "Jantar/ceia de Réveillon", clp: 20000 }
+                    { label: "Tour Cajón del Maipo, Embalse El Yeso e Termas de Colina", clp: 180000 },
+                    { label: "Ceia especial de Réveillon com menu fechado", clp: 160000 }
                 ]
             },
             day3: {
-                clp: 55000,
+                clp: 105000,
                 items: [
-                    { label: "Funicular/teleférico do Cerro San Cristóbal", clp: 8000 },
-                    { label: "Almoço no Mestizo (Parque Bicentenário)", clp: 36000 },
-                    { label: "Bares à noite (Kross Bar / Jardín Mallinkrodt)", clp: 11000 }
+                    { label: "Funicular/teleférico do Cerro San Cristóbal", clp: 15000 },
+                    { label: "Almoço no Mestizo (Parque Bicentenário)", clp: 55000 },
+                    { label: "Bares/cervejarias abertos no feriado", clp: 35000 }
                 ]
             },
             day4: {
-                clp: 110000,
+                clp: 195000,
                 items: [
-                    { label: "Deslocamentos/compras no Costanera Center", clp: 10000 },
-                    { label: "Alyan Sunset: degustação e jantar", clp: 100000 }
-                ]
+                    { label: "Sky Costanera e almoço", clp: 60000 },
+                    { label: "Ingresso oficial Alyan Sunset (CLP 56.000/pessoa × 2)", clp: 112000 },
+                    { label: "Uber ida e volta para Pirque", clp: 23000 }
+                ],
+                alternative: {
+                    agencyPackageClp: 200000,
+                    replacesClp: 135000
+                }
             },
             day5: {
-                clp: 25000,
+                clp: 35000,
                 items: [
-                    { label: "Transfer cedo para o aeroporto", clp: 20000 },
-                    { label: "Alimentação antes do embarque", clp: 5000 }
+                    { label: "Transfer/Uber para o aeroporto", clp: 22000 },
+                    { label: "Alimentação antes do voo", clp: 13000 }
                 ]
             }
         };
@@ -756,7 +761,17 @@
         };
 
         const DAY_KEYS = ['day1', 'day2', 'day3', 'day4', 'day5'];
-        const EXCHANGE_RATE_DEFAULT = 160;
+        const EXCHANGE_RATE_DEFAULT = 186;
+        const CAR_COMPARISON_BRL = { min: 2150, max: 2660 };
+        const NO_CAR_COMPARISON_CLP = 275000;
+        const NO_CAR_COMPARISON_ITEMS = [
+            { label: "Transfer aeroporto (ida)", clp: 25000 },
+            { label: "Metrô/Uber urbano", clp: 10000 },
+            { label: "Tour Andes + Termas (casal)", clp: 180000 },
+            { label: "Funicular/teleférico", clp: 15000 },
+            { label: "Uber Alyan/Pirque (ida e volta)", clp: 23000 },
+            { label: "Transfer aeroporto (volta)", clp: 22000 }
+        ];
         let exchangeRateClpPerBrl = EXCHANGE_RATE_DEFAULT;
         let mainCurrency = 'BRL';
 
@@ -999,7 +1014,7 @@
                 return `$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(clp)} CLP`;
             }
 
-            const roundedBrl = Math.round((clp / exchangeRateClpPerBrl) / 5) * 5;
+            const roundedBrl = Math.round(clp / exchangeRateClpPerBrl);
             return `R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(roundedBrl)}`;
         }
 
@@ -1014,6 +1029,37 @@
 
         function formatBrlRange(min, max) {
             return `${formatBrlEstimate(min)} – ${formatBrlEstimate(max)}`;
+        }
+
+        function formatClpRange(min, max) {
+            return `${formatMoney(min, mainCurrency)} – ${formatMoney(max, mainCurrency)}`;
+        }
+
+        function getCarSavingsRangeClp() {
+            return {
+                min: CAR_COMPARISON_BRL.min * exchangeRateClpPerBrl - NO_CAR_COMPARISON_CLP,
+                max: CAR_COMPARISON_BRL.max * exchangeRateClpPerBrl - NO_CAR_COMPARISON_CLP
+            };
+        }
+
+        function getCarComparisonOutcome() {
+            const savings = getCarSavingsRangeClp();
+            if (savings.min >= 0) {
+                return {
+                    label: "Economia estimada sem carro",
+                    range: formatClpRange(savings.min, savings.max)
+                };
+            }
+            if (savings.max <= 0) {
+                return {
+                    label: "Economia estimada com carro",
+                    range: formatClpRange(Math.abs(savings.max), Math.abs(savings.min))
+                };
+            }
+            return {
+                label: "Vantagem varia conforme a cotação",
+                range: "compare os totais acima"
+            };
         }
 
         function renderBudgetAmount(clp) {
@@ -1038,7 +1084,7 @@
                 <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3" aria-label="Gastos estimados ${day.label}">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Estimativa do dia</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Estimativa do casal no dia</h3>
                             <p class="mt-1">${renderBudgetAmount(budget.clp)}</p>
                         </div>
                         <div class="text-right">
@@ -1054,7 +1100,12 @@
                             </li>
                         `).join('')}
                     </ul>
-                    <p class="text-[10px] leading-relaxed text-slate-500">Valores aproximados; o rateio dos itens é indicativo, equivalentes em BRL são arredondados para R$ 5 e compras pessoais podem variar.</p>
+                    <p class="text-[10px] leading-relaxed text-slate-500">Estimativas para o casal, sem compras pessoais; conversões em BRL arredondadas para o real inteiro.</p>
+                    ${budget.alternative ? `
+                        <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-950">
+                            Alternativa: pacote de agência com transfer (~${renderBudgetAmount(budget.alternative.agencyPackageClp)}) em vez de ingresso + Uber (~${renderBudgetAmount(budget.alternative.replacesClp)}). Selecionando o pacote, o Dia 4 fica em ${renderBudgetAmount(budget.clp - budget.alternative.replacesClp + budget.alternative.agencyPackageClp)} e a viagem em ${renderBudgetAmount(getTripTotalClp() - budget.alternative.replacesClp + budget.alternative.agencyPackageClp)}.
+                        </p>
+                    ` : ''}
                 </section>
             `;
         }
@@ -1064,7 +1115,7 @@
                 <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Orçamento estimado da viagem</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Orçamento estimado do casal</h3>
                             <p class="mt-1 text-lg">${renderBudgetAmount(getTripTotalClp())}</p>
                         </div>
                         <i data-lucide="wallet" class="h-5 w-5 shrink-0 text-indigo-700"></i>
@@ -1077,7 +1128,7 @@
                             </li>
                         `).join('')}
                     </ul>
-                    <p class="text-[10px] leading-relaxed text-slate-500">Total acumulado dos cinco dias: ${formatMoney(getTripTotalClp(), mainCurrency)}. Cotação editável acima; os valores são estimativas, não preços confirmados.</p>
+                    <p class="text-[10px] leading-relaxed text-slate-500">Total dos cinco dias para 2 pessoas, sem compras pessoais. Cotação editável acima; valores e inclusões devem ser confirmados com cada fornecedor.</p>
                 </section>
             `;
         }
@@ -1203,6 +1254,7 @@
                     ${DAY_KEYS.map(renderScheduleCard).join('')}
                 `;
             } else if (tabId === 'summary') {
+                const comparisonOutcome = getCarComparisonOutcome();
                 container.innerHTML = `
                     <div class="bg-slate-900 text-white p-4 rounded-2xl">
                         <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Orçamento e comparação prática</span>
@@ -1212,14 +1264,14 @@
 
                     ${renderTripBudgetCard()}
 
-                    <!-- Comparativo Financeiro -->
+                    <!-- Comparativo de custos de transporte -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="border border-rose-200 bg-rose-50/50 rounded-2xl p-3.5">
                             <div class="flex items-center gap-1.5 text-rose-700 font-bold text-xs uppercase tracking-wider">
                                 <i data-lucide="car" class="w-4 h-4"></i> Alugando Carro
                             </div>
-                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${formatBrlRange(2150, 2650)}</div>
-                            <p class="text-[11px] text-slate-500">Estimativa total (5 dias / casal)</p>
+                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${formatBrlRange(CAR_COMPARISON_BRL.min, CAR_COMPARISON_BRL.max)}</div>
+                            <p class="text-[11px] text-slate-500">5 dias / casal, incluindo custos do carro e Termas</p>
                             <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
                                 <li class="flex justify-between gap-2"><span>Diárias + seguro + TAG:</span> <strong>${formatBrlRange(1550, 1950)}</strong></li>
                                 <li class="flex justify-between gap-2"><span>Combustível (Andes/Pirque):</span> <strong>${formatBrlRange(280, 350)}</strong></li>
@@ -1233,16 +1285,18 @@
                             <div class="flex items-center gap-1.5 text-emerald-700 font-bold text-xs uppercase tracking-wider">
                                 <i data-lucide="wallet" class="w-4 h-4"></i> Sem Carro (Tours/Apps)
                             </div>
-                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${formatBrlRange(1350, 1650)}</div>
-                            <p class="text-[11px] text-slate-500">Estimativa total (5 dias / casal)</p>
+                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${renderBudgetAmount(NO_CAR_COMPARISON_CLP)}</div>
+                            <p class="text-[11px] text-slate-500">Transporte e passeios variáveis (5 dias / casal)</p>
                             <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
-                                <li class="flex justify-between gap-2"><span>Transfers Aeroporto (ida/volta):</span> <strong>${formatBrlRange(300, 400)}</strong></li>
-                                <li class="flex justify-between gap-2"><span>Andes + Termas (2 pax):</span> <strong>${formatBrlRange(680, 820)}</strong></li>
-                                <li class="flex justify-between gap-2"><span>Alyan Sunset / Pirque:</span> <strong>${formatBrlRange(220, 260)}</strong></li>
-                                <li class="flex justify-between gap-2"><span>Uber + Metrô urbano:</span> <strong>${formatBrlRange(150, 175)}</strong></li>
+                                ${NO_CAR_COMPARISON_ITEMS.map(item => `
+                                    <li class="flex justify-between gap-2"><span>${item.label}:</span> <strong>${formatMoney(item.clp, mainCurrency)}</strong></li>
+                                `).join('')}
                             </ul>
                         </div>
                     </div>
+                    <p class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-950">
+                        ${comparisonOutcome.label}: ${comparisonOutcome.range}. A comparação considera o tour com transporte e Termas versus aluguel, combustível, estacionamento e Termas; no cenário sem carro, assume ingresso oficial Alyan + Uber. Refeições e compras pessoais não entram.
+                    </p>
 
                     <!-- Pontos Críticos -->
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
@@ -1268,10 +1322,10 @@
 
                         <div class="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs text-emerald-950">
                             <div class="font-bold flex items-center gap-1.5 mb-1">
-                                <i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-700"></i> Economia estimada sem carro: ${formatBrlRange(800, 1000)}
+                                <i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-700"></i> Hospedagem em Providencia reduz deslocamentos urbanos
                             </div>
                             <p class="leading-relaxed">
-                                Como você fica hospedado na <strong>Av. Ricardo Lyon 322</strong> e só faz deslocamentos maiores fora da cidade em dois dias (Andes e Pirque), evitar diária de locadora + seguro + estacionamento gera economia relevante no orçamento da viagem.
+                                Com base na <strong>Av. Ricardo Lyon 322</strong>, o Costanera Center fica próximo, enquanto tours e transfers resolvem os trajetos maiores. A aba compara os custos estimados para o casal e considera também a segurança ao não dirigir após degustações.
                             </p>
                         </div>
                     </div>
