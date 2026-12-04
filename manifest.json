@@ -1,0 +1,19 @@
+{
+  "name": "Roteiro Santiago & Andes",
+  "short_name": "Santiago",
+  "description": "Mapa interativo, horários, orçamento e checklist para Santiago (30/12/2026 a 03/01/2027)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
