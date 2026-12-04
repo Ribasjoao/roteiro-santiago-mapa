@@ -2,12 +2,13 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta id="theme-color-meta" name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon.svg">
     <title>Mapa Interativo: Roteiro Santiago (30/12 a 03/01)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -110,6 +111,16 @@
                 height: 100dvh;
             }
         }
+        @supports (padding: env(safe-area-inset-top)) {
+            body {
+                padding-top: env(safe-area-inset-top);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+        #sidebar-content {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
         @media (pointer: coarse) {
             .leaflet-control-zoom a {
                 min-width: 44px;
@@ -118,11 +129,156 @@
                 font-size: 24px;
             }
         }
+        /* Modo Dark */
+        html.dark {
+            color-scheme: dark;
+        }
+        html.dark body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        html.dark header,
+        html.dark aside,
+        html.dark #mobile-view-bar {
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
+        }
+        html.dark .bg-white,
+        html.dark .bg-white\/95,
+        html.dark .bg-white\/70 {
+            background-color: #1e293b !important;
+        }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/60 {
+            background-color: #162032 !important;
+        }
+        html.dark .bg-slate-100 {
+            background-color: #1e293b !important;
+        }
+        html.dark .bg-slate-200 {
+            background-color: #0b1220 !important;
+        }
+        html.dark .bg-indigo-50,
+        html.dark .bg-indigo-50\/70 {
+            background-color: rgba(49, 46, 129, 0.35) !important;
+        }
+        html.dark .bg-emerald-50,
+        html.dark .bg-emerald-50\/40,
+        html.dark .bg-emerald-50\/50,
+        html.dark .bg-emerald-50\/70 {
+            background-color: rgba(6, 78, 59, 0.32) !important;
+        }
+        html.dark .bg-amber-50 {
+            background-color: rgba(120, 53, 15, 0.32) !important;
+        }
+        html.dark .bg-teal-50\/70 {
+            background-color: rgba(19, 78, 74, 0.32) !important;
+        }
+        html.dark .bg-rose-50\/50 {
+            background-color: rgba(136, 19, 55, 0.28) !important;
+        }
+        html.dark .border-slate-100,
+        html.dark .border-slate-200,
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-200\/70,
+        html.dark .border-slate-300 {
+            border-color: #334155 !important;
+        }
+        html.dark .border-indigo-100,
+        html.dark .border-indigo-200 {
+            border-color: rgba(99, 102, 241, 0.38) !important;
+        }
+        html.dark .border-emerald-200 {
+            border-color: rgba(16, 185, 129, 0.38) !important;
+        }
+        html.dark .border-amber-200,
+        html.dark .border-amber-200\/80 {
+            border-color: rgba(245, 158, 11, 0.38) !important;
+        }
+        html.dark .border-teal-200 {
+            border-color: rgba(20, 184, 166, 0.38) !important;
+        }
+        html.dark .border-rose-200 {
+            border-color: rgba(244, 63, 94, 0.38) !important;
+        }
+        html.dark .divide-indigo-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: rgba(99, 102, 241, 0.25) !important;
+        }
+        html.dark .text-slate-900,
+        html.dark .text-slate-800 {
+            color: #f1f5f9 !important;
+        }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        html.dark .text-indigo-800,
+        html.dark .text-indigo-700,
+        html.dark .text-indigo-600 {
+            color: #a5b4fc !important;
+        }
+        html.dark .text-emerald-950,
+        html.dark .text-emerald-900\/90,
+        html.dark .text-emerald-700 {
+            color: #6ee7b7 !important;
+        }
+        html.dark .text-amber-950,
+        html.dark .text-amber-900,
+        html.dark .text-amber-900\/90 {
+            color: #fcd34d !important;
+        }
+        html.dark .text-teal-950,
+        html.dark .text-teal-800 {
+            color: #5eead4 !important;
+        }
+        html.dark .text-rose-700 {
+            color: #fda4af !important;
+        }
+        html.dark input,
+        html.dark select {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #475569 !important;
+        }
+        html.dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        html.dark .leaflet-container {
+            background-color: #0b1220;
+        }
+        html.dark .leaflet-tile-pane {
+            filter: brightness(0.86) contrast(1.06);
+        }
+        html.dark .leaflet-popup-content-wrapper,
+        html.dark .leaflet-popup-tip {
+            background-color: #1e293b;
+            color: #e2e8f0;
+        }
+        html.dark .leaflet-control-zoom a {
+            background-color: #1e293b;
+            color: #f1f5f9;
+            border-color: #334155;
+        }
+        html.dark .leaflet-control-attribution {
+            background-color: rgba(15, 23, 42, 0.8) !important;
+            color: #94a3b8 !important;
+        }
+        html.dark .leaflet-control-attribution a {
+            color: #93c5fd !important;
+        }
         @media print {
             html, body {
                 height: auto !important;
                 overflow: visible !important;
                 background: #ffffff !important;
+                color: #0f172a !important;
             }
             @page {
                 margin: 12mm;
@@ -165,6 +321,10 @@
                     <i data-lucide="coins" class="w-3.5 h-3.5 text-indigo-600"></i>
                     <span id="mobile-currency-summary">183 CLP • BRL</span>
                 </button>
+                <button id="mobile-theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false" title="Alternar modo claro/escuro" aria-label="Alternar modo claro ou escuro"
+                    class="min-h-10 min-w-10 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center cursor-pointer">
+                    <i data-lucide="moon" class="w-4 h-4 text-slate-700"></i>
+                </button>
                 <button type="button" onclick="printItinerary()" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar roteiro em PDF"
                     class="min-h-10 min-w-10 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer">
                     <i data-lucide="printer" class="w-4 h-4 text-slate-700"></i>
@@ -178,7 +338,7 @@
                 aria-label="Cotação em pesos chilenos por real brasileiro"
                 aria-describedby="exchange-rate-error"
                 oninput="updateExchangeRate(this.value)"
-                class="w-20 min-h-11 rounded-lg border border-slate-300 px-2 text-sm text-slate-900">
+                class="w-20 min-h-11 rounded-lg border border-slate-300 px-2 text-base sm:text-sm text-slate-900">
             <span class="text-[11px] font-semibold text-slate-600">CLP</span>
             <button id="refresh-rate-btn" type="button" onclick="fetchLiveExchangeRate()" title="Buscar cotação atualizada BRL → CLP" aria-label="Atualizar cotação BRL para CLP"
                 class="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1 cursor-pointer">
@@ -188,6 +348,10 @@
             <button id="currency-toggle" type="button" onclick="toggleCurrency()" aria-pressed="false"
                 class="min-h-11 rounded-lg bg-indigo-50 px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-100 cursor-pointer">
                 Exibir em: BRL
+            </button>
+            <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false" title="Alternar modo claro/escuro" aria-label="Alternar modo claro ou escuro"
+                class="hidden lg:inline-flex min-h-11 min-w-11 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="moon" class="w-4 h-4 text-indigo-600"></i>
             </button>
             <button type="button" onclick="printItinerary()" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar roteiro em PDF"
                 class="hidden lg:inline-flex min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 items-center gap-1.5 cursor-pointer">
@@ -205,7 +369,7 @@
     </header>
 
     <!-- Alternador de Visualização no Celular -->
-    <div class="print:hidden lg:hidden bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-10" role="group" aria-label="Modo de visualização no celular">
+    <div id="mobile-view-bar" class="print:hidden lg:hidden bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-10" role="group" aria-label="Modo de visualização no celular">
         <span class="text-[11px] font-semibold text-slate-500">Visualização:</span>
         <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl flex-1 max-w-[260px]">
             <button type="button" data-mobile-view="map" onclick="setMobileView('map')" aria-pressed="false"
@@ -1077,6 +1241,33 @@
         ];
         let checkedBookings = new Set();
         let visitedStops = new Set();
+        let themeMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+        function applyTheme(mode) {
+            themeMode = mode === 'dark' ? 'dark' : 'light';
+            const isDark = themeMode === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+
+            const themeColorMeta = document.getElementById('theme-color-meta');
+            if (themeColorMeta) {
+                themeColorMeta.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
+            }
+
+            const iconName = isDark ? 'sun' : 'moon';
+            ['theme-toggle', 'mobile-theme-toggle'].forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+                btn.setAttribute('aria-pressed', String(isDark));
+                btn.title = isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro';
+                btn.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${isDark ? 'text-amber-400' : 'text-indigo-600'}"></i>`;
+            });
+            lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            applyTheme(themeMode === 'dark' ? 'light' : 'dark');
+            saveTripState();
+        }
 
         function saveTripState() {
             try {
@@ -1085,6 +1276,7 @@
                     mainCurrency,
                     budgetScenario,
                     selectedProviderId,
+                    themeMode,
                     checkedBookings: Array.from(checkedBookings),
                     visitedStops: Array.from(visitedStops)
                 };
@@ -1113,6 +1305,9 @@
                 const normalizedLayerId = state.selectedProviderId === 'osm' ? 'street' : state.selectedProviderId;
                 if (typeof normalizedLayerId === 'string' && TILE_PROVIDERS.some(p => p.id === normalizedLayerId)) {
                     selectedProviderId = normalizedLayerId;
+                }
+                if (state.themeMode === 'dark' || state.themeMode === 'light') {
+                    themeMode = state.themeMode;
                 }
                 if (Array.isArray(state.checkedBookings)) {
                     checkedBookings = new Set(state.checkedBookings.filter(id => typeof id === 'string'));
@@ -1690,7 +1885,7 @@
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-white p-3">
                         <label for="budget-scenario" class="text-xs font-bold text-slate-700">Simulador de faixa</label>
-                        <select id="budget-scenario" onchange="updateBudgetScenario(this.value)" class="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-900">
+                        <select id="budget-scenario" onchange="updateBudgetScenario(this.value)" class="min-h-11 rounded-lg border border-slate-300 px-3 text-base sm:text-sm font-semibold text-slate-900">
                             <option value="minimum" ${budgetScenario === 'minimum' ? 'selected' : ''}>Mínima</option>
                             <option value="average" ${budgetScenario === 'average' ? 'selected' : ''}>Média</option>
                             <option value="maximum" ${budgetScenario === 'maximum' ? 'selected' : ''}>Máxima</option>
@@ -2361,6 +2556,7 @@
         window.addEventListener('beforeprint', populatePrintSheet);
 
         window.addEventListener('DOMContentLoaded', () => {
+            applyTheme(themeMode);
             const rateInput = document.getElementById('exchange-rate');
             if (rateInput) {
                 rateInput.value = exchangeRateClpPerBrl;
