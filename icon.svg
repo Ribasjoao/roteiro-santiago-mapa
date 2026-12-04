@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ícone Roteiro Santiago">
+  <rect width="512" height="512" rx="112" fill="#4f46e5"/>
+  <path d="M96 374l92-128 66 78 72-112 90 162H96z" fill="#312e81" opacity="0.45"/>
+  <path d="M256 88c-66.3 0-120 53.7-120 120 0 86 120 216 120 216s120-130 120-216c0-66.3-53.7-120-120-120z" fill="#ffffff"/>
+  <circle cx="256" cy="204" r="52" fill="#4f46e5"/>
+  <path d="M256 168l10.6 21.5 23.7 3.4-17.1 16.7 4 23.6-21.2-11.1-21.2 11.1 4-23.6-17.1-16.7 23.7-3.4z" fill="#fbbf24"/>
+</svg>
