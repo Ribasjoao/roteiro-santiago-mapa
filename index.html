@@ -300,7 +300,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 2 (31/12) — Andes & Termas</span>
+                    <span class="text-slate-600">Dia 2 (31/12) — Urbano & Torre Entel</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-amber-500 inline-block shrink-0"></span>
@@ -308,7 +308,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-rose-600 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 4 (02/01) — Costanera & Alyan</span>
+                    <span class="text-slate-600">Dia 4 (02/01) — Andes & Termas</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-violet-600 inline-block shrink-0"></span>
@@ -338,7 +338,7 @@
             name: "Hospedagem Base — Av. Ricardo Lyon 322",
             address: "Av. Ricardo Lyon 322, Providencia, Santiago",
             coords: HOTEL_COORDS,
-            notes: "Base em Providencia (-33.4245917, -70.6083379), a poucos minutos da Estação Los Leones do Metrô, com acesso rápido ao Centro, parques e saídas para os Andes e Pirque."
+            notes: "Base em Providencia (-33.4245917, -70.6083379), a poucos minutos da Estação Los Leones do Metrô, com acesso rápido ao Centro, parques e saídas para os Andes."
         };
 
         const ITINERARY_DATA = {
@@ -349,7 +349,7 @@
                 color: "#4f46e5",
                 title: "Visão Geral: 5 Dias em Santiago & Andes",
                 subtitle: "30/12/2026 (Chegada) até 03/01/2027 (Retorno ao Aeroporto)",
-                summary: "Mapa consolidado com todos os deslocamentos a partir da Av. Ricardo Lyon 322 (-33.4245917, -70.6083379): Centro Histórico (30/12), Cajón del Maipo, Embalse El Yeso e Termas Valle de Colina (31/12), Parques no feriado (01/01), Costanera e Vinícola Alyan em Pirque (02/01) e retorno ao Aeroporto (03/01)."
+                summary: "Mapa consolidado com todos os deslocamentos a partir da Av. Ricardo Lyon 322 (-33.4245917, -70.6083379): Centro Histórico (30/12), passeios urbanos e virada gratuita na Torre Entel (31/12), Parques no feriado (01/01), Cajón del Maipo, Embalse El Yeso e Termas Valle de Colina (02/01) e retorno ao Aeroporto (03/01)."
             },
             day1: {
                 id: "day1",
@@ -470,24 +470,24 @@
                 shortLabel: "31/12",
                 color: "#059669",
                 badgeBg: "bg-emerald-100 text-emerald-800",
-                title: "Dia 2 (31/12/2026) — Andes de Verão e Retorno",
-                subtitle: "Hospedagem -> San José de Maipo -> Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
+                title: "Dia 2 (31/12/2026) — Urbano, Jantar Casual & Virada na Torre Entel",
+                subtitle: "Hospedagem -> Providencia / Parque Forestal -> Jantar Casual -> Torre Entel (Alameda) -> Hospedagem",
                 carVerdict: {
                     worthIt: false,
-                    badge: "PREFIRA TOUR / AGÊNCIA NO DIA 2",
-                    reason: "A rota de montanha até o Embalse El Yeso e as Termas Valle de Colina tem trechos de estrada de terra/cascalho (rípio), curvas de altitude e trechos sem sinal de celular. Além disso, o passeio costuma incluir piquenique com vinho e o Chile aplica Lei Seca com tolerância zero (0,0 g/L)."
+                    badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 2",
+                    reason: "Na véspera de Ano Novo a Alameda e o entorno da Torre Entel ficam bloqueados ao trânsito. Ir de metrô, caminhada ou Uber evita congestionamentos, desvios e estacionamento."
                 },
                 totalStats: {
-                    distance: "~230 km (ida e volta na Cordilheira)",
-                    recommendedModal: "Tour / Agência em Van",
-                    estimatedCost: "CLP 354.000–462.000 (≈ R$ 1.934–2.525 para o casal)"
+                    distance: "~14 km (circuito urbano + ida/volta Alameda)",
+                    recommendedModal: "Metrô + Caminhada / Uber",
+                    estimatedCost: "CLP 45.000–75.000 (≈ R$ 246–410 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
-                    [-33.6403, -70.3514],  // San José de Maipo
-                    [-33.6795, -70.1058],  // Embalse El Yeso
-                    [-33.8528632, -69.9810247],  // Termas Valle de Colina (Baños Colina)
-                    HOTEL_COORDS           // Retorno à Hospedagem
+                    [-33.4173748, -70.6072617], // Costanera Center / Providencia
+                    [-33.4350117, -70.6429541], // Parque Forestal / Bellas Artes
+                    [-33.4445, -70.6562],       // Torre Entel (Alameda)
+                    HOTEL_COORDS                // Retorno à Hospedagem
                 ],
                 stops: [
                     {
@@ -496,65 +496,57 @@
                         name: "Hospedagem — Av. Ricardo Lyon 322",
                         address: "Providencia (-33.4245917, -70.6083379)",
                         coords: HOTEL_COORDS,
-                        desc: "Ponto de partida em direção ao Cajón del Maipo e retorno ao fim do passeio."
+                        desc: "Saída tranquila pela manhã para aproveitar passeios urbanos em Providencia e no centro."
                     },
                     {
                         step: 2,
-                        time: "Manhã",
-                        name: "San José de Maipo",
-                        address: "Cajón del Maipo (-33.6403, -70.3514)",
-                        coords: [-33.6403, -70.3514],
-                        desc: "Principal vilarejo da região do Cajón del Maipo no caminho de subida aos Andes."
+                        time: "Manhã / Tarde",
+                        name: "Providencia & Costanera Center",
+                        address: "Av. Andrés Bello 2425, Providencia (-33.4173748, -70.6072617)",
+                        coords: [-33.4173748, -70.6072617],
+                        desc: "Passeio urbano e eventual visita ao entorno/shopping antes do fechamento antecipado de 31/12."
                     },
                     {
                         step: 3,
-                        time: "Manhã / Meio-Dia",
-                        name: "Embalse El Yeso",
-                        address: "Cordilheira dos Andes (-33.6795, -70.1058)",
-                        coords: [-33.6795, -70.1058],
-                        desc: "Lagoa de água azul-turquesa cercada pelas montanhas andinas, ideal para piquenique e vinhos ao ar livre."
+                        time: "Tarde / Início da Noite",
+                        name: "Parque Forestal & Jantar Casual",
+                        address: "Parque Forestal / Bellas Artes (-33.4350117, -70.6429541)",
+                        coords: [-33.4350117, -70.6429541],
+                        desc: "Caminhada ao ar livre pelos parques urbanos e jantar casual cedo (sem ceia fechada) antes da virada."
                     },
                     {
                         step: 4,
-                        time: "Tarde",
-                        name: "Termas Valle de Colina",
-                        address: "Camino a Baños Colina, Cajón del Maipo (-33.8528632, -69.9810247)",
-                        coords: [-33.8528632, -69.9810247],
-                        desc: "Piscinas naturais de águas termais ao ar livre na região andina (ativa na primavera/verão)."
+                        time: "Noite / Virada",
+                        name: "Torre Entel — Alameda (Virada Gratuita)",
+                        address: "Av. Libertador Bernardo O'Higgins / Amunátegui (-33.4445, -70.6562)",
+                        coords: [-33.4445, -70.6562],
+                        desc: "Concentração na Alameda para a queima de fogos e celebração gratuita de Ano Novo em Santiago."
                     },
                     {
                         step: 5,
-                        time: "Retorno",
+                        time: "Madrugada",
                         name: "Retorno à Hospedagem (Av. Ricardo Lyon 322)",
                         address: "Providencia (-33.4245917, -70.6083379)",
                         coords: HOTEL_COORDS,
-                        desc: "Volta para Providencia para descanso e preparativos da noite de 31/12."
+                        desc: "Retorno com calma para Providencia após os fogos, considerando maior demanda de transporte na madrugada."
                     }
                 ],
                 legs: [
                     {
                         from: "Hospedagem (Av. Ricardo Lyon 322)",
-                        to: "San José de Maipo",
-                        dist: "~50 km",
-                        time: "~1h10",
-                        modal: "Van de Turismo",
-                        detail: "Subida pelo vale do Rio Maipo rumo à cordilheira."
+                        to: "Providencia & Parque Forestal",
+                        dist: "~5 km",
+                        time: "~15 - 25 min",
+                        modal: "Caminhada / Metrô",
+                        detail: "Passeios urbanos durante o dia e jantar casual cedo antes da movimentação da noite."
                     },
                     {
-                        from: "San José de Maipo",
-                        to: "Embalse El Yeso",
-                        dist: "~45 km",
-                        time: "~1h15",
-                        modal: "Van de Turismo",
-                        detail: "Estrada de montanha com curvas e trechos de terra/rípio."
-                    },
-                    {
-                        from: "Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
-                        to: "Termas e Retorno a Providencia",
-                        dist: "~135 km (somando volta)",
-                        time: "Restante do dia",
-                        modal: "Van de Turismo",
-                        detail: "Banho termal no vale andino e retorno para a base em Santiago."
+                        from: "Centro / Bellas Artes",
+                        to: "Torre Entel (Alameda) -> Hospedagem",
+                        dist: "~9 km (ida e volta)",
+                        time: "Noite / Madrugada",
+                        modal: "Metrô / Caminhada / Uber",
+                        detail: "Deslocamento até a Alameda para a virada gratuita e retorno com calma para Providencia."
                     }
                 ]
             },
@@ -633,66 +625,91 @@
                 shortLabel: "02/01",
                 color: "#e11d48",
                 badgeBg: "bg-rose-100 text-rose-800",
-                title: "Dia 4 (02/01/2027) — Compras e Vinícola Alyan (~43,9 km)",
-                subtitle: "Hospedagem -> Costanera Center -> Vinícola Alyan Family Wines (Pirque) -> Hospedagem",
+                title: "Dia 4 (02/01/2027) — Cajón del Maipo, Embalse El Yeso & Termas",
+                subtitle: "Hospedagem -> San José de Maipo -> Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
                 carVerdict: {
                     worthIt: false,
-                    badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 4",
-                    reason: "O Costanera Center fica pertinho da hospedagem e o Alyan Sunset em Pirque (~43,9 km no trajeto de ida pela rota do Vale do Maipo) gira em torno de degustação de vinhos e jantar harmonizado. Ir sem dirigir evita qualquer risco com a Lei Seca chilena."
+                    badge: "PREFIRA TOUR / AGÊNCIA NO DIA 4",
+                    reason: "A rota de montanha até o Embalse El Yeso e as Termas Valle de Colina tem trechos de estrada de terra/cascalho (rípio), curvas de altitude e trechos sem sinal de celular. Além disso, o passeio costuma incluir piquenique com vinho e o Chile aplica Lei Seca com tolerância zero (0,0 g/L)."
                 },
                 totalStats: {
-                    distance: "~43,9 km (ida a Pirque) + volta à base",
-                    recommendedModal: "Caminhada (Costanera) + Transfer / Uber (Alyan)",
-                    estimatedCost: "CLP 206.000–232.000 (≈ R$ 1.126–1.268 para o casal)"
+                    distance: "~230 km (ida e volta na Cordilheira)",
+                    recommendedModal: "Tour / Agência em Van",
+                    estimatedCost: "CLP 174.000–232.000 (≈ R$ 951–1.268 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
-                    [-33.4173748, -70.6072617], // Costanera Center
-                    [-33.6932563, -70.5349653], // Vinícola Alyan Family Wines (Pirque)
-                    HOTEL_COORDS                // Retorno à Hospedagem
+                    [-33.6403, -70.3514],        // San José de Maipo
+                    [-33.6795, -70.1058],        // Embalse El Yeso
+                    [-33.8528632, -69.9810247],  // Termas Valle de Colina (Baños Colina)
+                    HOTEL_COORDS                 // Retorno à Hospedagem
                 ],
                 stops: [
                     {
                         step: 1,
-                        time: "Manhã / Tarde",
-                        name: "Costanera Center",
-                        address: "Providencia (-33.4173748, -70.6072617)",
-                        coords: [-33.4173748, -70.6072617],
-                        desc: "Shopping e complexo comercial próximo à base para compras e mirante."
+                        time: "Saída Cedo",
+                        name: "Hospedagem — Av. Ricardo Lyon 322",
+                        address: "Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Saída cedo com a agência rumo ao Cajón del Maipo e retorno ao fim da tarde."
                     },
                     {
                         step: 2,
-                        time: "Pôr do Sol / Noite",
-                        name: "Vinícola Alyan Family Wines (Pirque)",
-                        address: "Pirque, Vale do Maipo (-33.6932563, -70.5349653)",
-                        coords: [-33.6932563, -70.5349653],
-                        desc: "Experiência Alyan Sunset com degustação de vinhos exclusivos e jantar no Vale do Maipo."
+                        time: "Manhã",
+                        name: "San José de Maipo",
+                        address: "Cajón del Maipo (-33.6403, -70.3514)",
+                        coords: [-33.6403, -70.3514],
+                        desc: "Principal vilarejo da região do Cajón del Maipo no caminho de subida aos Andes."
                     },
                     {
                         step: 3,
-                        time: "Retorno",
-                        name: "Retorno à Hospedagem (Av. Ricardo Lyon 322)",
+                        time: "Manhã / Meio-Dia",
+                        name: "Embalse El Yeso",
+                        address: "Cordilheira dos Andes (-33.6795, -70.1058)",
+                        coords: [-33.6795, -70.1058],
+                        desc: "Lagoa de água azul-turquesa cercada pelas montanhas andinas, parada clássica para fotos e piquenique."
+                    },
+                    {
+                        step: 4,
+                        time: "Tarde",
+                        name: "Termas Valle de Colina",
+                        address: "Camino a Baños Colina, Cajón del Maipo (-33.8528632, -69.9810247)",
+                        coords: [-33.8528632, -69.9810247],
+                        desc: "Piscinas naturais de águas termais ao ar livre na região andina (ativa na primavera/verão)."
+                    },
+                    {
+                        step: 5,
+                        time: "Fim de Tarde / Noite",
+                        name: "Retorno à Hospedagem & Jantar Leve",
                         address: "Providencia (-33.4245917, -70.6083379)",
                         coords: HOTEL_COORDS,
-                        desc: "Volta tranquila para a hospedagem após o jantar e a degustação."
+                        desc: "Volta para Providencia no fim da tarde, jantar leve e descanso antes do voo de retorno."
                     }
                 ],
                 legs: [
                     {
                         from: "Hospedagem (Av. Ricardo Lyon 322)",
-                        to: "Costanera Center",
-                        dist: "~0,9 km",
-                        time: "~12 min a pé",
-                        modal: "Caminhada",
-                        detail: "Acesso super rápido a partir da Av. Ricardo Lyon."
+                        to: "San José de Maipo",
+                        dist: "~50 km",
+                        time: "~1h10",
+                        modal: "Van de Turismo",
+                        detail: "Subida pelo vale do Rio Maipo rumo à cordilheira."
                     },
                     {
-                        from: "Hospedagem / Costanera",
-                        to: "Vinícola Alyan Family Wines (Pirque)",
-                        dist: "~43,9 km",
-                        time: "~50 - 60 min",
-                        modal: "Transfer do Passeio / Uber",
-                        detail: "Deslocamento ao sul em direção a Pirque e retorno ao fim da noite."
+                        from: "San José de Maipo",
+                        to: "Embalse El Yeso",
+                        dist: "~45 km",
+                        time: "~1h15",
+                        modal: "Van de Turismo",
+                        detail: "Estrada de montanha com curvas e trechos de terra/rípio."
+                    },
+                    {
+                        from: "Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
+                        to: "Termas e Retorno a Providencia",
+                        dist: "~135 km (somando volta)",
+                        time: "Restante do dia",
+                        modal: "Van de Turismo",
+                        detail: "Banho termal no vale andino e retorno para a base em Santiago no fim da tarde."
                     }
                 ]
             },
@@ -777,8 +794,25 @@
                 ]
             },
             day2: {
-                minClp: 354000,
-                maxClp: 462000,
+                minClp: 45000,
+                maxClp: 75000,
+                items: [
+                    { label: "Jantar casual antes da virada (sem ceia fechada)", minClp: 35000, maxClp: 55000 },
+                    { label: "Deslocamento para a virada gratuita na Torre Entel (Metrô/Uber)", minClp: 10000, maxClp: 20000 }
+                ]
+            },
+            day3: {
+                minClp: 91780,
+                maxClp: 131780,
+                items: [
+                    { label: "Teleférico + Funicular do Cerro San Cristóbal (feriado)", minClp: 16780, maxClp: 16780 },
+                    { label: "Almoço no Mestizo (Parque Bicentenário)", minClp: 45000, maxClp: 65000 },
+                    { label: "Bares/cervejarias abertos no feriado", minClp: 30000, maxClp: 50000 }
+                ]
+            },
+            day4: {
+                minClp: 174000,
+                maxClp: 232000,
                 items: [
                     {
                         label: "Tour Cajón del Maipo, Embalse El Yeso e Termas de Colina",
@@ -786,38 +820,8 @@
                         maxClp: 182000,
                         detail: "Operadores locais: CLP 144.000–150.000 o casal; agência brasileira: até ~CLP 182.000."
                     },
-                    { label: "Ceia de Réveillon em restaurante/hotel", minClp: 210000, maxClp: 280000 }
-                ],
-                warning: {
-                    additionalClp: 318000,
-                    dayMinClp: 742000,
-                    dayMaxClp: 780000,
-                    text: "O Restaurante Giratório cobra cerca de CLP 299.000 por pessoa (CLP 598.000 o casal), acima da faixa-base da ceia."
-                }
-            },
-            day3: {
-                minClp: 91780,
-                maxClp: 131780,
-                items: [
-                    { label: "Teleférico + Funicular do Cerro San Cristóbal", minClp: 16780, maxClp: 16780 },
-                    { label: "Almoço no Mestizo (Parque Bicentenário)", minClp: 45000, maxClp: 65000 },
-                    { label: "Bares/cervejarias abertos no feriado", minClp: 30000, maxClp: 50000 }
+                    { label: "Jantar leve na volta em Providencia", minClp: 30000, maxClp: 50000 }
                 ]
-            },
-            day4: {
-                minClp: 206000,
-                maxClp: 232000,
-                items: [
-                    { label: "Sky Costanera (horário normal ou Sunset)", minClp: 50000, maxClp: 60000 },
-                    { label: "Alyan Sunset Experience direto no site (CLP 56.000 × 2)", minClp: 112000, maxClp: 112000 },
-                    { label: "Transporte/transfer para Pirque", minClp: 44000, maxClp: 60000 }
-                ],
-                alternative: {
-                    agencyMinBrl: 1580,
-                    agencyMaxBrl: 1700,
-                    directMinClp: 156000,
-                    directMaxClp: 172000
-                }
             },
             day5: {
                 minClp: 28000,
@@ -841,30 +845,30 @@
             },
             day2: {
                 items: [
-                    { time: "06h30–07h00", title: "Saída para Cajón del Maipo", detail: "Confirme o horário com a agência e leve água, roupa de banho e proteção solar." },
-                    { time: "Manhã/tarde", title: "Embalse El Yeso e Termas de Colina", detail: "A ordem e a duração dependem das condições da estrada e do tour." },
-                    { time: "Até 17h30–18h30", title: "Retorno obrigatório a Santiago", detail: "Combine esse limite com a agência antes de reservar para ter tempo de descansar e tomar banho antes da noite." },
-                    { time: "Noite", title: "Ceia de Réveillon", detail: "Restaurantes podem funcionar apenas com reserva antecipada. Transporte público e aplicativos ficam disputados na madrugada." }
+                    { time: "Manhã/tarde", title: "Passeios urbanos e parques", detail: "Dia livre por Providencia e parques urbanos; comércio e shoppings costumam fechar mais cedo na véspera de Ano Novo." },
+                    { time: "19h00–21h00", title: "Jantar casual cedo (sem ceia fechada)", detail: "Evita preços inflacionados de ceia e permite seguir com calma para o centro." },
+                    { time: "Noite / 00h00", title: "Virada gratuita na Torre Entel (Alameda)", detail: "Ruas do entorno ficam bloqueadas ao trânsito; vá de Metrô ou caminhando a partir das estações próximas." },
+                    { time: "Madrugada", title: "Retorno com calma após os fogos", detail: "Aguarde a dispersão inicial da multidão; transporte e aplicativos ficam bastante disputados após a meia-noite." }
                 ],
-                note: "Confirme por escrito o roteiro, o retorno previsto e a reserva da ceia; horários de tours podem mudar por clima ou estrada."
+                note: "Chegue com antecedência à região da Alameda e combine o trajeto de volta com tranquilidade; evite carro particular perto da Torre Entel."
             },
             day3: {
                 items: [
-                    { time: "Dia todo", title: "Feriado irrenunciável no Chile", detail: "Comércio, shoppings (Costanera Center e Parque Arauco), supermercados e a maioria das vinícolas e museus fecham. Aplique como regra de planejamento e confirme exceções." },
-                    { time: "Manhã", title: "Parque Metropolitano / Cerro San Cristóbal", detail: "Parques são o foco do roteiro; confirme a abertura e operação de funicular/teleférico no feriado." },
-                    { time: "Tarde", title: "Parque Bicentenário e Parque Araucano", detail: "Opções ao ar livre; confirme acessos e serviços disponíveis." },
-                    { time: "Noite", title: "Restaurante ou bar aberto", detail: "Mestizo, Kross Bar ou Jardín Mallinkrodt são opções a verificar; confirme funcionamento e faça reserva quando possível." }
+                    { time: "Dia todo", title: "Feriado irrenunciável no Chile", detail: "Comércio, shoppings (Costanera Center e Parque Arauco), supermercados e a maioria das vinícolas e museus fecham por lei. Priorize parques abertos." },
+                    { time: "Manhã", title: "Parque Metropolitano / Cerro San Cristóbal", detail: "Parques são o foco do dia; confirme a abertura e operação de funicular/teleférico no feriado." },
+                    { time: "Tarde", title: "Parque Bicentenário e Parque Araucano", detail: "Áreas verdes abertas ao ar livre; almoço sugerido no Mestizo (verifique reserva)." },
+                    { time: "Noite", title: "Restaurante ou bar aberto no feriado", detail: "Mestizo, Kross Bar ou Jardín Mallinkrodt são opções a verificar; confirme funcionamento e faça reserva quando possível." }
                 ],
-                note: "Não presuma que atrações, restaurantes ou bares estarão abertos: valide os horários diretamente perto da viagem."
+                note: "Não presuma que atrações ou bares estarão abertos no dia 01/01: valide os horários diretamente perto da viagem."
             },
             day4: {
                 items: [
-                    { time: "Manhã/tarde", title: "Comércio e Costanera Center", detail: "Reabertura normal esperada após o feriado; confirme o horário do shopping e das lojas." },
-                    { time: "15h30–16h00", title: "Saída rumo a Pirque", detail: "Reserve o transfer/Uber com antecedência para chegar à vinícola sem correria." },
-                    { time: "~21h00", title: "Pôr do sol e Alyan Sunset", detail: "Horário aproximado de verão; degustação e jantar na Vinícola Alyan Family Wines." },
-                    { time: "~22h30", title: "Retorno a Providencia", detail: "Combine transporte de volta antes de iniciar a experiência." }
+                    { time: "06h30–07h00", title: "Saída cedo para Cajón del Maipo", detail: "Passeio completo de agência; leve água, roupa de banho, toalha, agasalho e proteção solar." },
+                    { time: "Manhã/tarde", title: "Embalse El Yeso e Termas Valle de Colina", detail: "A ordem e a duração das paradas dependem das condições da estrada de montanha e do operador." },
+                    { time: "Fim de tarde", title: "Retorno a Providencia (~17h30–19h00)", detail: "Confirme o horário estimado de chegada com a agência antes do passeio." },
+                    { time: "Noite", title: "Jantar leve e descanso", detail: "Refeição tranquila perto da hospedagem e preparo das malas para o voo da manhã seguinte." }
                 ],
-                note: "Horário do pôr do sol e operação do passeio variam; reconfirme a reserva e o transporte de retorno."
+                note: "Confirme por escrito o horário de embarque e o que está incluído no tour; leve dinheiro em espécie se necessário na cordilheira."
             },
             day5: {
                 items: [
@@ -880,10 +884,10 @@
         const CAR_COMPARISON_BRL = { min: 2150, max: 2660 };
         const NO_CAR_COMPARISON_ITEMS = [
             { label: "Transfer aeroporto (ida)", minClp: 20000, maxClp: 28000 },
-            { label: "Metrô/Uber urbano", minClp: 8000, maxClp: 15000 },
-            { label: "Tour Andes + Termas (casal)", minClp: 144000, maxClp: 182000 },
-            { label: "Teleférico + Funicular", minClp: 16780, maxClp: 16780 },
-            { label: "Transporte para Alyan/Pirque", minClp: 44000, maxClp: 60000 },
+            { label: "Metrô/Uber urbano (Dia 1)", minClp: 8000, maxClp: 15000 },
+            { label: "Deslocamento virada Torre Entel (31/12)", minClp: 10000, maxClp: 20000 },
+            { label: "Teleférico + Funicular (01/01)", minClp: 16780, maxClp: 16780 },
+            { label: "Tour Andes + Termas (casal, 02/01)", minClp: 144000, maxClp: 182000 },
             { label: "Transfer aeroporto (volta)", minClp: 20000, maxClp: 28000 }
         ];
         let exchangeRateClpPerBrl = EXCHANGE_RATE_DEFAULT;
@@ -1058,11 +1062,11 @@
         const TRIP_STATE_KEY = 'santiago_trip_state_v1';
         const BOOKING_CHECKLIST = [
             { id: 'transfer-ida', label: 'Transfer Aeroporto → Providencia (30/12)', hint: 'Transvip ou Delfos' },
-            { id: 'tour-andes', label: 'Tour Cajón del Maipo, Embalse El Yeso & Termas (31/12)', hint: 'Confirmar retorno até 17h30–18h30' },
-            { id: 'ceia-reveillon', label: 'Reserva da Ceia de Réveillon (31/12)', hint: 'Confirmar menu, horário e endereço' },
-            { id: 'sky-costanera', label: 'Ingressos Sky Costanera (02/01)', hint: 'Horário normal ou Sunset' },
-            { id: 'alyan-sunset', label: 'Alyan Sunset Experience + transporte Pirque (02/01)', hint: 'Confirmar ingresso e volta' },
-            { id: 'transfer-volta', label: 'Transfer Providencia → Aeroporto (03/01)', hint: 'Saída ~07h30–08h00 para voo das 11h00' }
+            { id: 'jantar-bocanariz', label: 'Reserva no Bocanáriz — Lastarria (30/12)', hint: 'Degustação de vinhos e jantar' },
+            { id: 'virada-entel', label: 'Planejar trajeto para a virada na Torre Entel (31/12)', hint: 'Jantar casual cedo + ida de Metrô' },
+            { id: 'almoco-feriado', label: 'Confirmar abertura/reserva no Mestizo (01/01)', hint: 'Feriado irrenunciável — confirmar horário' },
+            { id: 'tour-andes', label: 'Tour Cajón del Maipo, Embalse El Yeso & Termas (02/01)', hint: 'Saída cedo de manhã e retorno no fim da tarde' },
+            { id: 'transfer-volta', label: 'Transfer Providencia → Aeroporto (03/01)', hint: 'Check-out 07h30–08h00 para voo das 11h00' }
         ];
         let checkedBookings = new Set();
         let visitedStops = new Set();
@@ -1628,18 +1632,6 @@
             };
         }
 
-        function getDirectAgencyComparison() {
-            const alternative = DAILY_BUDGETS.day4.alternative;
-            const agencyMinClp = alternative.agencyMinBrl * exchangeRateClpPerBrl;
-            const agencyMaxClp = alternative.agencyMaxBrl * exchangeRateClpPerBrl;
-            return {
-                agencyMinClp,
-                agencyMaxClp,
-                savingsMinClp: agencyMinClp - alternative.directMaxClp,
-                savingsMaxClp: agencyMaxClp - alternative.directMinClp
-            };
-        }
-
         function updateBudgetScenario(value) {
             if (!['minimum', 'average', 'maximum'].includes(value)) return;
             budgetScenario = value;
@@ -1674,43 +1666,7 @@
                         `).join('')}
                     </ul>
                     <p class="text-[10px] leading-relaxed text-slate-500">Faixas estimadas para 2 pessoas, sem compras pessoais; BRL arredondado para o real inteiro.</p>
-                    ${budget.warning ? `
-                        <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-950">
-                            ${budget.warning.text} Com essa escolha, o Dia 2 fica em ${renderBudgetRange(budget.warning.dayMinClp, budget.warning.dayMaxClp)} (cerca de ${renderBudgetAmount(budget.warning.additionalClp)} acima do teto da faixa-base).
-                        </p>
-                    ` : ''}
-                    ${budget.alternative ? `
-                        ${renderDirectAgencyCard()}
-                    ` : ''}
                 </section>
-            `;
-        }
-
-        function renderDirectAgencyCard() {
-            const alternative = DAILY_BUDGETS.day4.alternative;
-            const comparison = getDirectAgencyComparison();
-            const outcome = comparison.savingsMinClp > 0
-                ? {
-                    label: "A compra direta economiza aproximadamente",
-                    minClp: comparison.savingsMinClp,
-                    maxClp: comparison.savingsMaxClp
-                }
-                : comparison.savingsMaxClp < 0
-                    ? {
-                        label: "O pacote de agência pode economizar aproximadamente",
-                        minClp: alternative.directMinClp - comparison.agencyMaxClp,
-                        maxClp: alternative.directMaxClp - comparison.agencyMinClp
-                    }
-                    : null;
-            return `
-                <div class="rounded-lg border border-emerald-200 bg-white p-3 text-[11px] leading-relaxed text-emerald-950">
-                    <h4 class="font-bold">Alyan Sunset: direto em CLP ou pacote de agência?</h4>
-                    <p class="mt-1">Compra direta no site + transporte local: ${renderBudgetRange(alternative.directMinClp, alternative.directMaxClp)} (CLP 112.000 de ingressos para o casal + transporte de CLP 44.000–60.000).</p>
-                    <p class="mt-1">Agências brasileiras com transfer: ${formatBrlRange(alternative.agencyMinBrl, alternative.agencyMaxBrl)} (${formatCurrencyRange(comparison.agencyMinClp, comparison.agencyMaxClp, 'CLP')} na cotação selecionada).</p>
-                    <p class="mt-1 font-semibold">${outcome
-                        ? `${outcome.label} ${renderBudgetRange(outcome.minClp, outcome.maxClp)}.`
-                        : 'As faixas se sobrepõem nesta cotação; compare o preço final e o que cada pacote inclui.'}</p>
-                </div>
             `;
         }
 
@@ -1742,8 +1698,7 @@
                             </li>
                         `).join('')}
                     </ul>
-                    ${renderDirectAgencyCard()}
-                    <p class="text-[10px] leading-relaxed text-slate-500">Estimativas para o casal, sem compras pessoais. A faixa Média usa o ponto médio; o teto total em BRL arredonda para cima para não subestimar. Confirme preços e inclusões com cada fornecedor.</p>
+                    <p class="text-[10px] leading-relaxed text-slate-500">Estimativas para o casal (5 dias), sem compras pessoais e sem vinícola. A faixa Média usa o ponto médio; o teto total em BRL arredonda para cima para não subestimar.</p>
                 </section>
             `;
         }
@@ -2139,7 +2094,7 @@
                         <p class="mt-1 text-xs text-teal-100">${ITINERARY_DATA.schedule.subtitle}</p>
                     </div>
                     <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
-                        Horários e funcionamento em feriados são estimativas: confirme diretamente com atrações, restaurantes, vinícolas e transportes antes da viagem.
+                        Horários e funcionamento em feriados são estimativas: confirme diretamente com atrações, restaurantes e transportes antes da viagem.
                     </div>
                     ${DAY_KEYS.map(renderScheduleCard).join('')}
                 `;
@@ -2175,7 +2130,7 @@
                             <p class="text-[11px] text-slate-500">5 dias / casal, incluindo custos do carro e Termas</p>
                             <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
                                 <li class="flex justify-between gap-2"><span>Diárias + seguro + TAG:</span> <strong>${formatBrlRange(1550, 1950)}</strong></li>
-                                <li class="flex justify-between gap-2"><span>Combustível (Andes/Pirque):</span> <strong>${formatBrlRange(280, 350)}</strong></li>
+                                <li class="flex justify-between gap-2"><span>Combustível (Andes/urbano):</span> <strong>${formatBrlRange(280, 350)}</strong></li>
                                 <li class="flex justify-between gap-2"><span>Estacionamentos:</span> <strong>${formatBrlRange(180, 220)}</strong></li>
                                 <li class="flex justify-between gap-2"><span>Termas (2 pax):</span> <strong>~${formatBrlEstimate(140)}</strong></li>
                             </ul>
@@ -2196,7 +2151,7 @@
                         </div>
                     </div>
                     <p class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-950">
-                        ${comparisonOutcome.label}: ${comparisonOutcome.range}. A comparação considera o tour com transporte e Termas versus aluguel, combustível, estacionamento e Termas; no cenário sem carro, assume ingresso oficial Alyan + Uber. Refeições e compras pessoais não entram.
+                        ${comparisonOutcome.label}: ${comparisonOutcome.range}. A comparação considera o tour com transporte e Termas versus aluguel, combustível, estacionamento e Termas, além dos deslocamentos urbanos e da virada na Torre Entel. Refeições e compras pessoais não entram.
                     </p>
 
                     <!-- Pontos Críticos -->
@@ -2205,10 +2160,10 @@
 
                         <div class="p-3 bg-amber-50 border border-amber-200/80 rounded-xl text-xs text-amber-950">
                             <div class="font-bold flex items-center gap-1.5 mb-1">
-                                <i data-lucide="wine" class="w-4 h-4 text-amber-700"></i> Álcool e direção no Chile
+                                <i data-lucide="wine" class="w-4 h-4 text-amber-700"></i> Álcool, bloqueios de Ano Novo e direção
                             </div>
                             <p class="leading-relaxed">
-                                A legislação chilena é rigorosa com álcool e direção. No <strong>Embalse El Yeso</strong> e no <strong>Alyan Sunset</strong>, prefira tour, transfer ou app para não dirigir após qualquer degustação.
+                                A legislação chilena tem tolerância zero (0,0 g/L) para álcool e direção. Além disso, na noite de <strong>31/12</strong> a Alameda fica bloqueada ao redor da <strong>Torre Entel</strong>, e no passeio ao <strong>Embalse El Yeso</strong> ir em tour organizado evita qualquer preocupação ao volante.
                             </p>
                         </div>
 
