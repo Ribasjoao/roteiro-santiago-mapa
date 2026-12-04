@@ -264,9 +264,9 @@
                     class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-900 text-white">
                     Mapa
                 </button>
-                <button type="button" data-map-layer="osm" onclick="setMapLayer('osm')" aria-pressed="false"
+                <button type="button" data-map-layer="hot" onclick="setMapLayer('hot')" aria-pressed="false"
                     class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
-                    OSM
+                    Claro
                 </button>
                 <button type="button" data-map-layer="imagery" onclick="setMapLayer('imagery')" aria-pressed="false"
                     class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
@@ -891,7 +891,7 @@
         let budgetScenario = 'average';
 
         // =========================================================================
-        // 2. INICIALIZAÇÃO DO MAPA LEAFLET (CARTO VOYAGER HD / OSM / SATÉLITE + FALLBACKS)
+        // 2. INICIALIZAÇÃO DO MAPA LEAFLET (OPENSTREETMAP + ESRI SATÉLITE HÍBRIDO)
         // =========================================================================
         const map = L.map('map', {
             zoomControl: true
@@ -901,34 +901,37 @@
             {
                 id: 'street',
                 shortLabel: 'Mapa',
-                name: 'CARTO Voyager (OpenStreetMap)',
-                attribution: '&copy; OpenStreetMap &copy; CARTO',
-                url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-                subdomains: ['a', 'b', 'c', 'd'],
-                maxZoom: 20
-            },
-            {
-                id: 'osm',
-                shortLabel: 'OSM',
-                name: 'OpenStreetMap Detalhado',
+                name: 'OpenStreetMap',
                 attribution: '&copy; OpenStreetMap contributors',
                 url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 maxZoom: 19
             },
             {
+                id: 'hot',
+                shortLabel: 'Claro',
+                name: 'OpenStreetMap Humanitarian',
+                attribution: '&copy; OpenStreetMap contributors, HOT',
+                url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+                subdomains: ['a', 'b', 'c'],
+                maxZoom: 19
+            },
+            {
                 id: 'imagery',
                 shortLabel: 'Satélite',
-                name: 'Satélite Híbrido (Esri + Rótulos)',
-                attribution: 'Tiles &copy; Esri &bull; Rótulos &copy; CARTO',
+                name: 'Satélite Híbrido (Esri)',
+                attribution: 'Tiles &copy; Esri',
                 url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                overlayUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',
+                overlayUrls: [
+                    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+                    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
+                ],
                 maxZoom: 19
             },
             {
                 id: 'topo',
                 shortLabel: 'Relevo',
                 name: 'ArcGIS World Topo Map',
-                attribution: 'Tiles &copy; Esri (ArcGIS World Topo Map)',
+                attribution: 'Tiles &copy; Esri (World Topo Map)',
                 url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
                 maxZoom: 19
             }
@@ -937,7 +940,7 @@
         let selectedProviderId = 'street';
         let activeProviderName = TILE_PROVIDERS[0].name;
         let currentTileLayer = null;
-        let currentOverlayLayer = null;
+        let currentOverlayLayers = [];
         let lastRouteStatus = 'Carregando rotas...';
 
         const ResilientArcGisLayer = L.TileLayer.extend({
@@ -953,10 +956,8 @@
                     const provider = providers[providerIdx];
                     const subs = provider.subdomains || ['a'];
                     const subdomain = subs[Math.abs(coords.x + coords.y) % subs.length];
-                    const retina = L.Browser.retina ? '@2x' : '';
                     tile.src = provider.url
                         .replace('{s}', subdomain)
-                        .replace('{r}', retina)
                         .replace('{z}', coords.z)
                         .replace('{y}', coords.y)
                         .replace('{x}', coords.x);
@@ -1004,10 +1005,8 @@
                 map.removeLayer(currentTileLayer);
                 currentTileLayer = null;
             }
-            if (currentOverlayLayer) {
-                map.removeLayer(currentOverlayLayer);
-                currentOverlayLayer = null;
-            }
+            currentOverlayLayers.forEach(layer => map.removeLayer(layer));
+            currentOverlayLayers = [];
 
             activeProviderName = chosen.name;
             currentTileLayer = new ResilientArcGisLayer(chosen.url, {
@@ -1016,13 +1015,15 @@
                 providers: orderedProviders
             }).addTo(map);
 
-            if (chosen.overlayUrl) {
-                currentOverlayLayer = L.tileLayer(chosen.overlayUrl, {
-                    subdomains: 'abcd',
-                    maxZoom: 20,
-                    pane: 'overlayPane',
-                    attribution: ''
-                }).addTo(map);
+            if (Array.isArray(chosen.overlayUrls)) {
+                chosen.overlayUrls.forEach(url => {
+                    const overlay = L.tileLayer(url, {
+                        maxZoom: chosen.maxZoom || 19,
+                        pane: 'overlayPane',
+                        attribution: ''
+                    }).addTo(map);
+                    currentOverlayLayers.push(overlay);
+                });
             }
 
             document.querySelectorAll('[data-map-layer]').forEach(btn => {
@@ -1098,8 +1099,9 @@
                 if (['minimum', 'average', 'maximum'].includes(state.budgetScenario)) {
                     budgetScenario = state.budgetScenario;
                 }
-                if (typeof state.selectedProviderId === 'string' && TILE_PROVIDERS.some(p => p.id === state.selectedProviderId)) {
-                    selectedProviderId = state.selectedProviderId;
+                const normalizedLayerId = state.selectedProviderId === 'osm' ? 'street' : state.selectedProviderId;
+                if (typeof normalizedLayerId === 'string' && TILE_PROVIDERS.some(p => p.id === normalizedLayerId)) {
+                    selectedProviderId = normalizedLayerId;
                 }
                 if (Array.isArray(state.checkedBookings)) {
                     checkedBookings = new Set(state.checkedBookings.filter(id => typeof id === 'string'));
