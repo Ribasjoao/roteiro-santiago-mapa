@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roteiro-santiago-v1';
+const CACHE_NAME = 'roteiro-santiago-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,11 @@ const CACHEABLE_HOSTS = new Set([
   'unpkg.com',
   'fonts.googleapis.com',
   'fonts.gstatic.com',
+  'a.basemaps.cartocdn.com',
+  'b.basemaps.cartocdn.com',
+  'c.basemaps.cartocdn.com',
+  'd.basemaps.cartocdn.com',
+  'tile.openstreetmap.org',
   'server.arcgisonline.com'
 ]);
 
