@@ -300,7 +300,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 2 (31/12) — Urbano & Torre Entel</span>
+                    <span class="text-slate-600">Dia 2 (31/12) — Concha y Toro & Torre Entel</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-amber-500 inline-block shrink-0"></span>
@@ -349,7 +349,7 @@
                 color: "#4f46e5",
                 title: "Visão Geral: 5 Dias em Santiago & Andes",
                 subtitle: "30/12/2026 (Chegada) até 03/01/2027 (Retorno ao Aeroporto)",
-                summary: "Mapa consolidado com todos os deslocamentos a partir da Av. Ricardo Lyon 322 (-33.4245917, -70.6083379): Centro Histórico (30/12), passeios urbanos e virada gratuita na Torre Entel (31/12), Parques no feriado (01/01), Cajón del Maipo, Embalse El Yeso e Termas Valle de Colina (02/01) e retorno ao Aeroporto (03/01)."
+                summary: "Mapa consolidado com todos os deslocamentos a partir da Av. Ricardo Lyon 322 (-33.4245917, -70.6083379): Centro Histórico (30/12), Vinícola Concha y Toro Premium (Pirque) e virada gratuita na Torre Entel (31/12), Parques no feriado (01/01), Cajón del Maipo, Embalse El Yeso e Termas Valle de Colina (02/01) e retorno ao Aeroporto (03/01)."
             },
             day1: {
                 id: "day1",
@@ -470,21 +470,21 @@
                 shortLabel: "31/12",
                 color: "#059669",
                 badgeBg: "bg-emerald-100 text-emerald-800",
-                title: "Dia 2 (31/12/2026) — Urbano, Jantar Casual & Virada na Torre Entel",
-                subtitle: "Hospedagem -> Providencia / Parque Forestal -> Jantar Casual -> Torre Entel (Alameda) -> Hospedagem",
+                title: "Dia 2 (31/12/2026) — Concha y Toro Premium & Virada na Torre Entel",
+                subtitle: "Hospedagem -> Viña Concha y Toro (Pirque) -> Jantar Casual -> Torre Entel (Alameda) -> Hospedagem",
                 carVerdict: {
                     worthIt: false,
                     badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 2",
-                    reason: "Na véspera de Ano Novo a Alameda e o entorno da Torre Entel ficam bloqueados ao trânsito. Ir de metrô, caminhada ou Uber evita congestionamentos, desvios e estacionamento."
+                    reason: "O Tour Premium da Concha y Toro envolve degustação de vinhos (Lei Seca 0,0 g/L no Chile) e, à noite, a Alameda e o entorno da Torre Entel ficam bloqueados ao trânsito. Vá com o transfer do passeio/Uber de dia e Metrô/caminhada à noite."
                 },
                 totalStats: {
-                    distance: "~14 km (circuito urbano + ida/volta Alameda)",
-                    recommendedModal: "Metrô + Caminhada / Uber",
-                    estimatedCost: "CLP 45.000–75.000 (≈ R$ 246–410 para o casal)"
+                    distance: "~58 km (Pirque + Alameda ida e volta)",
+                    recommendedModal: "Transfer do Tour (manhã) + Metrô / Uber (noite)",
+                    estimatedCost: "CLP 235.320–265.320 (≈ R$ 1.286–1.450 para o casal)"
                 },
                 routeSequence: [
                     HOTEL_COORDS,
-                    [-33.4173748, -70.6072617], // Costanera Center / Providencia
+                    [-33.63174, -70.57710],     // Viña Concha y Toro (Pirque)
                     [-33.4350117, -70.6429541], // Parque Forestal / Bellas Artes
                     [-33.4445, -70.6562],       // Torre Entel (Alameda)
                     HOTEL_COORDS                // Retorno à Hospedagem
@@ -492,27 +492,27 @@
                 stops: [
                     {
                         step: 1,
-                        time: "Saída",
+                        time: "Manhã",
                         name: "Hospedagem — Av. Ricardo Lyon 322",
                         address: "Providencia (-33.4245917, -70.6083379)",
                         coords: HOTEL_COORDS,
-                        desc: "Saída tranquila pela manhã para aproveitar passeios urbanos em Providencia e no centro."
+                        desc: "Saída pela manhã rumo a Pirque para o passeio na Vinícola Concha y Toro."
                     },
                     {
                         step: 2,
-                        time: "Manhã / Tarde",
-                        name: "Providencia & Costanera Center",
-                        address: "Av. Andrés Bello 2425, Providencia (-33.4173748, -70.6072617)",
-                        coords: [-33.4173748, -70.6072617],
-                        desc: "Passeio urbano e eventual visita ao entorno/shopping antes do fechamento antecipado de 31/12."
+                        time: "Manhã / Início da Tarde",
+                        name: "Viña Concha y Toro — Tour Premium (Museu Sensorial)",
+                        address: "Av. Virginia Subercaseaux 210, Pirque (-33.63174, -70.57710)",
+                        coords: [-33.63174, -70.57710],
+                        desc: "Tour Premium no Centro del Vino com Museu Sensorial, adega histórica do Casillero del Diablo e degustação guiada."
                     },
                     {
                         step: 3,
                         time: "Tarde / Início da Noite",
-                        name: "Parque Forestal & Jantar Casual",
+                        name: "Descanso & Jantar Casual (Lastarria / Bellas Artes)",
                         address: "Parque Forestal / Bellas Artes (-33.4350117, -70.6429541)",
                         coords: [-33.4350117, -70.6429541],
-                        desc: "Caminhada ao ar livre pelos parques urbanos e jantar casual cedo (sem ceia fechada) antes da virada."
+                        desc: "Retorno para descansar no hotel e jantar casual cedo (sem ceia fechada) antes de seguir para a Alameda."
                     },
                     {
                         step: 4,
@@ -534,19 +534,19 @@
                 legs: [
                     {
                         from: "Hospedagem (Av. Ricardo Lyon 322)",
-                        to: "Providencia & Parque Forestal",
-                        dist: "~5 km",
-                        time: "~15 - 25 min",
-                        modal: "Caminhada / Metrô",
-                        detail: "Passeios urbanos durante o dia e jantar casual cedo antes da movimentação da noite."
+                        to: "Viña Concha y Toro (Pirque) -> Hospedagem",
+                        dist: "~49 km (ida e volta)",
+                        time: "Manhã / Início da tarde",
+                        modal: "Transfer do Tour / Uber",
+                        detail: "Deslocamento ao Vale do Maipo para o Tour Premium com Museu Sensorial e retorno para descanso."
                     },
                     {
-                        from: "Centro / Bellas Artes",
+                        from: "Providencia / Bellas Artes",
                         to: "Torre Entel (Alameda) -> Hospedagem",
                         dist: "~9 km (ida e volta)",
                         time: "Noite / Madrugada",
                         modal: "Metrô / Caminhada / Uber",
-                        detail: "Deslocamento até a Alameda para a virada gratuita e retorno com calma para Providencia."
+                        detail: "Jantar casual cedo, ida de Metrô até a Alameda para a virada gratuita e retorno com calma."
                     }
                 ]
             },
@@ -794,9 +794,15 @@
                 ]
             },
             day2: {
-                minClp: 45000,
-                maxClp: 75000,
+                minClp: 235320,
+                maxClp: 265320,
                 items: [
+                    {
+                        label: "Vinícola Concha y Toro — Tour Premium c/ Museu Sensorial",
+                        minClp: 190320,
+                        maxClp: 190320,
+                        detail: "R$ 520 por pessoa (R$ 1.040 o casal na cotação de R$ 1 = 183 CLP)."
+                    },
                     { label: "Jantar casual antes da virada (sem ceia fechada)", minClp: 35000, maxClp: 55000 },
                     { label: "Deslocamento para a virada gratuita na Torre Entel (Metrô/Uber)", minClp: 10000, maxClp: 20000 }
                 ]
@@ -845,12 +851,13 @@
             },
             day2: {
                 items: [
-                    { time: "Manhã/tarde", title: "Passeios urbanos e parques", detail: "Dia livre por Providencia e parques urbanos; comércio e shoppings costumam fechar mais cedo na véspera de Ano Novo." },
+                    { time: "Manhã", title: "Vinícola Concha y Toro — Tour Premium (Museu Sensorial)", detail: "Horário reduzido na véspera de Ano Novo; reserve com antecedência pela manhã e confirme o horário de saída." },
+                    { time: "Tarde", title: "Descanso e compras essenciais até 17h", detail: "Supermercados e shoppings fecham mais cedo (18h–19h) por conta do feriado de 01/01." },
                     { time: "19h00–21h00", title: "Jantar casual cedo (sem ceia fechada)", detail: "Evita preços inflacionados de ceia e permite seguir com calma para o centro." },
                     { time: "Noite / 00h00", title: "Virada gratuita na Torre Entel (Alameda)", detail: "Ruas do entorno ficam bloqueadas ao trânsito; vá de Metrô ou caminhando a partir das estações próximas." },
                     { time: "Madrugada", title: "Retorno com calma após os fogos", detail: "Aguarde a dispersão inicial da multidão; transporte e aplicativos ficam bastante disputados após a meia-noite." }
                 ],
-                note: "Chegue com antecedência à região da Alameda e combine o trajeto de volta com tranquilidade; evite carro particular perto da Torre Entel."
+                note: "Confirme o horário especial de 31/12 com a Concha y Toro e evite carro particular perto da Torre Entel."
             },
             day3: {
                 items: [
@@ -1063,7 +1070,7 @@
         const BOOKING_CHECKLIST = [
             { id: 'transfer-ida', label: 'Transfer Aeroporto → Providencia (30/12)', hint: 'Transvip ou Delfos' },
             { id: 'jantar-bocanariz', label: 'Reserva no Bocanáriz — Lastarria (30/12)', hint: 'Degustação de vinhos e jantar' },
-            { id: 'virada-entel', label: 'Planejar trajeto para a virada na Torre Entel (31/12)', hint: 'Jantar casual cedo + ida de Metrô' },
+            { id: 'virada-entel', label: 'Concha y Toro Tour Premium (31/12 manhã) + Virada Torre Entel', hint: 'Confirmar horário de 31/12 (R$ 520/pessoa) e ida de Metrô à noite' },
             { id: 'almoco-feriado', label: 'Confirmar abertura/reserva no Mestizo (01/01)', hint: 'Feriado irrenunciável — confirmar horário' },
             { id: 'tour-andes', label: 'Tour Cajón del Maipo, Embalse El Yeso & Termas (02/01)', hint: 'Saída cedo de manhã e retorno no fim da tarde' },
             { id: 'transfer-volta', label: 'Transfer Providencia → Aeroporto (03/01)', hint: 'Check-out 07h30–08h00 para voo das 11h00' }
