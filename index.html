@@ -116,35 +116,61 @@
                 font-size: 24px;
             }
         }
+        @media print {
+            html, body {
+                height: auto !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+            }
+            @page {
+                margin: 12mm;
+            }
+            .print-avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
 
     <!-- Cabeçalho Principal -->
-    <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 z-20 shadow-xs shrink-0">
-        <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-xs shrink-0">
-                    <i data-lucide="map" class="w-5 h-5"></i>
+    <header class="print:hidden bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3 z-20 shadow-xs shrink-0">
+        <div class="flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="bg-indigo-600 text-white p-2 sm:p-2.5 rounded-xl shadow-xs shrink-0">
+                    <i data-lucide="map" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                            Roteiro Santiago & Andes <span class="text-indigo-600">(30/12/2026 a 03/01/2027)</span>
+                        <h1 class="text-sm sm:text-lg font-bold text-slate-900 leading-tight truncate">
+                            Roteiro Santiago & Andes <span class="text-indigo-600">(30/12 a 03/01)</span>
                         </h1>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                             <i data-lucide="shield-check" class="w-3 h-3"></i> ArcGIS • Sem API Key
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                    <p class="hidden sm:flex text-xs text-slate-500 items-center gap-1.5 mt-0.5">
                         <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-900 shrink-0"></span>
                         Base: Av. Ricardo Lyon 322, Providencia (-33.4245917, -70.6083379)
                     </p>
                 </div>
             </div>
+
+            <div class="flex items-center gap-1.5 lg:hidden shrink-0">
+                <button id="mobile-currency-toggle" type="button" onclick="toggleMobileCurrency()" aria-expanded="false" aria-controls="currency-controls"
+                    class="min-h-10 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="coins" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span id="mobile-currency-summary">183 CLP • BRL</span>
+                </button>
+                <button type="button" onclick="printItinerary()" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar roteiro em PDF"
+                    class="min-h-10 min-w-10 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4 text-slate-700"></i>
+                </button>
+            </div>
         </div>
 
-        <div class="flex items-center gap-2 self-start lg:self-auto shrink-0">
+        <div id="currency-controls" class="hidden lg:flex items-center flex-wrap gap-2 self-start lg:self-auto shrink-0">
             <label for="exchange-rate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">R$ 1 =</label>
             <input id="exchange-rate" type="number" min="0.01" step="0.1" value="183" inputmode="decimal"
                 aria-label="Cotação em pesos chilenos por real brasileiro"
@@ -153,30 +179,54 @@
                 class="w-20 min-h-11 rounded-lg border border-slate-300 px-2 text-sm text-slate-900">
             <span class="text-[11px] font-semibold text-slate-600">CLP</span>
             <button id="currency-toggle" type="button" onclick="toggleCurrency()" aria-pressed="false"
-                class="min-h-11 rounded-lg bg-indigo-50 px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-100">
+                class="min-h-11 rounded-lg bg-indigo-50 px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-100 cursor-pointer">
                 Exibir em: BRL
+            </button>
+            <button type="button" onclick="printItinerary()" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar roteiro em PDF"
+                class="hidden lg:inline-flex min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 items-center gap-1.5 cursor-pointer">
+                <i data-lucide="printer" class="w-4 h-4 text-indigo-600"></i>
+                <span>Imprimir / PDF</span>
             </button>
             <span id="exchange-rate-error" class="hidden text-[10px] font-medium text-rose-700" role="status"></span>
         </div>
 
         <!-- Abas de Navegação -->
-        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0" id="day-tabs" aria-label="Dias do roteiro">
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0" id="day-tabs" aria-label="Dias do roteiro">
             <!-- Injetado via JavaScript -->
         </nav>
     </header>
 
+    <!-- Alternador de Visualização no Celular -->
+    <div class="print:hidden lg:hidden bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-10" role="group" aria-label="Modo de visualização no celular">
+        <span class="text-[11px] font-semibold text-slate-500">Visualização:</span>
+        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl flex-1 max-w-[260px]">
+            <button type="button" data-mobile-view="map" onclick="setMobileView('map')" aria-pressed="false"
+                class="min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
+                <i data-lucide="map-pinned" class="w-3.5 h-3.5"></i> Mapa
+            </button>
+            <button type="button" data-mobile-view="split" onclick="setMobileView('split')" aria-pressed="true"
+                class="min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer bg-slate-900 text-white shadow-xs">
+                <i data-lucide="columns-2" class="w-3.5 h-3.5"></i> Dividido
+            </button>
+            <button type="button" data-mobile-view="list" onclick="setMobileView('list')" aria-pressed="false"
+                class="min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
+                <i data-lucide="list" class="w-3.5 h-3.5"></i> Roteiro
+            </button>
+        </div>
+    </div>
+
     <!-- Área Principal -->
-    <main class="flex-1 min-h-0 flex flex-col-reverse lg:flex-row overflow-hidden relative">
+    <main class="print:hidden flex-1 min-h-0 flex flex-col-reverse lg:flex-row overflow-hidden relative">
 
         <!-- Painel Lateral (Detalhes, Trechos, Paradas e Comparativo) -->
-        <aside class="w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-[54%] lg:h-full z-10 shadow-lg lg:shadow-none">
+        <aside id="sidebar-panel" class="w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-[54%] lg:h-full z-10 shadow-lg lg:shadow-none">
             <div id="sidebar-content" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
                 <!-- Conteúdo dinâmico via JavaScript -->
             </div>
         </aside>
 
         <!-- Mapa Interativo -->
-        <section class="flex-1 min-h-0 relative h-[46%] lg:h-full bg-slate-200">
+        <section id="map-panel" class="flex-1 min-h-0 relative h-[46%] lg:h-full bg-slate-200">
             <div id="map" class="w-full h-full z-0"></div>
 
             <!-- Badge de Status da Rota no Canto Superior Esquerdo -->
@@ -186,15 +236,38 @@
             </div>
 
             <!-- Botão Enquadrar Rota -->
-            <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" aria-label="Centralizar mapa na rota atual" class="min-h-11 min-w-11 bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-4 right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+            <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" aria-label="Centralizar mapa na rota atual" class="min-h-11 min-w-11 bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-3 right-3 sm:top-4 sm:right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
                 <i data-lucide="maximize-2" class="w-4 h-4 text-indigo-600"></i>
                 <span class="hidden sm:inline">Enquadrar Rota</span>
             </button>
 
+            <!-- Seletor de Camada do Mapa -->
+            <div class="flex items-center gap-1 bg-white/95 backdrop-blur-xs p-1 rounded-xl shadow-md border border-slate-200/80 absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1000]" role="group" aria-label="Camada do mapa">
+                <button type="button" data-map-layer="street" onclick="setMapLayer('street')" aria-pressed="true"
+                    class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-900 text-white">
+                    Ruas
+                </button>
+                <button type="button" data-map-layer="imagery" onclick="setMapLayer('imagery')" aria-pressed="false"
+                    class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+                    Satélite
+                </button>
+                <button type="button" data-map-layer="topo" onclick="setMapLayer('topo')" aria-pressed="false"
+                    class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+                    Relevo
+                </button>
+            </div>
+
+            <!-- Botão Legenda no Mobile -->
+            <button id="mobile-legend-btn" type="button" onclick="toggleMobileLegend()" aria-expanded="false" aria-controls="map-legend" aria-label="Mostrar ou ocultar legenda do mapa"
+                class="sm:hidden min-h-10 min-w-10 bg-white/95 hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute bottom-3 right-3 z-[1000] flex items-center justify-center cursor-pointer">
+                <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+            </button>
+
             <!-- Legenda Flutuante -->
-            <div class="hidden sm:flex flex-col gap-1.5 bg-white/95 backdrop-blur-xs p-3 rounded-xl shadow-md border border-slate-200/80 absolute bottom-5 right-5 z-[1000] text-xs max-w-[245px]">
-                <div class="font-bold text-slate-700 border-b border-slate-100 pb-1 flex items-center gap-1.5">
-                    <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i> Legenda do Mapa
+            <div id="map-legend" class="hidden sm:flex flex-col gap-1.5 bg-white/95 backdrop-blur-xs p-3 rounded-xl shadow-md border border-slate-200/80 absolute bottom-16 right-3 sm:bottom-5 sm:right-5 z-[1000] text-xs max-w-[245px]">
+                <div class="font-bold text-slate-700 border-b border-slate-100 pb-1 flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i> Legenda do Mapa</span>
+                    <button type="button" onclick="toggleMobileLegend(false)" aria-label="Fechar legenda" class="sm:hidden text-slate-400 hover:text-slate-700 text-xs font-bold px-1">✕</button>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-4 h-4 rounded-full bg-slate-900 border-2 border-amber-400 inline-flex items-center justify-center text-[9px] text-amber-400 font-bold shrink-0">★</span>
@@ -220,12 +293,15 @@
                     <span class="w-3 h-3 rounded-full bg-violet-600 inline-block shrink-0"></span>
                     <span class="text-slate-600">Dia 5 (03/01) — Retorno Aeroporto</span>
                 </div>
-                <div class="pt-1 border-t border-slate-100 text-[10px] text-slate-400">
+                <div id="legend-provider-note" class="pt-1 border-t border-slate-100 text-[10px] text-slate-400">
                     Mapa: ArcGIS World Street Map • Rotas: OSRM
                 </div>
             </div>
         </section>
     </main>
+
+    <!-- Folha de Impressão / PDF -->
+    <div id="print-sheet" class="hidden print:block p-6 text-slate-900 bg-white space-y-6"></div>
 
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -804,20 +880,32 @@
         // Nota: ArcGIS MapServer usa ordem de parâmetros /{z}/{y}/{x}
         const TILE_PROVIDERS = [
             {
+                id: 'street',
+                shortLabel: 'Ruas',
                 name: 'ArcGIS World Street Map',
+                attribution: 'Tiles &copy; Esri (ArcGIS World Street Map)',
                 url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
             },
             {
-                name: 'ArcGIS World Topo Map',
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'
+                id: 'imagery',
+                shortLabel: 'Satélite',
+                name: 'ArcGIS World Imagery',
+                attribution: 'Tiles &copy; Esri (ArcGIS World Imagery)',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
             },
             {
-                name: 'ArcGIS World Imagery',
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                id: 'topo',
+                shortLabel: 'Relevo',
+                name: 'ArcGIS World Topo Map',
+                attribution: 'Tiles &copy; Esri (ArcGIS World Topo Map)',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'
             }
         ];
 
+        let selectedProviderId = 'street';
         let activeProviderName = TILE_PROVIDERS[0].name;
+        let currentTileLayer = null;
+        let lastRouteStatus = 'Carregando rotas...';
 
         const ResilientArcGisLayer = L.TileLayer.extend({
             createTile: function (coords, done) {
@@ -825,10 +913,11 @@
                 tile.alt = '';
                 tile.setAttribute('role', 'presentation');
 
+                const providers = this.options.providers || TILE_PROVIDERS;
                 let providerIdx = 0;
 
                 const attemptLoad = () => {
-                    const provider = TILE_PROVIDERS[providerIdx];
+                    const provider = providers[providerIdx];
                     tile.src = provider.url
                         .replace('{z}', coords.z)
                         .replace('{y}', coords.y)
@@ -836,13 +925,13 @@
                 };
 
                 tile.onload = () => {
-                    activeProviderName = TILE_PROVIDERS[providerIdx].name;
+                    activeProviderName = providers[providerIdx].name;
                     done(null, tile);
                 };
 
                 tile.onerror = () => {
                     providerIdx += 1;
-                    if (providerIdx < TILE_PROVIDERS.length) {
+                    if (providerIdx < providers.length) {
                         attemptLoad();
                     } else {
                         // Fallback visual limpo: mantém o tile transparente sobre o grid vetorial
@@ -857,16 +946,58 @@
             }
         });
 
-        new ResilientArcGisLayer(TILE_PROVIDERS[0].url, {
-            attribution: 'Tiles &copy; Esri (ArcGIS World Street Map)',
-            maxZoom: 19
-        }).addTo(map);
+        function updateMapStatusPill() {
+            const statusTextEl = document.getElementById('route-status-text');
+            if (statusTextEl) {
+                statusTextEl.textContent = `${activeProviderName} • ${lastRouteStatus}`;
+            }
+            const legendNoteEl = document.getElementById('legend-provider-note');
+            if (legendNoteEl) {
+                legendNoteEl.textContent = `Mapa: ${activeProviderName} • Rotas: OSRM`;
+            }
+        }
+
+        function setMapLayer(providerId) {
+            const chosen = TILE_PROVIDERS.find(p => p.id === providerId) || TILE_PROVIDERS[0];
+            selectedProviderId = chosen.id;
+            const orderedProviders = [chosen, ...TILE_PROVIDERS.filter(p => p.id !== chosen.id)];
+
+            if (currentTileLayer) {
+                map.removeLayer(currentTileLayer);
+            }
+
+            activeProviderName = chosen.name;
+            currentTileLayer = new ResilientArcGisLayer(chosen.url, {
+                attribution: chosen.attribution,
+                maxZoom: 19,
+                providers: orderedProviders
+            }).addTo(map);
+
+            document.querySelectorAll('[data-map-layer]').forEach(btn => {
+                const isActive = btn.dataset.mapLayer === selectedProviderId;
+                btn.setAttribute('aria-pressed', String(isActive));
+                btn.className = `min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                    isActive
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100'
+                }`;
+            });
+
+            updateMapStatusPill();
+        }
+
+        setMapLayer('street');
 
         const routeLayerGroup = L.layerGroup().addTo(map);
+        const stopMarkersByKey = new Map();
         let currentTab = 'all';
         let currentBounds = null;
         let renderToken = 0;
         let activeRouteController = null;
+        let activeStopKey = null;
+        let mobileView = 'split';
+        let mobileCurrencyOpen = false;
+        let mobileLegendOpen = false;
 
         // Ícone fixo da hospedagem base
         const homeIcon = L.divIcon({
@@ -926,11 +1057,13 @@
             const routeController = new AbortController();
             activeRouteController = routeController;
             routeLayerGroup.clearLayers();
+            stopMarkersByKey.clear();
             const boundsPoints = [HOTEL_COORDS];
             const statusTextEl = document.getElementById('route-status-text');
 
+            lastRouteStatus = 'Calculando rotas...';
             if (statusTextEl) {
-                statusTextEl.textContent = 'Calculando rotas...';
+                statusTextEl.textContent = lastRouteStatus;
             }
 
             // Marcador fixo do hotel base
@@ -961,6 +1094,7 @@
                         Math.abs(stop.coords[0] - HOTEL_COORDS[0]) < 0.00001 &&
                         Math.abs(stop.coords[1] - HOTEL_COORDS[1]) < 0.00001
                     );
+                    const markerKey = `${dKey}-${stop.step}`;
 
                     if (!isSameAsHotel) {
                         const marker = L.marker(stop.coords, {
@@ -979,6 +1113,9 @@
                             </div>
                         `);
                         routeLayerGroup.addLayer(marker);
+                        stopMarkersByKey.set(markerKey, marker);
+                    } else {
+                        stopMarkersByKey.set(markerKey, homeMarker);
                     }
                 });
 
@@ -1002,14 +1139,12 @@
                 routeLayerGroup.addLayer(polyline);
             }
 
-            if (statusTextEl) {
-                const routeStatus = successfulRoutes === routeResults.length
-                    ? 'Rotas pelas ruas (OSRM)'
-                    : successfulRoutes > 0
-                        ? 'Rotas parciais; linhas aproximadas no restante'
-                        : 'OSRM indisponível; linhas aproximadas';
-                statusTextEl.textContent = `${activeProviderName} • ${routeStatus}`;
-            }
+            lastRouteStatus = successfulRoutes === routeResults.length
+                ? 'Rotas pelas ruas (OSRM)'
+                : successfulRoutes > 0
+                    ? 'Rotas parciais; linhas aproximadas no restante'
+                    : 'OSRM indisponível; linhas aproximadas';
+            updateMapStatusPill();
 
             if (boundsPoints.length > 0 && token === renderToken) {
                 currentBounds = L.latLngBounds(boundsPoints);
@@ -1023,8 +1158,43 @@
             }
         }
 
-        function focusOnStop(lat, lng) {
-            map.flyTo([lat, lng], 15, { duration: 0.75 });
+        function updateActiveStopHighlight() {
+            document.querySelectorAll('[data-stop-key]').forEach(btn => {
+                const isActive = btn.dataset.stopKey === activeStopKey;
+                btn.classList.toggle('ring-2', isActive);
+                btn.classList.toggle('ring-indigo-500', isActive);
+                btn.classList.toggle('bg-indigo-50', isActive);
+                btn.classList.toggle('border-indigo-300', isActive);
+                btn.classList.toggle('bg-slate-50', !isActive);
+                btn.classList.toggle('border-slate-200/80', !isActive);
+                btn.setAttribute('aria-current', isActive ? 'true' : 'false');
+            });
+        }
+
+        function focusOnStop(lat, lng, markerKey) {
+            activeStopKey = markerKey || null;
+            updateActiveStopHighlight();
+
+            const switchedFromList = window.innerWidth < 1024 && mobileView === 'list';
+            if (switchedFromList) {
+                setMobileView('map');
+            }
+
+            const centerAndOpen = () => {
+                map.flyTo([lat, lng], 15, { duration: 0.75 });
+                if (markerKey) {
+                    const marker = stopMarkersByKey.get(markerKey);
+                    if (marker) {
+                        marker.openPopup();
+                    }
+                }
+            };
+
+            if (switchedFromList) {
+                setTimeout(centerAndOpen, 150);
+            } else {
+                centerAndOpen();
+            }
         }
 
         function formatMoney(clp, currency) {
@@ -1321,9 +1491,183 @@
 
         function updateCurrencyControls() {
             const toggle = document.getElementById('currency-toggle');
+            const formattedRate = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(exchangeRateClpPerBrl);
             toggle.textContent = `Exibir em: ${mainCurrency}`;
             toggle.setAttribute('aria-pressed', String(mainCurrency === 'CLP'));
-            toggle.title = `Trocar moeda principal. Cotação atual: R$ 1 = ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(exchangeRateClpPerBrl)} CLP`;
+            toggle.title = `Trocar moeda principal. Cotação atual: R$ 1 = ${formattedRate} CLP`;
+            const mobileSummary = document.getElementById('mobile-currency-summary');
+            if (mobileSummary) {
+                mobileSummary.textContent = `${formattedRate} CLP • ${mainCurrency}`;
+            }
+        }
+
+        function toggleMobileCurrency(forceState) {
+            mobileCurrencyOpen = typeof forceState === 'boolean' ? forceState : !mobileCurrencyOpen;
+            const controls = document.getElementById('currency-controls');
+            const btn = document.getElementById('mobile-currency-toggle');
+            if (controls) {
+                controls.classList.toggle('hidden', !mobileCurrencyOpen);
+                controls.classList.toggle('flex', mobileCurrencyOpen);
+            }
+            if (btn) {
+                btn.setAttribute('aria-expanded', String(mobileCurrencyOpen));
+            }
+        }
+
+        function toggleMobileLegend(forceState) {
+            mobileLegendOpen = typeof forceState === 'boolean' ? forceState : !mobileLegendOpen;
+            const legend = document.getElementById('map-legend');
+            const btn = document.getElementById('mobile-legend-btn');
+            if (legend) {
+                legend.classList.toggle('hidden', !mobileLegendOpen);
+                legend.classList.toggle('flex', mobileLegendOpen);
+            }
+            if (btn) {
+                btn.setAttribute('aria-expanded', String(mobileLegendOpen));
+            }
+        }
+
+        function setMobileView(mode) {
+            if (!['map', 'split', 'list'].includes(mode)) return;
+            mobileView = mode;
+            const sidebarPanel = document.getElementById('sidebar-panel');
+            const mapPanel = document.getElementById('map-panel');
+
+            if (sidebarPanel && mapPanel) {
+                if (mode === 'map') {
+                    sidebarPanel.className = 'hidden lg:flex w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex-col lg:h-full z-10 shadow-lg lg:shadow-none';
+                    mapPanel.className = 'flex-1 min-h-0 relative h-full lg:h-full bg-slate-200';
+                } else if (mode === 'list') {
+                    sidebarPanel.className = 'w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-full lg:h-full z-10 shadow-lg lg:shadow-none';
+                    mapPanel.className = 'hidden lg:block flex-1 min-h-0 relative lg:h-full bg-slate-200';
+                } else {
+                    sidebarPanel.className = 'w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-[54%] lg:h-full z-10 shadow-lg lg:shadow-none';
+                    mapPanel.className = 'flex-1 min-h-0 relative h-[46%] lg:h-full bg-slate-200';
+                }
+            }
+
+            document.querySelectorAll('[data-mobile-view]').forEach(btn => {
+                const isActive = btn.dataset.mobileView === mobileView;
+                btn.setAttribute('aria-pressed', String(isActive));
+                btn.className = `min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
+                    isActive
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                }`;
+            });
+
+            if (mode !== 'list') {
+                setTimeout(() => map.invalidateSize(), 60);
+            }
+        }
+
+        function populatePrintSheet() {
+            const printEl = document.getElementById('print-sheet');
+            if (!printEl) return;
+
+            const trip = getTripBudgetRange();
+            const scenarioTotal = getScenarioTripTotal();
+            const noCarRange = getNoCarBudgetRange();
+            const comparisonOutcome = getCarComparisonOutcome();
+            const formattedRate = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(exchangeRateClpPerBrl);
+
+            printEl.innerHTML = `
+                <header class="border-b-2 border-slate-900 pb-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Roteiro de Viagem • Versão para Impressão</p>
+                            <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Santiago & Andes (30/12/2026 a 03/01/2027)</h1>
+                            <p class="text-xs text-slate-600 mt-1">Hospedagem Base: ${BASE_HOTEL.address} (-33.4245917, -70.6083379)</p>
+                        </div>
+                        <div class="text-right text-xs text-slate-600 shrink-0">
+                            <div><strong>Cotação:</strong> R$ 1 = ${formattedRate} CLP</div>
+                            <div><strong>Moeda principal:</strong> ${mainCurrency}</div>
+                            <div><strong>Cenário ativo:</strong> ${getScenarioLabel()}</div>
+                        </div>
+                    </div>
+                </header>
+
+                <section class="print-avoid-break rounded-xl border border-slate-300 p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800">Resumo de Orçamento (Casal • 2 Pessoas)</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">Faixa total dos 5 dias: ${renderBudgetRange(trip.min, trip.max, true)}</p>
+                            <p class="text-xs text-slate-700 mt-0.5">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(scenarioTotal, budgetScenario === 'maximum')}</p>
+                        </div>
+                        <div class="text-xs text-right">
+                            <div><strong>Alugando carro (5 dias):</strong> ~${formatBrlRange(CAR_COMPARISON_BRL.min, CAR_COMPARISON_BRL.max)}</div>
+                            <div><strong>Sem carro (tours/apps):</strong> ~${formatCurrencyRange(noCarRange.min, noCarRange.max, mainCurrency)}</div>
+                            <div class="font-bold text-emerald-800 mt-0.5">${comparisonOutcome.label}: ${comparisonOutcome.range}</div>
+                        </div>
+                    </div>
+                </section>
+
+                ${DAY_KEYS.map(key => {
+                    const day = ITINERARY_DATA[key];
+                    const budget = DAILY_BUDGETS[key];
+                    const schedule = DAILY_SCHEDULES[key];
+                    return `
+                        <section class="print-avoid-break border border-slate-300 rounded-xl p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-2">
+                                <div>
+                                    <span class="text-xs font-bold uppercase text-indigo-700">${day.label}</span>
+                                    <h2 class="text-base font-bold text-slate-900">${day.title}</h2>
+                                    <p class="text-xs text-slate-600">${day.subtitle}</p>
+                                </div>
+                                <div class="text-right text-xs shrink-0">
+                                    <div class="font-bold text-slate-800">${day.totalStats.distance}</div>
+                                    <div class="text-slate-600">${day.totalStats.recommendedModal}</div>
+                                </div>
+                            </div>
+
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-700">
+                                <strong>${day.carVerdict.badge}:</strong> ${day.carVerdict.reason}
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Paradas (${day.stops.length})</h3>
+                                    <ol class="space-y-1.5 text-xs">
+                                        ${day.stops.map(stop => `
+                                            <li>
+                                                <strong>${stop.step}. ${stop.name}</strong> <span class="text-slate-500">(${stop.time})</span>
+                                                <div class="text-[11px] text-slate-600">${stop.address} — ${stop.desc}</div>
+                                            </li>
+                                        `).join('')}
+                                    </ol>
+                                </div>
+                                <div class="space-y-2.5">
+                                    <div>
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Horários & Feriado</h3>
+                                        <ul class="space-y-1 text-xs">
+                                            ${schedule.items.map(item => `
+                                                <li><strong>${item.time}:</strong> ${item.title} — <span class="text-slate-600">${item.detail}</span></li>
+                                            `).join('')}
+                                        </ul>
+                                        <p class="text-[11px] text-slate-600 mt-1 italic">${schedule.note}</p>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Gastos Estimados (${renderBudgetRange(budget.minClp, budget.maxClp).replace(/<[^>]+>/g, ' ')})</h3>
+                                        <ul class="space-y-0.5 text-[11px] text-slate-700">
+                                            ${budget.items.map(item => `
+                                                <li class="flex justify-between gap-2">
+                                                    <span>${item.label}</span>
+                                                    <span class="shrink-0 font-semibold">${formatCurrencyRange(item.minClp, item.maxClp, mainCurrency)}</span>
+                                                </li>
+                                            `).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        function printItinerary() {
+            populatePrintSheet();
+            window.print();
         }
 
         function toggleCurrency() {
@@ -1536,20 +1880,27 @@
                             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pontos no Mapa (clique para focar)
                         </h3>
                         <div class="relative pl-4 border-l-2 border-slate-200 space-y-3 my-2">
-                            ${day.stops.map(stop => `
-                                <button type="button" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]})" class="w-full text-left cursor-pointer group relative bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 hover:border-indigo-200 rounded-xl p-3 transition">
+                            ${day.stops.map(stop => {
+                                const stopKey = `${tabId}-${stop.step}`;
+                                const isActiveStop = activeStopKey === stopKey;
+                                const activeClasses = isActiveStop
+                                    ? 'ring-2 ring-indigo-500 bg-indigo-50 border-indigo-300'
+                                    : 'bg-slate-50 border-slate-200/80';
+                                return `
+                                <button type="button" data-stop-key="${stopKey}" aria-current="${isActiveStop ? 'true' : 'false'}" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')" class="w-full text-left cursor-pointer group relative ${activeClasses} hover:bg-indigo-50/60 border hover:border-indigo-200 rounded-xl p-3 transition">
                                     <span class="absolute -left-[25px] top-3 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-2xs" style="background-color: ${day.color}">
                                         ${stop.step}
                                     </span>
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
-                                        <span class="text-[10px] font-bold text-indigo-600 opacity-0 group-hover:opacity-100 transition">Centralizar ↗</span>
+                                        <span class="text-[10px] font-bold text-indigo-600 opacity-0 group-hover:opacity-100 transition">Ver no mapa ↗</span>
                                     </div>
                                     <h4 class="text-xs font-bold text-slate-900 mt-0.5">${stop.name}</h4>
                                     <p class="text-[11px] text-slate-500 mt-0.5">${stop.address}</p>
                                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
                                 </button>
-                            `).join('')}
+                                `;
+                            }).join('')}
                         </div>
                     </div>
                 `;
@@ -1587,13 +1938,21 @@
 
         function selectTab(tabId) {
             currentTab = tabId;
+            activeStopKey = null;
             renderTabs();
             renderSidebar(tabId);
             renderMapForTab(tabId);
         }
 
+        window.addEventListener('resize', () => {
+            map.invalidateSize();
+        });
+
+        window.addEventListener('beforeprint', populatePrintSheet);
+
         window.addEventListener('DOMContentLoaded', () => {
             updateCurrencyControls();
+            setMobileView('split');
             selectTab('all');
         });
     </script>
