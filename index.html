@@ -52,14 +52,12 @@
             border: none;
         }
         .marker-pin {
+            position: relative;
             width: 28px;
             height: 28px;
             border-radius: 50% 50% 50% 0;
-            position: absolute;
             transform: rotate(-45deg);
-            left: 50%;
-            top: 50%;
-            margin: -22px 0 0 -14px;
+            margin: 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -87,7 +85,6 @@
             justify-content: center;
             color: #fbbf24;
             box-shadow: 0 6px 14px rgba(15, 23, 42, 0.4);
-            margin: -19px 0 0 -19px;
             font-size: 16px;
         }
         .leaflet-popup-content-wrapper {
@@ -152,7 +149,7 @@
                             Roteiro Santiago & Andes <span class="text-indigo-600">(30/12 a 03/01)</span>
                         </h1>
                         <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                            <i data-lucide="shield-check" class="w-3 h-3"></i> ArcGIS • Sem API Key
+                            <i data-lucide="shield-check" class="w-3 h-3"></i> OpenStreetMap • Sem API Key
                         </span>
                     </div>
                     <p class="hidden sm:flex text-xs text-slate-500 items-center gap-1.5 mt-0.5">
@@ -243,7 +240,7 @@
             <!-- Badge de Status da Rota no Canto Superior Esquerdo -->
             <div id="route-status-pill" class="hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl shadow-sm border border-slate-200/80 absolute top-4 left-4 z-[1000] text-[11px] font-medium text-slate-600">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span id="route-status-text">Carregando mapa ArcGIS e rotas...</span>
+                <span id="route-status-text">Carregando mapa e rotas...</span>
             </div>
 
             <!-- Toast de Status do GPS / Mapa -->
@@ -265,7 +262,11 @@
             <div class="flex items-center gap-1 bg-white/95 backdrop-blur-sm p-1 rounded-xl shadow-md border border-slate-200/80 absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1000]" role="group" aria-label="Camada do mapa">
                 <button type="button" data-map-layer="street" onclick="setMapLayer('street')" aria-pressed="true"
                     class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-900 text-white">
-                    Ruas
+                    Mapa
+                </button>
+                <button type="button" data-map-layer="osm" onclick="setMapLayer('osm')" aria-pressed="false"
+                    class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+                    OSM
                 </button>
                 <button type="button" data-map-layer="imagery" onclick="setMapLayer('imagery')" aria-pressed="false"
                     class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
@@ -890,41 +891,53 @@
         let budgetScenario = 'average';
 
         // =========================================================================
-        // 2. INICIALIZAÇÃO DO MAPA LEAFLET (ARCGIS SEM API KEY + FALLBACKS)
+        // 2. INICIALIZAÇÃO DO MAPA LEAFLET (CARTO VOYAGER HD / OSM / SATÉLITE + FALLBACKS)
         // =========================================================================
         const map = L.map('map', {
             zoomControl: true
         }).setView(HOTEL_COORDS, 12);
 
-        // Servidores ArcGIS públicos sem necessidade de API Key (evita bloqueio 403)
-        // Nota: ArcGIS MapServer usa ordem de parâmetros /{z}/{y}/{x}
         const TILE_PROVIDERS = [
             {
                 id: 'street',
-                shortLabel: 'Ruas',
-                name: 'ArcGIS World Street Map',
-                attribution: 'Tiles &copy; Esri (ArcGIS World Street Map)',
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+                shortLabel: 'Mapa',
+                name: 'CARTO Voyager (OpenStreetMap)',
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                subdomains: ['a', 'b', 'c', 'd'],
+                maxZoom: 20
+            },
+            {
+                id: 'osm',
+                shortLabel: 'OSM',
+                name: 'OpenStreetMap Detalhado',
+                attribution: '&copy; OpenStreetMap contributors',
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                maxZoom: 19
             },
             {
                 id: 'imagery',
                 shortLabel: 'Satélite',
-                name: 'ArcGIS World Imagery',
-                attribution: 'Tiles &copy; Esri (ArcGIS World Imagery)',
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                name: 'Satélite Híbrido (Esri + Rótulos)',
+                attribution: 'Tiles &copy; Esri &bull; Rótulos &copy; CARTO',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                overlayUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',
+                maxZoom: 19
             },
             {
                 id: 'topo',
                 shortLabel: 'Relevo',
                 name: 'ArcGIS World Topo Map',
                 attribution: 'Tiles &copy; Esri (ArcGIS World Topo Map)',
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+                maxZoom: 19
             }
         ];
 
         let selectedProviderId = 'street';
         let activeProviderName = TILE_PROVIDERS[0].name;
         let currentTileLayer = null;
+        let currentOverlayLayer = null;
         let lastRouteStatus = 'Carregando rotas...';
 
         const ResilientArcGisLayer = L.TileLayer.extend({
@@ -938,7 +951,12 @@
 
                 const attemptLoad = () => {
                     const provider = providers[providerIdx];
+                    const subs = provider.subdomains || ['a'];
+                    const subdomain = subs[Math.abs(coords.x + coords.y) % subs.length];
+                    const retina = L.Browser.retina ? '@2x' : '';
                     tile.src = provider.url
+                        .replace('{s}', subdomain)
+                        .replace('{r}', retina)
                         .replace('{z}', coords.z)
                         .replace('{y}', coords.y)
                         .replace('{x}', coords.x);
@@ -984,14 +1002,28 @@
 
             if (currentTileLayer) {
                 map.removeLayer(currentTileLayer);
+                currentTileLayer = null;
+            }
+            if (currentOverlayLayer) {
+                map.removeLayer(currentOverlayLayer);
+                currentOverlayLayer = null;
             }
 
             activeProviderName = chosen.name;
             currentTileLayer = new ResilientArcGisLayer(chosen.url, {
                 attribution: chosen.attribution,
-                maxZoom: 19,
+                maxZoom: chosen.maxZoom || 19,
                 providers: orderedProviders
             }).addTo(map);
+
+            if (chosen.overlayUrl) {
+                currentOverlayLayer = L.tileLayer(chosen.overlayUrl, {
+                    subdomains: 'abcd',
+                    maxZoom: 20,
+                    pane: 'overlayPane',
+                    attribution: ''
+                }).addTo(map);
+            }
 
             document.querySelectorAll('[data-map-layer]').forEach(btn => {
                 const isActive = btn.dataset.mapLayer === selectedProviderId;
@@ -1214,20 +1246,22 @@
         loadTripState();
         setMapLayer(selectedProviderId);
 
-        // Ícone fixo da hospedagem base
+        // Ícone fixo da hospedagem base (ancorado exatamente no centro)
         const homeIcon = L.divIcon({
             className: 'custom-div-icon',
             html: `<div class="home-marker" title="Hospedagem Base: Av. Ricardo Lyon 322">★</div>`,
             iconSize: [38, 38],
-            iconAnchor: [0, 0]
+            iconAnchor: [19, 19],
+            popupAnchor: [0, -20]
         });
 
         function createStepIcon(number, color) {
             return L.divIcon({
                 className: 'custom-div-icon',
                 html: `<div class="marker-pin" style="background-color: ${color};"><span>${number}</span></div>`,
-                iconSize: [28, 38],
-                iconAnchor: [0, 0]
+                iconSize: [28, 36],
+                iconAnchor: [14, 34],
+                popupAnchor: [0, -34]
             });
         }
 
