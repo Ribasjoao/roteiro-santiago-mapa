@@ -135,10 +135,10 @@
 <body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
 
     <!-- Cabeçalho Principal -->
-    <header class="print:hidden bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3 z-20 shadow-xs shrink-0">
+    <header class="print:hidden bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3 z-20 shadow-sm shrink-0">
         <div class="flex items-center justify-between gap-2 sm:gap-3">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div class="bg-indigo-600 text-white p-2 sm:p-2.5 rounded-xl shadow-xs shrink-0">
+                <div class="bg-indigo-600 text-white p-2 sm:p-2.5 rounded-xl shadow-sm shrink-0">
                     <i data-lucide="map" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
                 <div class="min-w-0">
@@ -205,7 +205,7 @@
                 <i data-lucide="map-pinned" class="w-3.5 h-3.5"></i> Mapa
             </button>
             <button type="button" data-mobile-view="split" onclick="setMobileView('split')" aria-pressed="true"
-                class="min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer bg-slate-900 text-white shadow-xs">
+                class="min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer bg-slate-900 text-white shadow-sm">
                 <i data-lucide="columns-2" class="w-3.5 h-3.5"></i> Dividido
             </button>
             <button type="button" data-mobile-view="list" onclick="setMobileView('list')" aria-pressed="false"
@@ -230,7 +230,7 @@
             <div id="map" class="w-full h-full z-0"></div>
 
             <!-- Badge de Status da Rota no Canto Superior Esquerdo -->
-            <div id="route-status-pill" class="hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-xl shadow-xs border border-slate-200/80 absolute top-4 left-4 z-[1000] text-[11px] font-medium text-slate-600">
+            <div id="route-status-pill" class="hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl shadow-sm border border-slate-200/80 absolute top-4 left-4 z-[1000] text-[11px] font-medium text-slate-600">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span id="route-status-text">Carregando mapa ArcGIS e rotas...</span>
             </div>
@@ -242,7 +242,7 @@
             </button>
 
             <!-- Seletor de Camada do Mapa -->
-            <div class="flex items-center gap-1 bg-white/95 backdrop-blur-xs p-1 rounded-xl shadow-md border border-slate-200/80 absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1000]" role="group" aria-label="Camada do mapa">
+            <div class="flex items-center gap-1 bg-white/95 backdrop-blur-sm p-1 rounded-xl shadow-md border border-slate-200/80 absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1000]" role="group" aria-label="Camada do mapa">
                 <button type="button" data-map-layer="street" onclick="setMapLayer('street')" aria-pressed="true"
                     class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-900 text-white">
                     Ruas
@@ -264,7 +264,7 @@
             </button>
 
             <!-- Legenda Flutuante -->
-            <div id="map-legend" class="hidden sm:flex flex-col gap-1.5 bg-white/95 backdrop-blur-xs p-3 rounded-xl shadow-md border border-slate-200/80 absolute bottom-16 right-3 sm:bottom-5 sm:right-5 z-[1000] text-xs max-w-[245px]">
+            <div id="map-legend" class="hidden sm:flex flex-col gap-1.5 bg-white/95 backdrop-blur-sm p-3 rounded-xl shadow-md border border-slate-200/80 absolute bottom-16 right-3 sm:bottom-5 sm:right-5 z-[1000] text-xs max-w-[245px]">
                 <div class="font-bold text-slate-700 border-b border-slate-100 pb-1 flex items-center justify-between gap-2">
                     <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i> Legenda do Mapa</span>
                     <button type="button" onclick="toggleMobileLegend(false)" aria-label="Fechar legenda" class="sm:hidden text-slate-400 hover:text-slate-700 text-xs font-bold px-1">✕</button>
@@ -978,7 +978,7 @@
                 btn.setAttribute('aria-pressed', String(isActive));
                 btn.className = `min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                     isActive
-                        ? 'bg-slate-900 text-white shadow-xs'
+                        ? 'bg-slate-900 text-white shadow-sm'
                         : 'text-slate-700 hover:bg-slate-100'
                 }`;
             });
@@ -1017,12 +1017,43 @@
         }
 
         // =========================================================================
-        // 3. TRAÇADO DE ROTA REAL VIA OSRM (COM FALLBACK LIMPO EM LINHA CONECTADA)
+        // 3. TRAÇADO DE ROTA REAL VIA OSRM (COM CACHE E FALLBACK EM LINHA CONECTADA)
         // =========================================================================
+        const OSRM_CACHE_KEY = 'santiago_osrm_route_cache_v1';
+        const osrmRouteCache = new Map();
+
+        try {
+            const rawCache = sessionStorage.getItem(OSRM_CACHE_KEY);
+            if (rawCache) {
+                const parsed = JSON.parse(rawCache);
+                if (parsed && typeof parsed === 'object') {
+                    Object.entries(parsed).forEach(([key, coords]) => {
+                        if (Array.isArray(coords) && coords.length >= 2) {
+                            osrmRouteCache.set(key, coords);
+                        }
+                    });
+                }
+            }
+        } catch (err) {
+            // Ignora indisponibilidade ou erro de leitura no sessionStorage
+        }
+
+        function saveOsrmRouteCache() {
+            try {
+                sessionStorage.setItem(OSRM_CACHE_KEY, JSON.stringify(Object.fromEntries(osrmRouteCache)));
+            } catch (err) {
+                // Ignora cota excedida ou modo privado
+            }
+        }
+
         async function fetchRoadGeometry(points, renderSignal) {
             if (!points || points.length < 2) return { coords: points || [], isRoad: false };
 
             const coordString = points.map(p => `${p[1]},${p[0]}`).join(';');
+            if (osrmRouteCache.has(coordString)) {
+                return { coords: osrmRouteCache.get(coordString), isRoad: true };
+            }
+
             const url = `https://router.project-osrm.org/route/v1/driving/${coordString}?overview=full&geometries=geojson`;
             const controller = new AbortController();
             const abortRequest = () => controller.abort();
@@ -1036,8 +1067,11 @@
                 const data = await response.json();
 
                 if (data.code === 'Ok' && data.routes && data.routes[0] && data.routes[0].geometry) {
+                    const roadCoords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+                    osrmRouteCache.set(coordString, roadCoords);
+                    saveOsrmRouteCache();
                     return {
-                        coords: data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]),
+                        coords: roadCoords,
                         isRoad: true
                     };
                 }
@@ -1314,17 +1348,20 @@
             const savings = getCarSavingsRangeClp();
             if (savings.min >= 0) {
                 return {
+                    winner: 'no-car',
                     label: "Economia estimada sem carro",
                     range: formatClpRange(savings.min, savings.max)
                 };
             }
             if (savings.max <= 0) {
                 return {
+                    winner: 'car',
                     label: "Economia estimada com carro",
                     range: formatClpRange(Math.abs(savings.max), Math.abs(savings.min))
                 };
             }
             return {
+                winner: 'tie',
                 label: "Vantagem varia conforme a cotação",
                 range: "compare os totais acima"
             };
@@ -1551,7 +1588,7 @@
                 btn.setAttribute('aria-pressed', String(isActive));
                 btn.className = `min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
                     isActive
-                        ? 'bg-slate-900 text-white shadow-xs'
+                        ? 'bg-slate-900 text-white shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
                 }`;
             });
@@ -1684,7 +1721,7 @@
 
             if (tabId === 'all') {
                 container.innerHTML = `
-                    <div class="bg-gradient-to-br from-indigo-600 to-slate-900 text-white p-4 rounded-2xl shadow-xs">
+                    <div class="bg-gradient-to-br from-indigo-600 to-slate-900 text-white p-4 rounded-2xl shadow-sm">
                         <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-white/15 rounded-full mb-2">Visão Geral • 30/12/2026 a 03/01/2027</span>
                         <h2 class="text-lg font-bold leading-snug">${ITINERARY_DATA.all.title}</h2>
                         <p class="text-xs text-indigo-100 mt-1 leading-relaxed">${ITINERARY_DATA.all.summary}</p>
@@ -1747,6 +1784,15 @@
             } else if (tabId === 'summary') {
                 const comparisonOutcome = getCarComparisonOutcome();
                 const noCarRange = getNoCarBudgetRange();
+                const carWins = comparisonOutcome.winner === 'car';
+                const noCarWins = comparisonOutcome.winner === 'no-car';
+                const carCardClass = carWins
+                    ? 'border-2 border-emerald-500 bg-emerald-50/40 rounded-2xl p-3.5 relative'
+                    : 'border border-rose-200 bg-rose-50/50 rounded-2xl p-3.5 relative';
+                const noCarCardClass = noCarWins
+                    ? 'border-2 border-emerald-500 bg-emerald-50/40 rounded-2xl p-3.5 relative'
+                    : 'border border-slate-200 bg-slate-50/60 rounded-2xl p-3.5 relative';
+                const winnerBadge = `<span class="absolute -top-2.5 right-3 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">MAIS VANTAJOSO</span>`;
                 container.innerHTML = `
                     <div class="bg-slate-900 text-white p-4 rounded-2xl">
                         <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Orçamento e comparação prática</span>
@@ -1758,8 +1804,9 @@
 
                     <!-- Comparativo de custos de transporte -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="border border-rose-200 bg-rose-50/50 rounded-2xl p-3.5">
-                            <div class="flex items-center gap-1.5 text-rose-700 font-bold text-xs uppercase tracking-wider">
+                        <div class="${carCardClass}">
+                            ${carWins ? winnerBadge : ''}
+                            <div class="flex items-center gap-1.5 ${carWins ? 'text-emerald-700' : 'text-rose-700'} font-bold text-xs uppercase tracking-wider">
                                 <i data-lucide="car" class="w-4 h-4"></i> Alugando Carro
                             </div>
                             <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${formatBrlRange(CAR_COMPARISON_BRL.min, CAR_COMPARISON_BRL.max)}</div>
@@ -1772,9 +1819,9 @@
                             </ul>
                         </div>
 
-                        <div class="border-2 border-emerald-500 bg-emerald-50/40 rounded-2xl p-3.5 relative">
-                            <span class="absolute -top-2.5 right-3 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">MAIS VANTAJOSO</span>
-                            <div class="flex items-center gap-1.5 text-emerald-700 font-bold text-xs uppercase tracking-wider">
+                        <div class="${noCarCardClass}">
+                            ${noCarWins ? winnerBadge : ''}
+                            <div class="flex items-center gap-1.5 ${noCarWins ? 'text-emerald-700' : 'text-slate-700'} font-bold text-xs uppercase tracking-wider">
                                 <i data-lucide="wallet" class="w-4 h-4"></i> Sem Carro (Tours/Apps)
                             </div>
                             <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${renderBudgetRange(noCarRange.min, noCarRange.max)}</div>
@@ -1888,7 +1935,7 @@
                                     : 'bg-slate-50 border-slate-200/80';
                                 return `
                                 <button type="button" data-stop-key="${stopKey}" aria-current="${isActiveStop ? 'true' : 'false'}" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')" class="w-full text-left cursor-pointer group relative ${activeClasses} hover:bg-indigo-50/60 border hover:border-indigo-200 rounded-xl p-3 transition">
-                                    <span class="absolute -left-[25px] top-3 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-2xs" style="background-color: ${day.color}">
+                                    <span class="absolute -left-[25px] top-3 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-sm" style="background-color: ${day.color}">
                                         ${stop.step}
                                     </span>
                                     <div class="flex items-center justify-between gap-2">
@@ -1912,15 +1959,21 @@
         // =========================================================================
         // 5. CONTROLE DE ABAS E INICIALIZAÇÃO
         // =========================================================================
+        const VALID_TABS = ['all', ...DAY_KEYS, 'summary', 'schedule'];
+
+        function getTabFromHash() {
+            const rawHash = window.location.hash.replace(/^#/, '');
+            return VALID_TABS.includes(rawHash) ? rawHash : 'all';
+        }
+
         function renderTabs() {
             const tabContainer = document.getElementById('day-tabs');
-            const tabKeys = ['all', ...DAY_KEYS, 'summary', 'schedule'];
 
-            tabContainer.innerHTML = tabKeys.map(key => {
+            tabContainer.innerHTML = VALID_TABS.map(key => {
                 const item = ITINERARY_DATA[key];
                 const isActive = currentTab === key;
                 const activeClasses = isActive
-                    ? 'bg-slate-900 text-white shadow-2xs'
+                    ? 'bg-slate-900 text-white shadow-sm'
                     : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700';
 
                 return `
@@ -1936,13 +1989,26 @@
             }).join('');
         }
 
-        function selectTab(tabId) {
-            currentTab = tabId;
+        function selectTab(tabId, options = {}) {
+            const safeTabId = VALID_TABS.includes(tabId) ? tabId : 'all';
+            currentTab = safeTabId;
             activeStopKey = null;
+
+            if (options.updateHash !== false && window.location.hash !== `#${safeTabId}`) {
+                window.location.hash = `#${safeTabId}`;
+            }
+
             renderTabs();
-            renderSidebar(tabId);
-            renderMapForTab(tabId);
+            renderSidebar(safeTabId);
+            renderMapForTab(safeTabId);
         }
+
+        window.addEventListener('hashchange', () => {
+            const nextTab = getTabFromHash();
+            if (nextTab !== currentTab) {
+                selectTab(nextTab, { updateHash: false });
+            }
+        });
 
         window.addEventListener('resize', () => {
             map.invalidateSize();
@@ -1953,7 +2019,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             updateCurrencyControls();
             setMobileView('split');
-            selectTab('all');
+            const initialTab = getTabFromHash();
+            selectTab(initialTab, { updateHash: Boolean(window.location.hash) });
         });
     </script>
 </body>
