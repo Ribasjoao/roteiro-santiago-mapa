@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <title>Mapa Interativo: Roteiro Santiago (30/12 a 03/01)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -178,6 +183,11 @@
                 oninput="updateExchangeRate(this.value)"
                 class="w-20 min-h-11 rounded-lg border border-slate-300 px-2 text-sm text-slate-900">
             <span class="text-[11px] font-semibold text-slate-600">CLP</span>
+            <button id="refresh-rate-btn" type="button" onclick="fetchLiveExchangeRate()" title="Buscar cotação atualizada BRL → CLP" aria-label="Atualizar cotação BRL para CLP"
+                class="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1 cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span class="hidden sm:inline">Atualizar</span>
+            </button>
             <button id="currency-toggle" type="button" onclick="toggleCurrency()" aria-pressed="false"
                 class="min-h-11 rounded-lg bg-indigo-50 px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-100 cursor-pointer">
                 Exibir em: BRL
@@ -187,6 +197,7 @@
                 <i data-lucide="printer" class="w-4 h-4 text-indigo-600"></i>
                 <span>Imprimir / PDF</span>
             </button>
+            <span id="exchange-rate-status" class="hidden text-[10px] font-medium text-emerald-700" role="status"></span>
             <span id="exchange-rate-error" class="hidden text-[10px] font-medium text-rose-700" role="status"></span>
         </div>
 
@@ -235,10 +246,19 @@
                 <span id="route-status-text">Carregando mapa ArcGIS e rotas...</span>
             </div>
 
+            <!-- Toast de Status do GPS / Mapa -->
+            <div id="map-toast" class="hidden items-center gap-2 bg-slate-900/90 text-white px-3 py-1.5 rounded-xl shadow-md absolute top-16 left-4 z-[1000] text-[11px] font-medium" role="status"></div>
+
             <!-- Botão Enquadrar Rota -->
             <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" aria-label="Centralizar mapa na rota atual" class="min-h-11 min-w-11 bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-3 right-3 sm:top-4 sm:right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
                 <i data-lucide="maximize-2" class="w-4 h-4 text-indigo-600"></i>
                 <span class="hidden sm:inline">Enquadrar Rota</span>
+            </button>
+
+            <!-- Botão Minha Localização (GPS) -->
+            <button id="locate-user-btn" onclick="locateUser()" type="button" title="Mostrar minha localização atual (GPS)" aria-label="Mostrar minha localização atual no mapa" class="min-h-11 min-w-11 bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-16 right-3 sm:top-16 sm:right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <i data-lucide="locate-fixed" class="w-4 h-4 text-emerald-600"></i>
+                <span class="hidden sm:inline">Onde estou</span>
             </button>
 
             <!-- Seletor de Camada do Mapa -->
@@ -984,11 +1004,13 @@
             });
 
             updateMapStatusPill();
+            if (typeof saveTripState === 'function') {
+                saveTripState();
+            }
         }
 
-        setMapLayer('street');
-
         const routeLayerGroup = L.layerGroup().addTo(map);
+        const userLocationLayerGroup = L.layerGroup().addTo(map);
         const stopMarkersByKey = new Map();
         let currentTab = 'all';
         let currentBounds = null;
@@ -998,6 +1020,199 @@
         let mobileView = 'split';
         let mobileCurrencyOpen = false;
         let mobileLegendOpen = false;
+        let mapToastTimer = null;
+
+        const TRIP_STATE_KEY = 'santiago_trip_state_v1';
+        const BOOKING_CHECKLIST = [
+            { id: 'transfer-ida', label: 'Transfer Aeroporto → Providencia (30/12)', hint: 'Transvip ou Delfos' },
+            { id: 'tour-andes', label: 'Tour Cajón del Maipo, Embalse El Yeso & Termas (31/12)', hint: 'Confirmar retorno até 17h30–18h30' },
+            { id: 'ceia-reveillon', label: 'Reserva da Ceia de Réveillon (31/12)', hint: 'Confirmar menu, horário e endereço' },
+            { id: 'sky-costanera', label: 'Ingressos Sky Costanera (02/01)', hint: 'Horário normal ou Sunset' },
+            { id: 'alyan-sunset', label: 'Alyan Sunset Experience + transporte Pirque (02/01)', hint: 'Confirmar ingresso e volta' },
+            { id: 'transfer-volta', label: 'Transfer Providencia → Aeroporto (03/01)', hint: 'Saída ~07h30–08h00 para voo das 11h00' }
+        ];
+        let checkedBookings = new Set();
+        let visitedStops = new Set();
+
+        function saveTripState() {
+            try {
+                const state = {
+                    exchangeRateClpPerBrl,
+                    mainCurrency,
+                    budgetScenario,
+                    selectedProviderId,
+                    checkedBookings: Array.from(checkedBookings),
+                    visitedStops: Array.from(visitedStops)
+                };
+                localStorage.setItem(TRIP_STATE_KEY, JSON.stringify(state));
+            } catch (err) {
+                // Ignora erro de armazenamento local
+            }
+        }
+
+        function loadTripState() {
+            try {
+                const raw = localStorage.getItem(TRIP_STATE_KEY);
+                if (!raw) return;
+                const state = JSON.parse(raw);
+                if (!state || typeof state !== 'object') return;
+
+                if (Number.isFinite(Number(state.exchangeRateClpPerBrl)) && Number(state.exchangeRateClpPerBrl) > 0) {
+                    exchangeRateClpPerBrl = Number(state.exchangeRateClpPerBrl);
+                }
+                if (state.mainCurrency === 'BRL' || state.mainCurrency === 'CLP') {
+                    mainCurrency = state.mainCurrency;
+                }
+                if (['minimum', 'average', 'maximum'].includes(state.budgetScenario)) {
+                    budgetScenario = state.budgetScenario;
+                }
+                if (typeof state.selectedProviderId === 'string' && TILE_PROVIDERS.some(p => p.id === state.selectedProviderId)) {
+                    selectedProviderId = state.selectedProviderId;
+                }
+                if (Array.isArray(state.checkedBookings)) {
+                    checkedBookings = new Set(state.checkedBookings.filter(id => typeof id === 'string'));
+                }
+                if (Array.isArray(state.visitedStops)) {
+                    visitedStops = new Set(state.visitedStops.filter(key => typeof key === 'string'));
+                }
+            } catch (err) {
+                // Ignora JSON inválido ou indisponibilidade de localStorage
+            }
+        }
+
+        function escapeHtmlAttr(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function getGoogleMapsUrl(lat, lng) {
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
+        }
+
+        async function copyAddress(text, btnEl) {
+            let copied = false;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    copied = true;
+                }
+            } catch (err) {
+                copied = false;
+            }
+
+            if (!copied) {
+                const area = document.createElement('textarea');
+                area.value = text;
+                area.setAttribute('readonly', '');
+                area.style.position = 'fixed';
+                area.style.opacity = '0';
+                document.body.appendChild(area);
+                area.select();
+                try {
+                    copied = document.execCommand('copy');
+                } catch (err) {
+                    copied = false;
+                }
+                document.body.removeChild(area);
+            }
+
+            if (btnEl) {
+                const original = btnEl.dataset.originalLabel || btnEl.innerHTML;
+                btnEl.dataset.originalLabel = original;
+                btnEl.textContent = copied ? 'Copiado!' : 'Erro ao copiar';
+                setTimeout(() => {
+                    btnEl.innerHTML = original;
+                }, 1600);
+            }
+        }
+
+        function showMapToast(message, durationMs = 3000) {
+            const toast = document.getElementById('map-toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (mapToastTimer) clearTimeout(mapToastTimer);
+            mapToastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, durationMs);
+        }
+
+        function locateUser() {
+            if (!navigator.geolocation) {
+                showMapToast('Geolocalização não suportada neste navegador.', 3500);
+                return;
+            }
+            if (window.innerWidth < 1024 && mobileView === 'list') {
+                setMobileView('map');
+            }
+            showMapToast('Buscando sua localização...', 5000);
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const { latitude, longitude, accuracy } = pos.coords;
+                    userLocationLayerGroup.clearLayers();
+                    const radius = Math.min(Math.max(accuracy || 25, 15), 800);
+                    L.circle([latitude, longitude], {
+                        radius,
+                        color: '#2563eb',
+                        fillColor: '#3b82f6',
+                        fillOpacity: 0.14,
+                        weight: 1.5
+                    }).addTo(userLocationLayerGroup);
+
+                    const userMarker = L.circleMarker([latitude, longitude], {
+                        radius: 8,
+                        color: '#ffffff',
+                        weight: 3,
+                        fillColor: '#2563eb',
+                        fillOpacity: 1
+                    }).bindPopup(`
+                        <div class="text-xs">
+                            <strong class="text-slate-900">Você está aqui</strong>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Precisão aproximada: ${Math.round(accuracy || 0)} m</p>
+                        </div>
+                    `);
+                    userLocationLayerGroup.addLayer(userMarker);
+                    map.flyTo([latitude, longitude], 15, { duration: 0.75 });
+                    userMarker.openPopup();
+                    showMapToast('Localização atualizada no mapa.', 2500);
+                },
+                (err) => {
+                    const msg = err.code === 1
+                        ? 'Permissão de localização negada.'
+                        : 'Não foi possível obter seu GPS agora.';
+                    showMapToast(msg, 3500);
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+            );
+        }
+
+        function toggleBookingItem(id) {
+            if (checkedBookings.has(id)) {
+                checkedBookings.delete(id);
+            } else {
+                checkedBookings.add(id);
+            }
+            saveTripState();
+            renderSidebar(currentTab);
+        }
+
+        function toggleVisitedStop(stopKey) {
+            if (visitedStops.has(stopKey)) {
+                visitedStops.delete(stopKey);
+            } else {
+                visitedStops.add(stopKey);
+            }
+            saveTripState();
+            renderSidebar(currentTab);
+        }
+
+        loadTripState();
+        setMapLayer(selectedProviderId);
 
         // Ícone fixo da hospedagem base
         const homeIcon = L.divIcon({
@@ -1101,13 +1316,18 @@
             }
 
             // Marcador fixo do hotel base
+            const homeMapsUrl = getGoogleMapsUrl(HOTEL_COORDS[0], HOTEL_COORDS[1]);
             const homeMarker = L.marker(HOTEL_COORDS, { icon: homeIcon, zIndexOffset: 1000 })
                 .bindPopup(`
-                    <div class="min-w-[210px]">
+                    <div class="min-w-[220px]">
                         <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 rounded-full mb-1">Hospedagem Base</span>
                         <h3 class="font-bold text-slate-900 text-sm">${BASE_HOTEL.name}</h3>
                         <p class="text-[11px] text-slate-500 mt-0.5">${BASE_HOTEL.address}</p>
                         <p class="text-xs text-slate-600 mt-2 leading-relaxed">${BASE_HOTEL.notes}</p>
+                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5">
+                            <a href="${homeMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold no-underline">Google Maps ↗</a>
+                            <button type="button" data-copy-address="${escapeHtmlAttr(BASE_HOTEL.address)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">Copiar</button>
+                        </div>
                     </div>
                 `);
             routeLayerGroup.addLayer(homeMarker);
@@ -1131,10 +1351,11 @@
                     const markerKey = `${dKey}-${stop.step}`;
 
                     if (!isSameAsHotel) {
+                        const stopMapsUrl = getGoogleMapsUrl(stop.coords[0], stop.coords[1]);
                         const marker = L.marker(stop.coords, {
                             icon: createStepIcon(stop.step, day.color)
                         }).bindPopup(`
-                            <div class="min-w-[210px] max-w-[265px]">
+                            <div class="min-w-[220px] max-w-[270px]">
                                 <div class="flex items-center justify-between gap-2 mb-1">
                                     <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full text-white" style="background-color: ${day.color}">
                                         ${day.shortLabel} • Ponto ${stop.step}
@@ -1144,6 +1365,10 @@
                                 <h3 class="font-bold text-slate-900 text-sm leading-snug">${stop.name}</h3>
                                 <p class="text-[11px] text-slate-500 mt-0.5">${stop.address}</p>
                                 <p class="text-xs text-slate-700 mt-2 leading-relaxed">${stop.desc}</p>
+                                <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5">
+                                    <a href="${stopMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold no-underline">Google Maps ↗</a>
+                                    <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">Copiar</button>
+                                </div>
                             </div>
                         `);
                         routeLayerGroup.addLayer(marker);
@@ -1382,6 +1607,7 @@
         function updateBudgetScenario(value) {
             if (!['minimum', 'average', 'maximum'].includes(value)) return;
             budgetScenario = value;
+            saveTripState();
             renderSidebar(currentTab);
         }
 
@@ -1522,8 +1748,66 @@
             input.removeAttribute('aria-invalid');
             error.textContent = '';
             error.classList.add('hidden');
+            saveTripState();
             updateCurrencyControls();
             renderSidebar(currentTab);
+        }
+
+        async function fetchLiveExchangeRate() {
+            const btn = document.getElementById('refresh-rate-btn');
+            const statusEl = document.getElementById('exchange-rate-status');
+            if (btn) btn.disabled = true;
+            if (statusEl) {
+                statusEl.textContent = 'Buscando cotação...';
+                statusEl.className = 'text-[10px] font-medium text-slate-500';
+            }
+
+            let fetchedRate = null;
+            try {
+                const res = await fetch('https://open.er-api.com/v6/latest/BRL');
+                if (res.ok) {
+                    const data = await res.json();
+                    const clp = Number(data && data.rates && data.rates.CLP);
+                    if (Number.isFinite(clp) && clp > 0) {
+                        fetchedRate = clp;
+                    }
+                }
+            } catch (err) {
+                // Tenta fallback abaixo
+            }
+
+            if (!fetchedRate) {
+                try {
+                    const res2 = await fetch('https://economia.awesomeapi.com.br/json/last/BRL-CLP');
+                    if (res2.ok) {
+                        const data2 = await res2.json();
+                        const bid = Number(data2 && data2.BRLCLP && data2.BRLCLP.bid);
+                        if (Number.isFinite(bid) && bid > 0) {
+                            fetchedRate = bid;
+                        }
+                    }
+                } catch (err) {
+                    // Sem internet ou indisponível
+                }
+            }
+
+            if (btn) btn.disabled = false;
+
+            if (fetchedRate) {
+                const roundedRate = Math.round(fetchedRate * 10) / 10;
+                const input = document.getElementById('exchange-rate');
+                if (input) input.value = roundedRate;
+                updateExchangeRate(roundedRate);
+                if (statusEl) {
+                    statusEl.textContent = 'Atualizado agora';
+                    statusEl.className = 'text-[10px] font-semibold text-emerald-700';
+                    setTimeout(() => statusEl.classList.add('hidden'), 3000);
+                }
+            } else if (statusEl) {
+                statusEl.textContent = 'Sem conexão; mantendo valor atual.';
+                statusEl.className = 'text-[10px] font-medium text-amber-700';
+                setTimeout(() => statusEl.classList.add('hidden'), 3500);
+            }
         }
 
         function updateCurrencyControls() {
@@ -1709,8 +1993,49 @@
 
         function toggleCurrency() {
             mainCurrency = mainCurrency === 'BRL' ? 'CLP' : 'BRL';
+            saveTripState();
             updateCurrencyControls();
             renderSidebar(currentTab);
+        }
+
+        function renderBookingChecklistCard() {
+            const doneCount = BOOKING_CHECKLIST.filter(item => checkedBookings.has(item.id)).length;
+            const totalCount = BOOKING_CHECKLIST.length;
+            const percent = Math.round((doneCount / totalCount) * 100);
+            return `
+                <section class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3" aria-label="Checklist de reservas e preparativos">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="check-square" class="w-4 h-4 text-indigo-600"></i> Checklist de Reservas
+                            </h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Salvo automaticamente neste dispositivo</p>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${doneCount === totalCount ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">
+                            ${doneCount}/${totalCount}
+                        </span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-600 transition-all duration-300" style="width: ${percent}%"></div>
+                    </div>
+                    <ul class="space-y-2">
+                        ${BOOKING_CHECKLIST.map(item => {
+                            const checked = checkedBookings.has(item.id);
+                            return `
+                                <li>
+                                    <label class="flex items-start gap-2.5 p-2 rounded-xl border ${checked ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200/80 bg-slate-50/60 hover:bg-slate-50'} cursor-pointer transition">
+                                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBookingItem('${item.id}')" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0">
+                                        <span class="min-w-0 text-xs">
+                                            <span class="block font-semibold ${checked ? 'line-through text-slate-500' : 'text-slate-800'}">${item.label}</span>
+                                            <span class="block text-[10px] text-slate-500">${item.hint}</span>
+                                        </span>
+                                    </label>
+                                </li>
+                            `;
+                        }).join('')}
+                    </ul>
+                </section>
+            `;
         }
 
         // =========================================================================
@@ -1746,6 +2071,7 @@
                     </div>
 
                     ${renderTripBudgetCard()}
+                    ${renderBookingChecklistCard()}
 
                     <!-- Lista de Dias -->
                     <div class="space-y-2.5">
@@ -1923,18 +2249,27 @@
 
                     <!-- Paradas Clicáveis -->
                     <div class="space-y-2">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pontos no Mapa (clique para focar)
-                        </h3>
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pontos no Mapa (clique para focar)
+                            </h3>
+                            <span class="text-[11px] font-bold text-slate-500">
+                                ${day.stops.filter(s => visitedStops.has(`${tabId}-${s.step}`)).length}/${day.stops.length} visitados
+                            </span>
+                        </div>
                         <div class="relative pl-4 border-l-2 border-slate-200 space-y-3 my-2">
                             ${day.stops.map(stop => {
                                 const stopKey = `${tabId}-${stop.step}`;
                                 const isActiveStop = activeStopKey === stopKey;
+                                const isVisited = visitedStops.has(stopKey);
+                                const mapsUrl = getGoogleMapsUrl(stop.coords[0], stop.coords[1]);
                                 const activeClasses = isActiveStop
                                     ? 'ring-2 ring-indigo-500 bg-indigo-50 border-indigo-300'
-                                    : 'bg-slate-50 border-slate-200/80';
+                                    : isVisited
+                                        ? 'bg-emerald-50/40 border-emerald-200'
+                                        : 'bg-slate-50 border-slate-200/80';
                                 return `
-                                <button type="button" data-stop-key="${stopKey}" aria-current="${isActiveStop ? 'true' : 'false'}" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')" class="w-full text-left cursor-pointer group relative ${activeClasses} hover:bg-indigo-50/60 border hover:border-indigo-200 rounded-xl p-3 transition">
+                                <div role="button" tabindex="0" data-stop-key="${stopKey}" aria-current="${isActiveStop ? 'true' : 'false'}" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')}" class="w-full text-left cursor-pointer group relative ${activeClasses} hover:bg-indigo-50/60 border hover:border-indigo-200 rounded-xl p-3 transition">
                                     <span class="absolute -left-[25px] top-3 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-sm" style="background-color: ${day.color}">
                                         ${stop.step}
                                     </span>
@@ -1942,10 +2277,21 @@
                                         <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
                                         <span class="text-[10px] font-bold text-indigo-600 opacity-0 group-hover:opacity-100 transition">Ver no mapa ↗</span>
                                     </div>
-                                    <h4 class="text-xs font-bold text-slate-900 mt-0.5">${stop.name}</h4>
+                                    <h4 class="text-xs font-bold text-slate-900 mt-0.5 ${isVisited ? 'line-through text-slate-500' : ''}">${stop.name}</h4>
                                     <p class="text-[11px] text-slate-500 mt-0.5">${stop.address}</p>
                                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
-                                </button>
+                                    <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5">
+                                        <button type="button" onclick="event.stopPropagation(); toggleVisitedStop('${stopKey}')" aria-pressed="${isVisited ? 'true' : 'false'}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition flex items-center gap-1 ${isVisited ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                                            ${isVisited ? '✓ Visitado' : 'Marcar visitado'}
+                                        </button>
+                                        <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold no-underline transition">
+                                            Google Maps ↗
+                                        </a>
+                                        <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="event.stopPropagation(); copyAddress(this.dataset.copyAddress, this)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer transition">
+                                            Copiar endereço
+                                        </button>
+                                    </div>
+                                </div>
                                 `;
                             }).join('')}
                         </div>
@@ -2017,10 +2363,18 @@
         window.addEventListener('beforeprint', populatePrintSheet);
 
         window.addEventListener('DOMContentLoaded', () => {
+            const rateInput = document.getElementById('exchange-rate');
+            if (rateInput) {
+                rateInput.value = exchangeRateClpPerBrl;
+            }
             updateCurrencyControls();
             setMobileView('split');
             const initialTab = getTabFromHash();
             selectTab(initialTab, { updateHash: Boolean(window.location.hash) });
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         });
     </script>
 </body>
