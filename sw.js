@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roteiro-santiago-v8';
+const CACHE_NAME = 'roteiro-santiago-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,8 @@ const CACHEABLE_HOSTS = new Set([
 const LIVE_ONLY_HOSTS = new Set([
   'open.er-api.com',
   'economia.awesomeapi.com.br',
-  'router.project-osrm.org'
+  'router.project-osrm.org',
+  'api.open-meteo.com'
 ]);
 
 self.addEventListener('install', (event) => {
