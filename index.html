@@ -468,11 +468,11 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-amber-500 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 3 (01/01) — Parques Feriado</span>
+                    <span class="text-slate-600">Dia 3 (01/01) — Andes & Termas (Fechado)</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-rose-600 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 4 (02/01) — Andes & Termas</span>
+                    <span class="text-slate-600">Dia 4 (02/01) — Parques Urbanos</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-violet-600 inline-block shrink-0"></span>
@@ -573,7 +573,7 @@
                 color: "#4f46e5",
                 title: "Visão Geral: 5 Dias em Santiago & Andes",
                 subtitle: "30/12/2026 (Chegada) até 03/01/2027 (Retorno ao Aeroporto)",
-                summary: "Mapa consolidado com todos os deslocamentos a partir da Av. Ricardo Lyon 322 (-33.4245917, -70.6083379): Centro Histórico (30/12), Vinícola Concha y Toro Premium (Pirque) e virada gratuita na Torre Entel (31/12), Parques no feriado (01/01), Cajón del Maipo, Embalse El Yeso e Termas Valle de Colina (02/01) e retorno ao Aeroporto (03/01)."
+                summary: "Mapa consolidado com todos os deslocamentos a partir da Av. Ricardo Lyon 322 (-33.4245917, -70.6083379): Centro Histórico (30/12), Vinícola Concha y Toro Premium (Pirque) e virada gratuita na Torre Entel (31/12), Cajón del Maipo, Embalse El Yeso e Termas Valle de Colina no feriado (01/01), Parques Urbanos com cidade aberta (02/01) e retorno ao Aeroporto (03/01)."
             },
             day1: {
                 id: "day1",
@@ -780,12 +780,106 @@
                 shortLabel: "01/01",
                 color: "#d97706",
                 badgeBg: "bg-amber-100 text-amber-800",
-                title: "Dia 3 (01/01/2027) — Parques Urbanos (~29,6 km)",
+                title: "Dia 3 (01/01/2027) — Cajón del Maipo, Embalse El Yeso & Termas",
+                subtitle: "Hospedagem -> San José de Maipo -> Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
+                carVerdict: {
+                    worthIt: false,
+                    badge: "TOUR VIAGEM CHILE FECHADO NO DIA 3",
+                    reason: "A rota de montanha até o Embalse El Yeso e as Termas Valle de Colina tem trechos de estrada de terra/cascalho (rípio), curvas de altitude e trechos sem sinal de celular. Além disso, o passeio inclui piquenique e o Chile aplica Lei Seca com tolerância zero (0,0 g/L)."
+                },
+                totalStats: {
+                    distance: "~230 km (ida e volta na Cordilheira)",
+                    recommendedModal: "Tour Viagem Chile em Van (Fechado)",
+                    estimatedCost: "CLP 167.250–187.250 (≈ R$ 914–1.023 para o casal; tour Viagem Chile fechado em R$ 750)"
+                },
+                routeSequence: [
+                    HOTEL_COORDS,
+                    [-33.6403, -70.3514],        // San José de Maipo
+                    [-33.6795, -70.1058],        // Embalse El Yeso
+                    [-33.8528632, -69.9810247],  // Termas Valle de Colina (Baños Colina)
+                    HOTEL_COORDS                 // Retorno à Hospedagem
+                ],
+                stops: [
+                    {
+                        step: 1,
+                        time: "Saída Cedo",
+                        name: "Hospedagem — Av. Ricardo Lyon 322",
+                        address: "Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Saída cedo com a Viagem Chile (ida/volta, seguro, ingresso das Termas e piquenique inclusos; R$ 750 casal fechado)."
+                    },
+                    {
+                        step: 2,
+                        time: "Manhã",
+                        name: "San José de Maipo",
+                        address: "Cajón del Maipo (-33.6403, -70.3514)",
+                        coords: [-33.6403, -70.3514],
+                        desc: "Principal vilarejo da região do Cajón del Maipo no caminho de subida aos Andes."
+                    },
+                    {
+                        step: 3,
+                        time: "Manhã / Meio-Dia",
+                        name: "Embalse El Yeso",
+                        address: "Cordilheira dos Andes (-33.6795, -70.1058)",
+                        coords: [-33.6795, -70.1058],
+                        desc: "Lagoa de água azul-turquesa cercada pelas montanhas andinas, parada clássica para fotos e piquenique."
+                    },
+                    {
+                        step: 4,
+                        time: "Tarde",
+                        name: "Termas Valle de Colina",
+                        address: "Camino a Baños Colina, Cajón del Maipo (-33.8528632, -69.9810247)",
+                        coords: [-33.8528632, -69.9810247],
+                        desc: "Piscinas naturais de águas termais ao ar livre na região andina (ingresso incluso no passeio)."
+                    },
+                    {
+                        step: 5,
+                        time: "Fim de Tarde / Noite",
+                        name: "Retorno à Hospedagem & Jantar Leve",
+                        address: "Providencia (-33.4245917, -70.6083379)",
+                        coords: HOTEL_COORDS,
+                        desc: "Volta para Providencia no fim da tarde, jantar leve e descanso."
+                    }
+                ],
+                legs: [
+                    {
+                        from: "Hospedagem (Av. Ricardo Lyon 322)",
+                        to: "San José de Maipo",
+                        dist: "~50 km",
+                        time: "~1h10",
+                        modal: "Van de Turismo (Viagem Chile)",
+                        detail: "Subida pelo vale do Rio Maipo rumo à cordilheira."
+                    },
+                    {
+                        from: "San José de Maipo",
+                        to: "Embalse El Yeso",
+                        dist: "~45 km",
+                        time: "~1h15",
+                        modal: "Van de Turismo (Viagem Chile)",
+                        detail: "Estrada de montanha com curvas e trechos de terra/rípio."
+                    },
+                    {
+                        from: "Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
+                        to: "Termas e Retorno a Providencia",
+                        dist: "~135 km (somando volta)",
+                        time: "Restante do dia",
+                        modal: "Van de Turismo (Viagem Chile)",
+                        detail: "Banho termal no vale andino e retorno para a base em Santiago no fim da tarde."
+                    }
+                ]
+            },
+            day4: {
+                id: "day4",
+                label: "Dia 4 (02/01)",
+                shortLabel: "02/01",
+                color: "#e11d48",
+                badgeBg: "bg-rose-100 text-rose-800",
+                title: "Dia 4 (02/01/2027) — Parques Urbanos (~29,6 km)",
                 subtitle: "Hospedagem -> Cerro San Cristóbal -> Parque Bicentenário -> Parque Araucano",
                 carVerdict: {
                     worthIt: false,
-                    badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 3",
-                    reason: "O circuito completo soma cerca de 29,6 km entre Providencia, Vitacura e Las Condes. Fazer o dia de Uber e caminhada sai bem mais barato que diária + estacionamento em dia de feriado."
+                    badge: "UBER E CAMINHADA NO DIA 4",
+                    reason: "O circuito completo soma cerca de 29,6 km entre Providencia, Vitacura e Las Condes, com toda a cidade aberta normalmente após o feriado."
                 },
                 totalStats: {
                     distance: "~29,6 km (circuito de parques)",
@@ -821,7 +915,7 @@
                         name: "Parque Bicentenário",
                         address: "Vitacura (-33.3986278, -70.6024804)",
                         coords: [-33.3986278, -70.6024804],
-                        desc: "Áreas verdes, lagoa e passeio tranquilo em Vitacura, ótimo para o feriado de 1º de janeiro."
+                        desc: "Áreas verdes, lagoa e passeio tranquilo em Vitacura, com comércio e restaurantes funcionando normalmente."
                     },
                     {
                         step: 4,
@@ -829,7 +923,7 @@
                         name: "Parque Araucano",
                         address: "Las Condes (-33.4022043, -70.5724892)",
                         coords: [-33.4022043, -70.5724892],
-                        desc: "Ampla área arborizada em Las Condes para caminhar e relaxar ao ar livre no verão."
+                        desc: "Ampla área arborizada em Las Condes para caminhar no verão, jantar e preparar as malas para o voo de 03/01."
                     }
                 ],
                 legs: [
@@ -840,100 +934,6 @@
                         time: "Deslocamentos curtos de 8–15 min",
                         modal: "Uber + Caminhada",
                         detail: "Liga Providencia ao Cerro San Cristóbal, Vitacura e Las Condes com praticidade."
-                    }
-                ]
-            },
-            day4: {
-                id: "day4",
-                label: "Dia 4 (02/01)",
-                shortLabel: "02/01",
-                color: "#e11d48",
-                badgeBg: "bg-rose-100 text-rose-800",
-                title: "Dia 4 (02/01/2027) — Cajón del Maipo, Embalse El Yeso & Termas",
-                subtitle: "Hospedagem -> San José de Maipo -> Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
-                carVerdict: {
-                    worthIt: false,
-                    badge: "PREFIRA TOUR / AGÊNCIA NO DIA 4",
-                    reason: "A rota de montanha até o Embalse El Yeso e as Termas Valle de Colina tem trechos de estrada de terra/cascalho (rípio), curvas de altitude e trechos sem sinal de celular. Além disso, o passeio costuma incluir piquenique com vinho e o Chile aplica Lei Seca com tolerância zero (0,0 g/L)."
-                },
-                totalStats: {
-                    distance: "~230 km (ida e volta na Cordilheira)",
-                    recommendedModal: "Tour / Agência em Van",
-                    estimatedCost: "CLP 174.000–232.000 (≈ R$ 951–1.268 para o casal)"
-                },
-                routeSequence: [
-                    HOTEL_COORDS,
-                    [-33.6403, -70.3514],        // San José de Maipo
-                    [-33.6795, -70.1058],        // Embalse El Yeso
-                    [-33.8528632, -69.9810247],  // Termas Valle de Colina (Baños Colina)
-                    HOTEL_COORDS                 // Retorno à Hospedagem
-                ],
-                stops: [
-                    {
-                        step: 1,
-                        time: "Saída Cedo",
-                        name: "Hospedagem — Av. Ricardo Lyon 322",
-                        address: "Providencia (-33.4245917, -70.6083379)",
-                        coords: HOTEL_COORDS,
-                        desc: "Saída cedo com a agência rumo ao Cajón del Maipo e retorno ao fim da tarde."
-                    },
-                    {
-                        step: 2,
-                        time: "Manhã",
-                        name: "San José de Maipo",
-                        address: "Cajón del Maipo (-33.6403, -70.3514)",
-                        coords: [-33.6403, -70.3514],
-                        desc: "Principal vilarejo da região do Cajón del Maipo no caminho de subida aos Andes."
-                    },
-                    {
-                        step: 3,
-                        time: "Manhã / Meio-Dia",
-                        name: "Embalse El Yeso",
-                        address: "Cordilheira dos Andes (-33.6795, -70.1058)",
-                        coords: [-33.6795, -70.1058],
-                        desc: "Lagoa de água azul-turquesa cercada pelas montanhas andinas, parada clássica para fotos e piquenique."
-                    },
-                    {
-                        step: 4,
-                        time: "Tarde",
-                        name: "Termas Valle de Colina",
-                        address: "Camino a Baños Colina, Cajón del Maipo (-33.8528632, -69.9810247)",
-                        coords: [-33.8528632, -69.9810247],
-                        desc: "Piscinas naturais de águas termais ao ar livre na região andina (ativa na primavera/verão)."
-                    },
-                    {
-                        step: 5,
-                        time: "Fim de Tarde / Noite",
-                        name: "Retorno à Hospedagem & Jantar Leve",
-                        address: "Providencia (-33.4245917, -70.6083379)",
-                        coords: HOTEL_COORDS,
-                        desc: "Volta para Providencia no fim da tarde, jantar leve e descanso antes do voo de retorno."
-                    }
-                ],
-                legs: [
-                    {
-                        from: "Hospedagem (Av. Ricardo Lyon 322)",
-                        to: "San José de Maipo",
-                        dist: "~50 km",
-                        time: "~1h10",
-                        modal: "Van de Turismo",
-                        detail: "Subida pelo vale do Rio Maipo rumo à cordilheira."
-                    },
-                    {
-                        from: "San José de Maipo",
-                        to: "Embalse El Yeso",
-                        dist: "~45 km",
-                        time: "~1h15",
-                        modal: "Van de Turismo",
-                        detail: "Estrada de montanha com curvas e trechos de terra/rípio."
-                    },
-                    {
-                        from: "Embalse El Yeso -> Termas Valle de Colina -> Hospedagem",
-                        to: "Termas e Retorno a Providencia",
-                        dist: "~135 km (somando volta)",
-                        time: "Restante do dia",
-                        modal: "Van de Turismo",
-                        detail: "Banho termal no vale andino e retorno para a base em Santiago no fim da tarde."
                     }
                 ]
             },
@@ -1032,25 +1032,25 @@
                 ]
             },
             day3: {
-                minClp: 91780,
-                maxClp: 131780,
+                minClp: 167250,
+                maxClp: 187250,
                 items: [
-                    { label: "Teleférico + Funicular do Cerro San Cristóbal (feriado)", minClp: 16780, maxClp: 16780 },
-                    { label: "Almoço no Mestizo (Parque Bicentenário)", minClp: 45000, maxClp: 65000 },
-                    { label: "Bares/cervejarias abertos no feriado", minClp: 30000, maxClp: 50000 }
+                    {
+                        label: "Tour Viagem Chile: Cajón del Maipo, Embalse El Yeso e Termas (Fechado — R$ 750 casal)",
+                        minClp: 137250,
+                        maxClp: 137250,
+                        detail: "Fechado em BRL sem IOF (R$ 375/pessoa; entrada R$ 180 + saldo R$ 570 no PIX). Inclui ida/volta, seguro, entrada nas Termas e piquenique."
+                    },
+                    { label: "Jantar leve na volta em Providencia", minClp: 30000, maxClp: 50000 }
                 ]
             },
             day4: {
-                minClp: 174000,
-                maxClp: 232000,
+                minClp: 91780,
+                maxClp: 131780,
                 items: [
-                    {
-                        label: "Tour Cajón del Maipo, Embalse El Yeso e Termas de Colina",
-                        minClp: 144000,
-                        maxClp: 182000,
-                        detail: "Operadores locais: CLP 144.000–150.000 o casal; agência brasileira: até ~CLP 182.000."
-                    },
-                    { label: "Jantar leve na volta em Providencia", minClp: 30000, maxClp: 50000 }
+                    { label: "Teleférico + Funicular do Cerro San Cristóbal", minClp: 16780, maxClp: 16780 },
+                    { label: "Almoço no Mestizo (Parque Bicentenário)", minClp: 45000, maxClp: 65000 },
+                    { label: "Bares/cervejarias em Providencia ou Las Condes", minClp: 30000, maxClp: 50000 }
                 ]
             },
             day5: {
@@ -1085,21 +1085,21 @@
             },
             day3: {
                 items: [
-                    { time: "Dia todo", title: "Feriado irrenunciável no Chile", detail: "Comércio, shoppings (Costanera Center e Parque Arauco), supermercados e a maioria das vinícolas e museus fecham por lei. Priorize parques abertos." },
-                    { time: "Manhã", title: "Parque Metropolitano / Cerro San Cristóbal", detail: "Parques são o foco do dia; confirme a abertura e operação de funicular/teleférico no feriado." },
-                    { time: "Tarde", title: "Parque Bicentenário e Parque Araucano", detail: "Áreas verdes abertas ao ar livre; almoço sugerido no Mestizo (verifique reserva)." },
-                    { time: "Noite", title: "Restaurante ou bar aberto no feriado", detail: "Mestizo, Kross Bar ou Jardín Mallinkrodt são opções a verificar; confirme funcionamento e faça reserva quando possível." }
+                    { time: "Dia todo", title: "Feriado irrenunciável em Santiago (passeio na cordilheira)", detail: "Comércio, shoppings e supermercados fecham na cidade por lei; aproveitar o dia no Cajón del Maipo evita a cidade parada." },
+                    { time: "05h00–06h00", title: "Saída cedo com a Viagem Chile", detail: "Busca em Providencia após a virada (dá para descansar na van). Leve água, roupa de banho, toalha, agasalho e proteção solar." },
+                    { time: "Manhã/tarde", title: "Embalse El Yeso e Termas Valle de Colina", detail: "Ida e volta, seguro, piquenique e entrada nas piscinas naturais inclusos (confirmar horário exato de busca na véspera)." },
+                    { time: "Noite", title: "Retorno (~16h–17h) e jantar leve", detail: "Valide com antecedência qual restaurante ou bar estará aberto em Providencia no feriado." }
                 ],
-                note: "Não presuma que atrações ou bares estarão abertos no dia 01/01: valide os horários diretamente perto da viagem."
+                note: "Tour fechado com a Viagem Chile (R$ 750 casal — R$ 180 entrada + R$ 570 PIX). Confirme o horário exato de busca na porta."
             },
             day4: {
                 items: [
-                    { time: "06h30–07h00", title: "Saída cedo para Cajón del Maipo", detail: "Passeio completo de agência; leve água, roupa de banho, toalha, agasalho e proteção solar." },
-                    { time: "Manhã/tarde", title: "Embalse El Yeso e Termas Valle de Colina", detail: "A ordem e a duração das paradas dependem das condições da estrada de montanha e do operador." },
-                    { time: "Fim de tarde", title: "Retorno a Providencia (~17h30–19h00)", detail: "Confirme o horário estimado de chegada com a agência antes do passeio." },
-                    { time: "Noite", title: "Jantar leve e descanso", detail: "Refeição tranquila perto da hospedagem e preparo das malas para o voo da manhã seguinte." }
+                    { time: "Dia normal", title: "Cidade 100% aberta após o feriado", detail: "Comércio, shoppings, câmbio e restaurantes funcionando normalmente em Providencia, Vitacura e Las Condes." },
+                    { time: "Manhã", title: "Parque Metropolitano / Cerro San Cristóbal", detail: "Subida de teleférico/funicular com vista panorâmica da cidade e dos Andes." },
+                    { time: "Tarde", title: "Parque Bicentenário, Parque Araucano e compras", detail: "Almoço sugerido no Mestizo e passeio tranquilo antes de fechar as últimas compras." },
+                    { time: "Noite", title: "Jantar e preparo das malas", detail: "Refeição tranquila e organização da bagagem para o voo internacional da manhã seguinte (11h00)." }
                 ],
-                note: "Confirme por escrito o horário de embarque e o que está incluído no tour; leve dinheiro em espécie se necessário na cordilheira."
+                note: "Dia livre para passeios urbanos, compras e restaurantes com tudo funcionando normalmente."
             },
             day5: {
                 items: [
