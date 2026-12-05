@@ -329,10 +329,6 @@
                     class="min-h-10 min-w-10 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center cursor-pointer">
                     <i data-lucide="moon" class="w-4 h-4 text-slate-700"></i>
                 </button>
-                <button type="button" onclick="printItinerary()" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar roteiro em PDF"
-                    class="min-h-10 min-w-10 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer">
-                    <i data-lucide="printer" class="w-4 h-4 text-slate-700"></i>
-                </button>
             </div>
         </div>
 
@@ -361,11 +357,6 @@
             <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false" title="Alternar modo claro/escuro" aria-label="Alternar modo claro ou escuro"
                 class="hidden lg:inline-flex min-h-11 min-w-11 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="moon" class="w-4 h-4 text-indigo-600"></i>
-            </button>
-            <button type="button" onclick="printItinerary()" title="Imprimir ou salvar em PDF" aria-label="Imprimir ou salvar roteiro em PDF"
-                class="hidden lg:inline-flex min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 items-center gap-1.5 cursor-pointer">
-                <i data-lucide="printer" class="w-4 h-4 text-indigo-600"></i>
-                <span>Imprimir / PDF</span>
             </button>
             <span id="exchange-rate-status" class="hidden text-[10px] font-medium text-emerald-700" role="status"></span>
             <span id="exchange-rate-error" class="hidden text-[10px] font-medium text-rose-700" role="status"></span>
@@ -493,9 +484,6 @@
             </div>
         </section>
     </main>
-
-    <!-- Folha de Impressão / PDF -->
-    <div id="print-sheet" class="hidden print:block p-6 text-slate-900 bg-white space-y-6"></div>
 
     <!-- Modal Calculadora Rápida de Maquininha (CLP -> BRL & USD) -->
     <div id="quick-calc-modal" class="hidden fixed inset-0 z-[2000] bg-slate-950/60 backdrop-blur-sm p-4 items-center justify-center print:hidden" onclick="if(event.target===this) closeQuickCalc()" role="dialog" aria-modal="true" aria-labelledby="quick-calc-title">
@@ -1002,11 +990,11 @@
             },
             summary: {
                 id: "summary",
-                label: "Gastos & Carro",
-                shortLabel: "Gastos & Carro",
+                label: "Gastos",
+                shortLabel: "Gastos",
                 color: "#0f172a",
-                title: "Gastos & Carro: orçamento e comparação",
-                subtitle: "Custos de transporte e passeios para 2 pessoas; refeições e compras pessoais fora desta comparação"
+                title: "Resumo de Gastos",
+                subtitle: "Estimativa total para 2 pessoas (casal); compras pessoais fora do cálculo"
             },
             schedule: {
                 id: "schedule",
@@ -1124,15 +1112,6 @@
 
         const DAY_KEYS = ['day1', 'day2', 'day3', 'day4', 'day5'];
         const EXCHANGE_RATE_DEFAULT = 183;
-        const CAR_COMPARISON_BRL = { min: 2150, max: 2660 };
-        const NO_CAR_COMPARISON_ITEMS = [
-            { label: "Transfer aeroporto (ida)", minClp: 20000, maxClp: 28000 },
-            { label: "Metrô/Uber urbano (Dia 1)", minClp: 8000, maxClp: 15000 },
-            { label: "Deslocamento virada Torre Entel (31/12)", minClp: 10000, maxClp: 20000 },
-            { label: "Teleférico + Funicular (01/01)", minClp: 16780, maxClp: 16780 },
-            { label: "Tour Andes + Termas (casal, 02/01)", minClp: 144000, maxClp: 182000 },
-            { label: "Transfer aeroporto (volta)", minClp: 20000, maxClp: 28000 }
-        ];
         let exchangeRateClpPerBrl = EXCHANGE_RATE_DEFAULT;
         let mainCurrency = 'BRL';
         let budgetScenario = 'average';
@@ -1303,28 +1282,9 @@
         let mapToastTimer = null;
 
         const TRIP_STATE_KEY = 'santiago_trip_state_v1';
-        const BOOKING_CHECKLIST = [
-            { id: 'transfer-ida', label: 'Transfer Aeroporto → Providencia (30/12)', hint: 'Transvip ou Delfos' },
-            { id: 'jantar-bocanariz', label: 'Reserva no Bocanáriz — Lastarria (30/12)', hint: 'Degustação de vinhos e jantar' },
-            { id: 'virada-entel', label: 'Concha y Toro Tour Premium (31/12 manhã) + Virada Torre Entel', hint: 'Confirmar horário de 31/12 (R$ 520/pessoa) e ida de Metrô à noite' },
-            { id: 'almoco-feriado', label: 'Confirmar abertura/reserva no Mestizo (01/01)', hint: 'Feriado irrenunciável — confirmar horário' },
-            { id: 'tour-andes', label: 'Tour Cajón del Maipo, Embalse El Yeso & Termas (02/01)', hint: 'Saída cedo de manhã e retorno no fim da tarde' },
-            { id: 'transfer-volta', label: 'Transfer Providencia → Aeroporto (03/01)', hint: 'Check-out 07h30–08h00 para voo das 11h00' }
-        ];
-        let checkedBookings = new Set();
         let visitedStops = new Set();
         let themeMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         let usdPerBrlRate = 5.50;
-        let lastUserPosition = null;
-        let weatherState = { loading: false, error: false, santiago: null, andes: null, updatedAt: null };
-        const WEATHER_CACHE_KEY = 'santiago_weather_cache_v1';
-        const TRIP_DATES = {
-            '2026-12-30': 'day1',
-            '2026-12-31': 'day2',
-            '2027-01-01': 'day3',
-            '2027-01-02': 'day4',
-            '2027-01-03': 'day5'
-        };
 
         function applyTheme(mode) {
             themeMode = mode === 'dark' ? 'dark' : 'light';
@@ -1361,7 +1321,6 @@
                     budgetScenario,
                     selectedProviderId,
                     themeMode,
-                    checkedBookings: Array.from(checkedBookings),
                     visitedStops: Array.from(visitedStops)
                 };
                 localStorage.setItem(TRIP_STATE_KEY, JSON.stringify(state));
@@ -1395,9 +1354,6 @@
                 }
                 if (state.themeMode === 'dark' || state.themeMode === 'light') {
                     themeMode = state.themeMode;
-                }
-                if (Array.isArray(state.checkedBookings)) {
-                    checkedBookings = new Set(state.checkedBookings.filter(id => typeof id === 'string'));
                 }
                 if (Array.isArray(state.visitedStops)) {
                     visitedStops = new Set(state.visitedStops.filter(key => typeof key === 'string'));
@@ -1481,7 +1437,6 @@
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
                     const { latitude, longitude, accuracy } = pos.coords;
-                    lastUserPosition = { lat: latitude, lng: longitude };
                     userLocationLayerGroup.clearLayers();
                     const radius = Math.min(Math.max(accuracy || 25, 15), 800);
                     L.circle([latitude, longitude], {
@@ -1508,7 +1463,6 @@
                     map.flyTo([latitude, longitude], 15, { duration: 0.75 });
                     userMarker.openPopup();
                     showMapToast('Localização atualizada no mapa.', 2500);
-                    renderSidebar(currentTab);
                 },
                 (err) => {
                     const msg = err.code === 1
@@ -1518,16 +1472,6 @@
                 },
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
             );
-        }
-
-        function toggleBookingItem(id) {
-            if (checkedBookings.has(id)) {
-                checkedBookings.delete(id);
-            } else {
-                checkedBookings.add(id);
-            }
-            saveTripState();
-            renderSidebar(currentTab);
         }
 
         function toggleVisitedStop(stopKey) {
@@ -1862,13 +1806,6 @@
             }), { min: 0, max: 0 });
         }
 
-        function getNoCarBudgetRange() {
-            return NO_CAR_COMPARISON_ITEMS.reduce((total, item) => ({
-                min: total.min + item.minClp,
-                max: total.max + item.maxClp
-            }), { min: 0, max: 0 });
-        }
-
         function getScenarioTripTotal() {
             return DAY_KEYS.reduce((total, key) => {
                 const budget = DAILY_BUDGETS[key];
@@ -1890,37 +1827,6 @@
                 min: total.min + DAILY_BUDGETS[key].minClp,
                 max: total.max + DAILY_BUDGETS[key].maxClp
             }), { min: 0, max: 0 });
-        }
-
-        function getCarSavingsRangeClp() {
-            const noCarRange = getNoCarBudgetRange();
-            return {
-                min: CAR_COMPARISON_BRL.min * exchangeRateClpPerBrl - noCarRange.max,
-                max: CAR_COMPARISON_BRL.max * exchangeRateClpPerBrl - noCarRange.min
-            };
-        }
-
-        function getCarComparisonOutcome() {
-            const savings = getCarSavingsRangeClp();
-            if (savings.min >= 0) {
-                return {
-                    winner: 'no-car',
-                    label: "Economia estimada sem carro",
-                    range: formatClpRange(savings.min, savings.max)
-                };
-            }
-            if (savings.max <= 0) {
-                return {
-                    winner: 'car',
-                    label: "Economia estimada com carro",
-                    range: formatClpRange(Math.abs(savings.max), Math.abs(savings.min))
-                };
-            }
-            return {
-                winner: 'tie',
-                label: "Vantagem varia conforme a cotação",
-                range: "compare os totais acima"
-            };
         }
 
         function updateBudgetScenario(value) {
@@ -2180,115 +2086,6 @@
             }
         }
 
-        function populatePrintSheet() {
-            const printEl = document.getElementById('print-sheet');
-            if (!printEl) return;
-
-            const trip = getTripBudgetRange();
-            const scenarioTotal = getScenarioTripTotal();
-            const noCarRange = getNoCarBudgetRange();
-            const comparisonOutcome = getCarComparisonOutcome();
-            const formattedRate = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(exchangeRateClpPerBrl);
-
-            printEl.innerHTML = `
-                <header class="border-b-2 border-slate-900 pb-4">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Roteiro de Viagem • Versão para Impressão</p>
-                            <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Santiago & Andes (30/12/2026 a 03/01/2027)</h1>
-                            <p class="text-xs text-slate-600 mt-1">Hospedagem Base: ${BASE_HOTEL.address} (-33.4245917, -70.6083379)</p>
-                        </div>
-                        <div class="text-right text-xs text-slate-600 shrink-0">
-                            <div><strong>Cotação:</strong> R$ 1 = ${formattedRate} CLP</div>
-                            <div><strong>Moeda principal:</strong> ${mainCurrency}</div>
-                            <div><strong>Cenário ativo:</strong> ${getScenarioLabel()}</div>
-                        </div>
-                    </div>
-                </header>
-
-                <section class="print-avoid-break rounded-xl border border-slate-300 p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800">Resumo de Orçamento (Casal • 2 Pessoas)</h2>
-                            <p class="text-xs text-slate-600 mt-0.5">Faixa total dos 5 dias: ${renderBudgetRange(trip.min, trip.max, true)}</p>
-                            <p class="text-xs text-slate-700 mt-0.5">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(scenarioTotal, budgetScenario === 'maximum')}</p>
-                        </div>
-                        <div class="text-xs text-right">
-                            <div><strong>Alugando carro (5 dias):</strong> ~${formatBrlRange(CAR_COMPARISON_BRL.min, CAR_COMPARISON_BRL.max)}</div>
-                            <div><strong>Sem carro (tours/apps):</strong> ~${formatCurrencyRange(noCarRange.min, noCarRange.max, mainCurrency)}</div>
-                            <div class="font-bold text-emerald-800 mt-0.5">${comparisonOutcome.label}: ${comparisonOutcome.range}</div>
-                        </div>
-                    </div>
-                </section>
-
-                ${DAY_KEYS.map(key => {
-                    const day = ITINERARY_DATA[key];
-                    const budget = DAILY_BUDGETS[key];
-                    const schedule = DAILY_SCHEDULES[key];
-                    return `
-                        <section class="print-avoid-break border border-slate-300 rounded-xl p-4 space-y-3">
-                            <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-2">
-                                <div>
-                                    <span class="text-xs font-bold uppercase text-indigo-700">${day.label}</span>
-                                    <h2 class="text-base font-bold text-slate-900">${day.title}</h2>
-                                    <p class="text-xs text-slate-600">${day.subtitle}</p>
-                                </div>
-                                <div class="text-right text-xs shrink-0">
-                                    <div class="font-bold text-slate-800">${day.totalStats.distance}</div>
-                                    <div class="text-slate-600">${day.totalStats.recommendedModal}</div>
-                                </div>
-                            </div>
-
-                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-700">
-                                <strong>${day.carVerdict.badge}:</strong> ${day.carVerdict.reason}
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4">
-                                <div>
-                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Paradas (${day.stops.length})</h3>
-                                    <ol class="space-y-1.5 text-xs">
-                                        ${day.stops.map(stop => `
-                                            <li>
-                                                <strong>${stop.step}. ${stop.name}</strong> <span class="text-slate-500">(${stop.time})</span>
-                                                <div class="text-[11px] text-slate-600">${stop.address} — ${stop.desc}</div>
-                                            </li>
-                                        `).join('')}
-                                    </ol>
-                                </div>
-                                <div class="space-y-2.5">
-                                    <div>
-                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Horários & Feriado</h3>
-                                        <ul class="space-y-1 text-xs">
-                                            ${schedule.items.map(item => `
-                                                <li><strong>${item.time}:</strong> ${item.title} — <span class="text-slate-600">${item.detail}</span></li>
-                                            `).join('')}
-                                        </ul>
-                                        <p class="text-[11px] text-slate-600 mt-1 italic">${schedule.note}</p>
-                                    </div>
-                                    <div>
-                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Gastos Estimados (${renderBudgetRange(budget.minClp, budget.maxClp).replace(/<[^>]+>/g, ' ')})</h3>
-                                        <ul class="space-y-0.5 text-[11px] text-slate-700">
-                                            ${budget.items.map(item => `
-                                                <li class="flex justify-between gap-2">
-                                                    <span>${item.label}</span>
-                                                    <span class="shrink-0 font-semibold">${formatCurrencyRange(item.minClp, item.maxClp, mainCurrency)}</span>
-                                                </li>
-                                            `).join('')}
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-                    `;
-                }).join('')}
-            `;
-        }
-
-        function printItinerary() {
-            populatePrintSheet();
-            window.print();
-        }
-
         function toggleCurrency() {
             mainCurrency = mainCurrency === 'BRL' ? 'CLP' : 'BRL';
             saveTripState();
@@ -2349,231 +2146,6 @@
             if (outUsd) outUsd.textContent = `US$ ${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(usd)}`;
         }
 
-        function getDistanceKm(lat1, lng1, lat2, lng2) {
-            const toRad = d => (d * Math.PI) / 180;
-            const R = 6371;
-            const dLat = toRad(lat2 - lat1);
-            const dLng = toRad(lng2 - lng1);
-            const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        }
-
-        function formatDistanceLabel(km) {
-            if (km < 1) return `${Math.round(km * 1000)} m de você`;
-            return `${km.toFixed(1).replace('.', ',')} km de você`;
-        }
-
-        function getAutoTripDayKey() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return TRIP_DATES[`${y}-${m}-${d}`] || null;
-        }
-
-        function describeWmoWeather(code) {
-            if (code === 0) return { label: 'Céu limpo', icon: 'sun' };
-            if (code <= 3) return { label: 'Parcialmente nublado', icon: 'cloud-sun' };
-            if (code === 45 || code === 48) return { label: 'Neblina', icon: 'cloud' };
-            if (code >= 51 && code <= 67) return { label: 'Chuva leve', icon: 'cloud-rain' };
-            if (code >= 71 && code <= 77) return { label: 'Neve / gelo', icon: 'snowflake' };
-            if (code >= 80 && code <= 99) return { label: 'Pancadas / vento', icon: 'cloud-rain' };
-            return { label: 'Variável', icon: 'cloud-sun' };
-        }
-
-        async function fetchWeatherData(forceRefresh = false) {
-            if (!forceRefresh) {
-                try {
-                    const cachedRaw = sessionStorage.getItem(WEATHER_CACHE_KEY);
-                    if (cachedRaw) {
-                        const cached = JSON.parse(cachedRaw);
-                        if (cached && cached.updatedAt && (Date.now() - cached.updatedAt < 30 * 60 * 1000)) {
-                            weatherState = { ...cached, loading: false, error: false };
-                            renderSidebar(currentTab);
-                            return;
-                        }
-                    }
-                } catch (err) {
-                    // Ignora erro de leitura no cache
-                }
-            }
-
-            weatherState.loading = true;
-            weatherState.error = false;
-            renderSidebar(currentTab);
-
-            const makeUrl = (lat, lng) =>
-                `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max&timezone=America%2FSantiago&forecast_days=1`;
-
-            try {
-                const [resStgo, resAndes] = await Promise.all([
-                    fetch(makeUrl(-33.4246, -70.6083)),
-                    fetch(makeUrl(-33.6795, -70.1058))
-                ]);
-                if (!resStgo.ok || !resAndes.ok) throw new Error('Clima indisponível');
-                const [stgo, andes] = await Promise.all([resStgo.json(), resAndes.json()]);
-
-                weatherState = {
-                    loading: false,
-                    error: false,
-                    updatedAt: Date.now(),
-                    santiago: {
-                        temp: Math.round(stgo.current.temperature_2m),
-                        min: Math.round(stgo.daily.temperature_2m_min[0]),
-                        max: Math.round(stgo.daily.temperature_2m_max[0]),
-                        code: stgo.current.weather_code,
-                        wind: Math.round(stgo.current.wind_speed_10m)
-                    },
-                    andes: {
-                        temp: Math.round(andes.current.temperature_2m),
-                        min: Math.round(andes.daily.temperature_2m_min[0]),
-                        max: Math.round(andes.daily.temperature_2m_max[0]),
-                        code: andes.current.weather_code,
-                        windMax: Math.round(andes.daily.wind_speed_10m_max[0])
-                    }
-                };
-                try {
-                    sessionStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(weatherState));
-                } catch (err) {
-                    // Ignora erro de escrita no cache
-                }
-            } catch (err) {
-                weatherState.loading = false;
-                weatherState.error = true;
-            }
-            renderSidebar(currentTab);
-        }
-
-        function renderWeatherCard() {
-            const s = weatherState.santiago;
-            const a = weatherState.andes;
-            const sInfo = s ? describeWmoWeather(s.code) : null;
-            const aInfo = a ? describeWmoWeather(a.code) : null;
-            const andesColdAlert = a && (a.min <= 8 || a.windMax >= 25);
-
-            return `
-                <section class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3" aria-label="Clima ao vivo Santiago e Cordilheira">
-                    <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                            <i data-lucide="cloud-sun" class="w-4 h-4 text-amber-500"></i> Clima Agora (Cidade vs. Andes)
-                        </h3>
-                        <button type="button" onclick="fetchWeatherData(true)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">
-                            ${weatherState.loading ? 'Atualizando...' : 'Atualizar'}
-                        </button>
-                    </div>
-                    ${weatherState.error ? `
-                        <p class="text-xs text-slate-500">Sem conexão para carregar a previsão ao vivo agora.</p>
-                    ` : (!s || !a) ? `
-                        <p class="text-xs text-slate-500">Carregando previsão de Santiago e do Embalse El Yeso...</p>
-                    ` : `
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                                <div class="flex items-center justify-between gap-1 text-[11px] font-bold text-slate-700">
-                                    <span>Santiago</span>
-                                    <i data-lucide="${sInfo.icon}" class="w-4 h-4 text-amber-500"></i>
-                                </div>
-                                <div class="text-lg font-extrabold text-slate-900 mt-1">${s.temp}°C</div>
-                                <div class="text-[10px] text-slate-500">${sInfo.label} • ${s.min}°/${s.max}°</div>
-                            </div>
-                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                                <div class="flex items-center justify-between gap-1 text-[11px] font-bold text-slate-700">
-                                    <span>Cordilheira</span>
-                                    <i data-lucide="${aInfo.icon}" class="w-4 h-4 text-indigo-500"></i>
-                                </div>
-                                <div class="text-lg font-extrabold text-slate-900 mt-1">${a.temp}°C</div>
-                                <div class="text-[10px] text-slate-500">${aInfo.label} • ${a.min}°/${a.max}° • Vento ${a.windMax} km/h</div>
-                            </div>
-                        </div>
-                        ${andesColdAlert ? `
-                            <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-950">
-                                Alerta Andes: mínima de ${a.min}°C e rajadas de até ${a.windMax} km/h na montanha — leve corta-vento.
-                            </p>
-                        ` : ''}
-                    `}
-                </section>
-            `;
-        }
-
-        function renderCopilotCard(tabId) {
-            const autoDay = getAutoTripDayKey();
-            const targetDayKey = DAY_KEYS.includes(tabId) ? tabId : (autoDay || 'day1');
-            const day = ITINERARY_DATA[targetDayKey];
-            if (!day || !day.stops) return '';
-
-            const nextStop = day.stops.find(s => !visitedStops.has(`${targetDayKey}-${s.step}`)) || day.stops[day.stops.length - 1];
-            const distKm = lastUserPosition
-                ? getDistanceKm(lastUserPosition.lat, lastUserPosition.lng, nextStop.coords[0], nextStop.coords[1])
-                : null;
-            const headerTag = autoDay
-                ? `Ao vivo • Hoje é ${ITINERARY_DATA[autoDay].label}`
-                : `Copiloto • ${day.label}`;
-
-            return `
-                <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 space-y-2" aria-label="Copiloto da viagem">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
-                            <i data-lucide="navigation" class="w-3.5 h-3.5"></i> ${headerTag}
-                        </span>
-                        ${distKm !== null ? `<span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold text-indigo-800 border border-indigo-200">${formatDistanceLabel(distKm)}</span>` : ''}
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold text-slate-900 truncate">Próximo ponto: ${nextStop.step}. ${nextStop.name}</div>
-                            <div class="text-[11px] text-slate-600 truncate">${nextStop.time} • ${nextStop.address}</div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="openQuickCalc()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-700 cursor-pointer" title="Abrir calculadora de maquininha">
-                                CLP→R$
-                            </button>
-                            <button type="button" onclick="${DAY_KEYS.includes(tabId) ? `focusOnStop(${nextStop.coords[0]}, ${nextStop.coords[1]}, '${targetDayKey}-${nextStop.step}')` : `selectTab('${targetDayKey}')`}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">
-                                ${DAY_KEYS.includes(tabId) ? 'Ir ↗' : 'Abrir dia'}
-                            </button>
-                        </div>
-                    </div>
-                </section>
-            `;
-        }
-
-        function renderBookingChecklistCard() {
-            const doneCount = BOOKING_CHECKLIST.filter(item => checkedBookings.has(item.id)).length;
-            const totalCount = BOOKING_CHECKLIST.length;
-            const percent = Math.round((doneCount / totalCount) * 100);
-            return `
-                <section class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3" aria-label="Checklist de reservas e preparativos">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                                <i data-lucide="check-square" class="w-4 h-4 text-indigo-600"></i> Checklist de Reservas
-                            </h3>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Salvo automaticamente neste dispositivo</p>
-                        </div>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${doneCount === totalCount ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">
-                            ${doneCount}/${totalCount}
-                        </span>
-                    </div>
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-indigo-600 transition-all duration-300" style="width: ${percent}%"></div>
-                    </div>
-                    <ul class="space-y-2">
-                        ${BOOKING_CHECKLIST.map(item => {
-                            const checked = checkedBookings.has(item.id);
-                            return `
-                                <li>
-                                    <label class="flex items-start gap-2.5 p-2 rounded-xl border ${checked ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200/80 bg-slate-50/60 hover:bg-slate-50'} cursor-pointer transition">
-                                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBookingItem('${item.id}')" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0">
-                                        <span class="min-w-0 text-xs">
-                                            <span class="block font-semibold ${checked ? 'line-through text-slate-500' : 'text-slate-800'}">${item.label}</span>
-                                            <span class="block text-[10px] text-slate-500">${item.hint}</span>
-                                        </span>
-                                    </label>
-                                </li>
-                            `;
-                        }).join('')}
-                    </ul>
-                </section>
-            `;
-        }
-
         // =========================================================================
         // 4. RENDERIZAÇÃO DO PAINEL LATERAL
         // =========================================================================
@@ -2588,39 +2160,17 @@
                         <p class="text-xs text-indigo-100 mt-1 leading-relaxed">${ITINERARY_DATA.all.summary}</p>
                     </div>
 
-                    <!-- Destaque Prático Sem API Key e Sem Carro -->
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-                        <div class="flex items-start gap-3">
-                            <div class="bg-emerald-600 text-white p-2 rounded-xl shrink-0 mt-0.5">
-                                <i data-lucide="compass" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-emerald-950 text-sm">Funciona direto, sem chave e sem precisar de carro</h3>
-                                <p class="text-xs text-emerald-900/90 mt-1 leading-relaxed">
-                                    Partindo da <strong>Av. Ricardo Lyon 322 (Providencia)</strong>, você economiza evitando aluguel de carro na maioria dos dias, evita a <strong>Lei Seca (0,0 g/L)</strong> nas degustações de vinho e não enfrenta trechos de terra/cascalho nos Andes por conta própria.
-                                </p>
-                                <button onclick="selectTab('summary')" type="button" class="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-950 underline cursor-pointer">
-                                    Abrir análise completa: Gastos & Carro →
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    ${renderCopilotCard('all')}
-                    ${renderWeatherCard()}
-                    ${renderTripBudgetCard()}
-                    ${renderBookingChecklistCard()}
-
                     <!-- Lista de Dias -->
                     <div class="space-y-2.5">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Selecione um dia para ver pontos e trechos</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Selecione um dia para ver rota, distâncias e gastos</h3>
                         ${['day1', 'day2', 'day3', 'day4', 'day5'].map(key => {
                             const d = ITINERARY_DATA[key];
+                            const b = DAILY_BUDGETS[key];
                             return `
                                 <button type="button" onclick="selectTab('${key}')" class="group w-full text-left cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-300 rounded-xl p-3.5 transition">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="px-2.5 py-0.5 text-xs font-bold rounded-full ${d.badgeBg}">${d.label}</span>
-                                        <span class="text-[11px] font-semibold text-slate-500">${d.stops.length} pontos</span>
+                                        <span class="text-[11px] font-semibold text-slate-500">${d.stops.length} pontos • ${formatCurrencyRange(b.minClp, b.maxClp, mainCurrency)}</span>
                                     </div>
                                     <h4 class="font-bold text-slate-900 text-sm mt-2 group-hover:text-indigo-600 transition">${d.title}</h4>
                                     <p class="text-xs text-slate-500 mt-0.5">${d.subtitle}</p>
@@ -2632,6 +2182,8 @@
                             `;
                         }).join('')}
                     </div>
+
+                    ${renderTripBudgetCard()}
                 `;
             } else if (tabId === 'schedule') {
                 container.innerHTML = `
@@ -2646,91 +2198,18 @@
                     ${DAY_KEYS.map(renderScheduleCard).join('')}
                 `;
             } else if (tabId === 'summary') {
-                const comparisonOutcome = getCarComparisonOutcome();
-                const noCarRange = getNoCarBudgetRange();
-                const carWins = comparisonOutcome.winner === 'car';
-                const noCarWins = comparisonOutcome.winner === 'no-car';
-                const carCardClass = carWins
-                    ? 'border-2 border-emerald-500 bg-emerald-50/40 rounded-2xl p-3.5 relative'
-                    : 'border border-rose-200 bg-rose-50/50 rounded-2xl p-3.5 relative';
-                const noCarCardClass = noCarWins
-                    ? 'border-2 border-emerald-500 bg-emerald-50/40 rounded-2xl p-3.5 relative'
-                    : 'border border-slate-200 bg-slate-50/60 rounded-2xl p-3.5 relative';
-                const winnerBadge = `<span class="absolute -top-2.5 right-3 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">MAIS VANTAJOSO</span>`;
                 container.innerHTML = `
                     <div class="bg-slate-900 text-white p-4 rounded-2xl">
-                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Orçamento e comparação prática</span>
+                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Orçamento da viagem</span>
                         <h2 class="text-base sm:text-lg font-bold">${ITINERARY_DATA.summary.title}</h2>
                         <p class="text-xs text-slate-300 mt-1">${ITINERARY_DATA.summary.subtitle}</p>
                     </div>
 
                     ${renderTripBudgetCard()}
 
-                    <!-- Comparativo de custos de transporte -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="${carCardClass}">
-                            ${carWins ? winnerBadge : ''}
-                            <div class="flex items-center gap-1.5 ${carWins ? 'text-emerald-700' : 'text-rose-700'} font-bold text-xs uppercase tracking-wider">
-                                <i data-lucide="car" class="w-4 h-4"></i> Alugando Carro
-                            </div>
-                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${formatBrlRange(CAR_COMPARISON_BRL.min, CAR_COMPARISON_BRL.max)}</div>
-                            <p class="text-[11px] text-slate-500">5 dias / casal, incluindo custos do carro e Termas</p>
-                            <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
-                                <li class="flex justify-between gap-2"><span>Diárias + seguro + TAG:</span> <strong>${formatBrlRange(1550, 1950)}</strong></li>
-                                <li class="flex justify-between gap-2"><span>Combustível (Andes/urbano):</span> <strong>${formatBrlRange(280, 350)}</strong></li>
-                                <li class="flex justify-between gap-2"><span>Estacionamentos:</span> <strong>${formatBrlRange(180, 220)}</strong></li>
-                                <li class="flex justify-between gap-2"><span>Termas (2 pax):</span> <strong>~${formatBrlEstimate(140)}</strong></li>
-                            </ul>
-                        </div>
-
-                        <div class="${noCarCardClass}">
-                            ${noCarWins ? winnerBadge : ''}
-                            <div class="flex items-center gap-1.5 ${noCarWins ? 'text-emerald-700' : 'text-slate-700'} font-bold text-xs uppercase tracking-wider">
-                                <i data-lucide="wallet" class="w-4 h-4"></i> Sem Carro (Tours/Apps)
-                            </div>
-                            <div class="mt-1.5 text-lg font-extrabold text-slate-900">~${renderBudgetRange(noCarRange.min, noCarRange.max)}</div>
-                            <p class="text-[11px] text-slate-500">Transporte e passeios variáveis (5 dias / casal)</p>
-                            <ul class="mt-2.5 space-y-1 text-xs text-slate-700">
-                                ${NO_CAR_COMPARISON_ITEMS.map(item => `
-                                    <li class="flex justify-between gap-2"><span>${item.label}:</span> <strong>${formatCurrencyRange(item.minClp, item.maxClp, mainCurrency)}</strong></li>
-                                `).join('')}
-                            </ul>
-                        </div>
-                    </div>
-                    <p class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-950">
-                        ${comparisonOutcome.label}: ${comparisonOutcome.range}. A comparação considera o tour com transporte e Termas versus aluguel, combustível, estacionamento e Termas, além dos deslocamentos urbanos e da virada na Torre Entel. Refeições e compras pessoais não entram.
-                    </p>
-
-                    <!-- Pontos Críticos -->
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Fatores decisivos na prática</h3>
-
-                        <div class="p-3 bg-amber-50 border border-amber-200/80 rounded-xl text-xs text-amber-950">
-                            <div class="font-bold flex items-center gap-1.5 mb-1">
-                                <i data-lucide="wine" class="w-4 h-4 text-amber-700"></i> Álcool, bloqueios de Ano Novo e direção
-                            </div>
-                            <p class="leading-relaxed">
-                                A legislação chilena tem tolerância zero (0,0 g/L) para álcool e direção. Além disso, na noite de <strong>31/12</strong> a Alameda fica bloqueada ao redor da <strong>Torre Entel</strong>, e no passeio ao <strong>Embalse El Yeso</strong> ir em tour organizado evita qualquer preocupação ao volante.
-                            </p>
-                        </div>
-
-                        <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-700">
-                            <div class="font-bold text-slate-900 flex items-center gap-1.5 mb-1">
-                                <i data-lucide="mountain" class="w-4 h-4 text-emerald-700"></i> Estrada de rípio e montanha (Cajón del Maipo / Termas)
-                            </div>
-                            <p class="leading-relaxed">
-                                A subida até o Embalse El Yeso e as Termas Valle de Colina envolve estradas de montanha, trechos de terra/cascalho (rípio) e áreas sem sinal de celular. Ir em passeio organizado reduz estresse mecânico e de navegação.
-                            </p>
-                        </div>
-
-                        <div class="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs text-emerald-950">
-                            <div class="font-bold flex items-center gap-1.5 mb-1">
-                                <i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-700"></i> Hospedagem em Providencia reduz deslocamentos urbanos
-                            </div>
-                            <p class="leading-relaxed">
-                                Com base na <strong>Av. Ricardo Lyon 322</strong>, o Costanera Center fica próximo, enquanto tours e transfers resolvem os trajetos maiores. A aba compara os custos estimados para o casal e considera também a segurança ao não dirigir após degustações.
-                            </p>
-                        </div>
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Detalhamento por dia</h3>
+                        ${DAY_KEYS.map(renderBudgetCard).join('')}
                     </div>
                 `;
             } else {
@@ -2742,49 +2221,15 @@
                         <p class="text-xs text-slate-500 mt-0.5">${day.subtitle}</p>
                     </div>
 
-                    ${renderCopilotCard(tabId)}
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div class="bg-slate-50 border border-slate-200/80 p-3 rounded-xl">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Distância / Tempo</span>
                             <span class="text-xs font-bold text-slate-800 mt-0.5 block">${day.totalStats.distance}</span>
                         </div>
                         <div class="bg-slate-50 border border-slate-200/80 p-3 rounded-xl">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Modal & Estimativa</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Modal</span>
                             <span class="text-xs font-bold text-slate-800 mt-0.5 block">${day.totalStats.recommendedModal}</span>
                         </div>
-                    </div>
-
-                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
-                        <div class="flex items-center gap-2 text-amber-900 font-bold text-xs">
-                            <i data-lucide="car-front" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                            <span>${day.carVerdict.badge}</span>
-                        </div>
-                        <p class="text-xs text-amber-900/90 mt-1.5 leading-relaxed">
-                            ${day.carVerdict.reason}
-                        </p>
-                    </div>
-
-                    ${renderBudgetCard(tabId)}
-                    ${renderScheduleCard(tabId)}
-
-                    <!-- Trechos -->
-                    <div class="space-y-2.5">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                            <i data-lucide="route" class="w-3.5 h-3.5"></i> Trechos do Dia
-                        </h3>
-                        ${day.legs.map((leg, idx) => `
-                            <div class="bg-white border border-slate-200 rounded-xl p-3">
-                                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-indigo-600 mb-1">
-                                    <span>Trecho ${idx + 1} • ${leg.modal}</span>
-                                    <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${leg.dist} • ${leg.time}</span>
-                                </div>
-                                <div class="text-xs font-bold text-slate-800">
-                                    ${leg.from} <span class="text-slate-400 font-normal">→</span> ${leg.to}
-                                </div>
-                                <p class="text-[11px] text-slate-500 mt-1">${leg.detail}</p>
-                            </div>
-                        `).join('')}
                     </div>
 
                     <!-- Paradas Clicáveis -->
@@ -2836,6 +2281,27 @@
                             }).join('')}
                         </div>
                     </div>
+
+                    <!-- Trechos -->
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="route" class="w-3.5 h-3.5"></i> Trechos do Dia
+                        </h3>
+                        ${day.legs.map((leg, idx) => `
+                            <div class="bg-white border border-slate-200 rounded-xl p-3">
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-indigo-600 mb-1">
+                                    <span>Trecho ${idx + 1} • ${leg.modal}</span>
+                                    <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${leg.dist} • ${leg.time}</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-800">
+                                    ${leg.from} <span class="text-slate-400 font-normal">→</span> ${leg.to}
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1">${leg.detail}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${renderBudgetCard(tabId)}
                 `;
             }
 
@@ -2900,8 +2366,6 @@
             map.invalidateSize();
         });
 
-        window.addEventListener('beforeprint', populatePrintSheet);
-
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeQuickCalc();
         });
@@ -2914,9 +2378,8 @@
             }
             updateCurrencyControls();
             setMobileView('split');
-            const initialTab = window.location.hash ? getTabFromHash() : (getAutoTripDayKey() || 'all');
+            const initialTab = getTabFromHash();
             selectTab(initialTab, { updateHash: Boolean(window.location.hash) });
-            fetchWeatherData(false);
 
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
