@@ -27,7 +27,7 @@
             --sunken: #ECE7DC;
             --ink-1: #1F1C18;
             --ink-2: #4B453D;
-            --ink-3: #746C61;
+            --ink-3: #5C554C;
             --line: #DDD6C7;
             --line-strong: #C3B9A6;
             --accent: #8C2D2B;
@@ -35,7 +35,7 @@
             --accent-ink: #FDFBF7;
             --ok: #2D6A4F;
             --ok-soft: #E8F3EC;
-            --warn: #A16207;
+            --warn: #7C4A03;
             --warn-soft: #FEF7E0;
             --danger: #B91C1C;
             --danger-soft: #FEEAEA;
@@ -51,7 +51,7 @@
             --ink-3: #9C9384;
             --line: #332D26;
             --line-strong: #4A4137;
-            --accent: #D96B52;
+            --accent: #E27A62;
             --accent-soft: rgba(217, 107, 82, 0.18);
             --accent-ink: #141210;
             --ok: #6EE7B7;
@@ -114,6 +114,8 @@
             border: 1px solid var(--line);
         }
         .cp-tab-idle:hover { background-color: var(--sunken); color: var(--ink-1); }
+        .cp-list-row { transition: background-color 0.15s ease; }
+        .cp-list-row:hover { background-color: var(--sunken); }
         .cp-stop-item {
             background-color: var(--surface);
             border: 1px solid var(--line);
@@ -200,7 +202,7 @@
             body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
         }
         #sidebar-content { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
-        @media (pointer: coarse) {
+        @media (pointer: coarse), (max-width: 767px) {
             .leaflet-control-zoom a { min-width: 44px; min-height: 44px; line-height: 44px; font-size: 24px; }
         }
         input, select {
@@ -229,13 +231,13 @@
                     <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
                 <div class="min-w-0">
-                    <span class="block text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">
+                    <span class="block text-xs font-bold uppercase tracking-[0.14em] cp-accent-text">
                         Santiago • 30/12 a 03/01
                     </span>
                     <h1 class="font-display text-base sm:text-xl font-bold cp-ink-1 leading-tight truncate">
                         Roteiro Santiago & Andes.
                     </h1>
-                    <p class="hidden sm:flex text-[11px] cp-ink-3 items-center gap-1.5 mt-0.5 truncate">
+                    <p class="hidden sm:flex text-xs cp-ink-3 items-center gap-1.5 mt-0.5 truncate">
                         <span class="inline-block w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>
                         Base: Av. Ricardo Lyon 322, Providencia
                     </p>
@@ -244,29 +246,29 @@
 
             <div class="flex items-center gap-1.5 lg:hidden shrink-0">
                 <button id="mobile-calc-toggle" type="button" onclick="openQuickCalc()" title="Calculadora de maquininha (CLP → R$ / US$)" aria-label="Abrir calculadora de maquininha"
-                    class="cp-btn-accent min-h-11 min-w-11 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center cursor-pointer">
+                    class="cp-btn-accent min-h-11 min-w-11 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer">
                     <i data-lucide="calculator" class="w-4 h-4"></i>
                 </button>
                 <button id="mobile-currency-toggle" type="button" onclick="toggleMobileCurrency()" aria-expanded="false" aria-controls="currency-controls"
-                    class="cp-btn min-h-11 px-2.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer">
+                    class="cp-btn min-h-11 px-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="coins" class="w-3.5 h-3.5 cp-accent-text"></i>
                     <span id="mobile-currency-summary" class="num">183 CLP • BRL</span>
                 </button>
                 <button id="mobile-theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false" title="Alternar modo claro/escuro" aria-label="Alternar modo claro ou escuro"
-                    class="cp-btn min-h-11 min-w-11 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center cursor-pointer">
+                    class="cp-btn min-h-11 min-w-11 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer">
                     <i data-lucide="moon" class="w-4 h-4 cp-accent-text"></i>
                 </button>
             </div>
         </div>
 
         <div id="currency-controls" class="hidden lg:flex items-center flex-wrap gap-2 self-start lg:self-auto shrink-0">
-            <label for="exchange-rate" class="text-[11px] font-semibold cp-ink-2 whitespace-nowrap">R$ 1 =</label>
+            <label for="exchange-rate" class="min-h-11 inline-flex items-center text-xs font-semibold cp-ink-2 whitespace-nowrap">R$ 1 =</label>
             <input id="exchange-rate" type="number" min="0.01" step="0.1" value="183" inputmode="decimal"
                 aria-label="Cotação em pesos chilenos por real brasileiro"
                 aria-describedby="exchange-rate-error"
                 oninput="updateExchangeRate(this.value)"
                 class="w-20 min-h-11 rounded-xl border px-2.5 text-base sm:text-sm font-semibold num">
-            <span class="text-[11px] font-semibold cp-ink-2">CLP</span>
+            <span class="text-xs font-semibold cp-ink-2">CLP</span>
             <button id="refresh-rate-btn" type="button" onclick="fetchLiveExchangeRate()" title="Buscar cotação atualizada BRL → CLP" aria-label="Atualizar cotação BRL para CLP"
                 class="cp-btn min-h-11 min-w-11 rounded-xl px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5 cp-accent-text"></i>
@@ -285,8 +287,8 @@
                 class="cp-btn hidden lg:inline-flex min-h-11 min-w-11 rounded-xl px-2.5 text-xs font-bold items-center justify-center cursor-pointer">
                 <i data-lucide="moon" class="w-4 h-4 cp-accent-text"></i>
             </button>
-            <span id="exchange-rate-status" class="hidden text-[10px] font-medium" style="color: var(--ok)" role="status"></span>
-            <span id="exchange-rate-error" class="hidden text-[10px] font-medium" style="color: var(--danger)" role="status"></span>
+            <span id="exchange-rate-status" class="hidden text-xs font-medium" style="color: var(--ok)" role="status"></span>
+            <span id="exchange-rate-error" class="hidden text-xs font-medium" style="color: var(--danger)" role="status"></span>
         </div>
 
         <!-- Abas de Navegação -->
@@ -297,18 +299,18 @@
 
     <!-- Alternador de Visualização no Celular -->
     <div id="mobile-view-bar" class="print:hidden lg:hidden cp-surface border-b px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-10" role="group" aria-label="Modo de visualização no celular">
-        <span class="text-[11px] font-semibold cp-ink-3">Visualização:</span>
+        <span class="text-xs font-semibold cp-ink-3">Visualização:</span>
         <div class="cp-sunken grid grid-cols-3 gap-1 p-1 rounded-xl flex-1 max-w-[260px]">
             <button type="button" data-mobile-view="map" onclick="setMobileView('map')" aria-pressed="false"
-                class="min-h-10 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer cp-ink-2">
+                class="min-h-11 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer cp-ink-2">
                 <i data-lucide="map-pinned" class="w-3.5 h-3.5"></i> Mapa
             </button>
             <button type="button" data-mobile-view="split" onclick="setMobileView('split')" aria-pressed="true"
-                class="cp-tab-active min-h-10 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+                class="cp-tab-active min-h-11 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
                 <i data-lucide="columns-2" class="w-3.5 h-3.5"></i> Dividido
             </button>
             <button type="button" data-mobile-view="list" onclick="setMobileView('list')" aria-pressed="false"
-                class="min-h-10 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer cp-ink-2">
+                class="min-h-11 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer cp-ink-2">
                 <i data-lucide="list" class="w-3.5 h-3.5"></i> Roteiro
             </button>
         </div>
@@ -329,13 +331,13 @@
             <div id="map" class="w-full h-full z-0"></div>
 
             <!-- Badge de Status da Rota no Canto Superior Esquerdo -->
-            <div id="route-status-pill" class="cp-surface border hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl shadow-sm absolute top-4 left-4 z-[1000] text-[11px] font-medium cp-ink-2">
+            <div id="route-status-pill" class="cp-surface border hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl shadow-sm absolute top-4 left-4 z-[1000] text-xs font-medium cp-ink-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                 <span id="route-status-text">Carregando mapa e rotas...</span>
             </div>
 
             <!-- Toast de Status do GPS / Mapa -->
-            <div id="map-toast" class="cp-accent-block hidden items-center gap-2 px-3 py-1.5 rounded-xl shadow-md absolute top-16 left-4 z-[1000] text-[11px] font-medium" role="status"></div>
+            <div id="map-toast" class="cp-accent-block hidden items-center gap-2 px-3 py-1.5 rounded-xl shadow-md absolute top-16 left-4 z-[1000] text-xs font-medium" role="status"></div>
 
             <!-- Botão Enquadrar Rota -->
             <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" aria-label="Centralizar mapa na rota atual" class="cp-btn min-h-11 min-w-11 p-2.5 rounded-xl shadow-sm absolute top-3 right-3 sm:top-4 sm:right-4 z-[1000] flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
@@ -352,19 +354,19 @@
             <!-- Seletor de Camada do Mapa -->
             <div class="cp-surface border flex items-center gap-1 p-1 rounded-xl shadow-sm absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1000]" role="group" aria-label="Camada do mapa">
                 <button type="button" data-map-layer="street" onclick="setMapLayer('street')" aria-pressed="true"
-                    class="cp-tab-active min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">
+                    class="cp-tab-active min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
                     Mapa
                 </button>
                 <button type="button" data-map-layer="hot" onclick="setMapLayer('hot')" aria-pressed="false"
-                    class="min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer cp-ink-2">
+                    class="min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer cp-ink-2">
                     Claro
                 </button>
                 <button type="button" data-map-layer="imagery" onclick="setMapLayer('imagery')" aria-pressed="false"
-                    class="min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer cp-ink-2">
+                    class="min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer cp-ink-2">
                     Satélite
                 </button>
                 <button type="button" data-map-layer="topo" onclick="setMapLayer('topo')" aria-pressed="false"
-                    class="min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer cp-ink-2">
+                    class="min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer cp-ink-2">
                     Relevo
                 </button>
             </div>
@@ -379,10 +381,10 @@
             <div id="map-legend" class="cp-surface border hidden sm:flex flex-col gap-1.5 p-3 rounded-xl shadow-sm absolute bottom-16 right-3 sm:bottom-5 sm:right-5 z-[1000] text-xs max-w-[250px]">
                 <div class="font-bold cp-ink-1 border-b cp-border pb-1 flex items-center justify-between gap-2">
                     <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 cp-accent-text"></i> Legenda do Mapa</span>
-                    <button type="button" onclick="toggleMobileLegend(false)" aria-label="Fechar legenda" class="sm:hidden cp-ink-3 text-xs font-bold px-1">✕</button>
+                    <button type="button" onclick="toggleMobileLegend(false)" aria-label="Fechar legenda" class="sm:hidden min-h-11 min-w-11 inline-flex items-center justify-center cp-ink-3 text-xs font-bold px-1">✕</button>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-4 h-4 rounded-full bg-stone-900 border-2 border-amber-400 inline-flex items-center justify-center text-[9px] text-amber-400 font-bold shrink-0">★</span>
+                    <span class="w-4 h-4 rounded-full bg-stone-900 border-2 border-amber-400 inline-flex items-center justify-center text-xs text-amber-400 font-bold shrink-0">★</span>
                     <span class="cp-ink-2 truncate">Hotel: Av. Ricardo Lyon 322</span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -405,7 +407,7 @@
                     <span class="w-3 h-3 rounded-full bg-violet-700 inline-block shrink-0"></span>
                     <span class="cp-ink-2">Dia 5 (03/01) — Retorno Aeroporto</span>
                 </div>
-                <div id="legend-provider-note" class="pt-1 border-t cp-border text-[10px] cp-ink-3">
+                <div id="legend-provider-note" class="pt-1 border-t cp-border text-xs cp-ink-3">
                     Mapa: OpenStreetMap • Rotas: OSRM
                 </div>
             </div>
@@ -422,22 +424,22 @@
                     </div>
                     <div>
                         <h2 id="quick-calc-title" class="font-display text-base font-bold cp-ink-1">Calculadora de Maquininha</h2>
-                        <p class="text-[11px] cp-ink-3">Converta CLP na hora para Real e Dólar</p>
+                        <p class="text-xs cp-ink-3">Converta CLP na hora para Real e Dólar</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeQuickCalc()" aria-label="Fechar calculadora" class="cp-btn min-h-11 min-w-11 rounded-xl font-bold text-sm cursor-pointer">✕</button>
             </div>
 
             <div class="space-y-2">
-                <label for="quick-calc-clp" class="text-xs font-bold cp-ink-2 block">Valor em Pesos Chilenos (CLP)</label>
+                <label for="quick-calc-clp" class="min-h-11 inline-flex items-center text-xs font-bold cp-ink-2">Valor em Pesos Chilenos (CLP)</label>
                 <input id="quick-calc-clp" type="number" min="0" step="500" inputmode="decimal" placeholder="Ex: 35000"
                     oninput="updateQuickCalc()"
                     class="w-full min-h-12 rounded-xl border px-3 text-base font-bold num">
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="addQuickCalcAmount(5000)" class="cp-btn min-h-10 px-3 rounded-lg text-xs font-bold num cursor-pointer">+5k</button>
-                    <button type="button" onclick="addQuickCalcAmount(10000)" class="cp-btn min-h-10 px-3 rounded-lg text-xs font-bold num cursor-pointer">+10k</button>
-                    <button type="button" onclick="addQuickCalcAmount(20000)" class="cp-btn min-h-10 px-3 rounded-lg text-xs font-bold num cursor-pointer">+20k</button>
-                    <button type="button" onclick="addQuickCalcAmount(0, true)" class="cp-btn-accent min-h-10 px-3 rounded-lg text-xs font-bold cursor-pointer ml-auto">Limpar</button>
+                    <button type="button" onclick="addQuickCalcAmount(5000)" class="cp-btn min-h-11 px-3 rounded-lg text-xs font-bold num cursor-pointer">+5k</button>
+                    <button type="button" onclick="addQuickCalcAmount(10000)" class="cp-btn min-h-11 px-3 rounded-lg text-xs font-bold num cursor-pointer">+10k</button>
+                    <button type="button" onclick="addQuickCalcAmount(20000)" class="cp-btn min-h-11 px-3 rounded-lg text-xs font-bold num cursor-pointer">+20k</button>
+                    <button type="button" onclick="addQuickCalcAmount(0, true)" class="cp-btn-accent min-h-11 px-3 rounded-lg text-xs font-bold cursor-pointer ml-auto">Limpar</button>
                 </div>
             </div>
 
@@ -446,30 +448,30 @@
                     <input id="quick-calc-tip" type="checkbox" onchange="updateQuickCalc()" class="w-4 h-4 rounded cursor-pointer">
                     <span>Incluir +10% propina</span>
                 </label>
-                <div class="flex items-center gap-1 text-[11px] cp-ink-2">
-                    <label for="quick-calc-usd-rate" class="whitespace-nowrap">US$ 1 = R$</label>
+                <div class="flex items-center gap-1 text-xs cp-ink-2">
+                    <label for="quick-calc-usd-rate" class="min-h-11 inline-flex items-center whitespace-nowrap">US$ 1 = R$</label>
                     <input id="quick-calc-usd-rate" type="number" min="0.01" step="0.01" value="5.50" inputmode="decimal"
                         oninput="updateUsdPerBrl(this.value)"
-                        class="w-16 min-h-9 rounded-lg border px-1.5 py-1 text-base sm:text-xs font-bold num">
+                        class="w-16 min-h-11 rounded-lg border px-1.5 py-1 text-base sm:text-xs font-bold num">
                 </div>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
                 <div class="cp-sunken border rounded-xl p-3 text-center">
-                    <span class="text-[10px] font-bold uppercase cp-ink-3 block">Total CLP</span>
+                    <span class="text-xs font-bold uppercase cp-ink-3 block">Total CLP</span>
                     <span id="quick-calc-out-clp" class="text-sm font-bold cp-ink-1 mt-1 block font-mono-num">$ 0</span>
                 </div>
                 <div class="cp-accent-soft border rounded-xl p-3 text-center">
-                    <span class="text-[10px] font-bold uppercase block">Em Reais</span>
+                    <span class="text-xs font-bold uppercase block">Em Reais</span>
                     <span id="quick-calc-out-brl" class="text-sm font-bold cp-ink-1 mt-1 block font-mono-num">R$ 0,00</span>
                 </div>
                 <div class="rounded-xl border p-3 text-center" style="background-color: var(--ok-soft); border-color: var(--line);">
-                    <span class="text-[10px] font-bold uppercase block" style="color: var(--ok)">Conta Global</span>
+                    <span class="text-xs font-bold uppercase block" style="color: var(--ok)">Conta Global</span>
                     <span id="quick-calc-out-usd" class="text-sm font-bold cp-ink-1 mt-1 block font-mono-num">US$ 0,00</span>
                 </div>
             </div>
 
-            <p class="text-[11px] cp-ink-3 leading-relaxed">
+            <p class="text-[15px] cp-ink-3 leading-relaxed">
                 Lembrete na maquininha: <strong class="cp-ink-1">Crédito → sem parcelas → pagar em CLP</strong> (nunca em BRL/USD).
             </p>
         </div>
@@ -1182,7 +1184,7 @@
             document.querySelectorAll('[data-map-layer]').forEach(btn => {
                 const isActive = btn.dataset.mapLayer === selectedProviderId;
                 btn.setAttribute('aria-pressed', String(isActive));
-                btn.className = `min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                btn.className = `min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                     isActive
                         ? 'cp-tab-active'
                         : 'cp-ink-2 hover:opacity-80'
@@ -1383,7 +1385,7 @@
                     }).bindPopup(`
                         <div class="text-xs">
                             <strong class="text-slate-900">Você está aqui</strong>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Precisão aproximada: ${Math.round(accuracy || 0)} m</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Precisão aproximada: ${Math.round(accuracy || 0)} m</p>
                         </div>
                     `);
                     userLocationLayerGroup.addLayer(userMarker);
@@ -1522,13 +1524,13 @@
             const homeMarker = L.marker(HOTEL_COORDS, { icon: homeIcon, zIndexOffset: 1000 })
                 .bindPopup(`
                     <div class="min-w-[220px]">
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 rounded-full mb-1">Hospedagem Base</span>
+                        <span class="inline-block px-2 py-0.5 text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 rounded-full mb-1">Hospedagem Base</span>
                         <h3 class="font-bold cp-ink-1 text-sm">${BASE_HOTEL.name}</h3>
-                        <p class="text-[11px] cp-ink-3 mt-0.5">${BASE_HOTEL.address}</p>
+                        <p class="text-xs cp-ink-3 mt-0.5">${BASE_HOTEL.address}</p>
                         <p class="text-xs cp-ink-2 mt-2 leading-relaxed">${BASE_HOTEL.notes}</p>
                         <div class="mt-2.5 pt-2 border-t cp-border flex items-center gap-1.5">
-                            <a href="${homeMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center min-h-9 inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg cp-accent-block text-[11px] font-bold no-underline">Google Maps ↗</a>
-                            <button type="button" data-copy-address="${escapeHtmlAttr(BASE_HOTEL.address)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Copiar</button>
+                            <a href="${homeMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center min-h-11 inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg cp-accent-block text-xs font-bold no-underline">Google Maps ↗</a>
+                            <button type="button" data-copy-address="${escapeHtmlAttr(BASE_HOTEL.address)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Copiar</button>
                         </div>
                     </div>
                 `);
@@ -1559,17 +1561,17 @@
                         }).bindPopup(`
                             <div class="min-w-[220px] max-w-[270px]">
                                 <div class="flex items-center justify-between gap-2 mb-1">
-                                    <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full text-white" style="background-color: ${day.color}">
+                                    <span class="px-2 py-0.5 text-xs font-bold uppercase rounded-full text-white" style="background-color: ${day.color}">
                                         ${day.shortLabel} • Ponto ${stop.step}
                                     </span>
-                                    <span class="text-[11px] font-mono-num font-semibold cp-ink-3">${stop.time}</span>
+                                    <span class="text-xs font-mono-num font-semibold cp-ink-3">${stop.time}</span>
                                 </div>
                                 <h3 class="font-bold cp-ink-1 text-sm leading-snug">${stop.name}</h3>
-                                <p class="text-[11px] cp-ink-3 mt-0.5">${stop.address}</p>
+                                <p class="text-xs cp-ink-3 mt-0.5">${stop.address}</p>
                                 <p class="text-xs cp-ink-2 mt-2 leading-relaxed">${stop.desc}</p>
                                 <div class="mt-2.5 pt-2 border-t cp-border flex items-center gap-1.5">
-                                    <a href="${stopMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center min-h-9 inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg cp-accent-block text-[11px] font-bold no-underline">Google Maps ↗</a>
-                                    <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Copiar</button>
+                                    <a href="${stopMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center min-h-11 inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg cp-accent-block text-xs font-bold no-underline">Google Maps ↗</a>
+                                    <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Copiar</button>
                                 </div>
                             </div>
                         `);
@@ -1692,7 +1694,7 @@
                 ? `${formatMoney(min, 'BRL')} – R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Math.ceil(max / exchangeRateClpPerBrl))}`
                 : formatCurrencyRange(min, max, secondaryCurrency);
             return `<span class="font-bold cp-ink-1 num">${primaryRange}</span>
-                <span class="block text-[10px] font-medium cp-ink-3 num">≈ ${secondaryRange}</span>`;
+                <span class="block text-xs font-medium cp-ink-3 num">≈ ${secondaryRange}</span>`;
         }
 
         function renderBudgetAmount(clp, roundUpBrl = false) {
@@ -1704,7 +1706,7 @@
                 ? brlAmount
                 : formatMoney(clp, mainCurrency);
             return `<span class="font-bold cp-ink-1 num">${primaryAmount}</span>
-                <span class="block text-[10px] font-medium cp-ink-3 num">≈ ${secondaryCurrency === 'BRL' ? brlAmount : formatMoney(clp, secondaryCurrency)}</span>`;
+                <span class="block text-xs font-medium cp-ink-3 num">≈ ${secondaryCurrency === 'BRL' ? brlAmount : formatMoney(clp, secondaryCurrency)}</span>`;
         }
 
         function getScenarioValue(min, max) {
@@ -1766,25 +1768,25 @@
                 <section class="cp-surface border rounded-xl p-4 space-y-3" aria-label="Gastos estimados ${day.label}">
                     <div class="flex items-start justify-between gap-3 pb-3 border-b cp-border">
                         <div>
-                            <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-accent-text">${day.label} • extrato do dia</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-[0.1em] cp-accent-text">${day.label} • extrato do dia</h3>
                             <p class="mt-1">${renderBudgetRange(budget.minClp, budget.maxClp)}</p>
-                            <p class="mt-1 text-[11px] cp-ink-3">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioValue(budget.minClp, budget.maxClp))}</p>
+                            <p class="mt-1 text-xs cp-ink-3">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioValue(budget.minClp, budget.maxClp))}</p>
                         </div>
                         <div class="text-right">
-                            <span class="text-[10px] font-semibold uppercase tracking-wider cp-ink-3">Acumulado</span>
+                            <span class="text-xs font-semibold uppercase tracking-wider cp-ink-3">Acumulado</span>
                             <p class="mt-1">${renderBudgetRange(cumulative.min, cumulative.max, dayKey === 'day5')}</p>
-                            <p class="mt-1 text-[11px] cp-ink-3">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioCumulativeTotal(dayKey), dayKey === 'day5' && budgetScenario === 'maximum')}</p>
+                            <p class="mt-1 text-xs cp-ink-3">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioCumulativeTotal(dayKey), dayKey === 'day5' && budgetScenario === 'maximum')}</p>
                         </div>
                     </div>
                     <ul class="divide-y cp-border text-xs">
                         ${budget.items.map(item => `
                             <li class="flex items-start justify-between gap-3 py-2.5">
-                                <span class="min-w-0 cp-ink-2">${item.label}${item.detail ? `<span class="mt-0.5 block text-[11px] cp-ink-3">${item.detail}</span>` : ''}</span>
+                                <span class="min-w-0 text-[15px] cp-ink-2">${item.label}${item.detail ? `<span class="mt-0.5 block text-xs cp-ink-3">${item.detail}</span>` : ''}</span>
                                 <span class="shrink-0 text-right">${renderBudgetRange(item.minClp, item.maxClp)}</span>
                             </li>
                         `).join('')}
                     </ul>
-                    <p class="text-[11px] leading-relaxed cp-ink-3">Faixas estimadas para 2 pessoas, sem compras pessoais; BRL arredondado para o real inteiro.</p>
+                    <p class="text-[15px] leading-relaxed cp-ink-3">Faixas estimadas para 2 pessoas, sem compras pessoais; BRL arredondado para o real inteiro.</p>
                 </section>
             `;
         }
@@ -1803,7 +1805,7 @@
                 <section class="space-y-4">
                     <div class="cp-accent-block rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-bold uppercase tracking-[0.12em] opacity-85">Total estimado do casal (5 dias)</span>
+                            <span class="text-xs font-bold uppercase tracking-[0.12em] opacity-85">Total estimado do casal (5 dias)</span>
                             <i data-lucide="wallet" class="h-4 w-4 opacity-90 shrink-0"></i>
                         </div>
                         <div class="font-display text-2xl sm:text-3xl font-bold num leading-none pt-1">
@@ -1816,7 +1818,7 @@
 
                     <div class="cp-surface border rounded-xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b cp-border">
-                            <label for="budget-scenario" class="text-xs font-bold cp-ink-1">Simulador de faixa</label>
+                            <label for="budget-scenario" class="min-h-11 inline-flex items-center text-xs font-bold cp-ink-1">Simulador de faixa</label>
                             <select id="budget-scenario" onchange="updateBudgetScenario(this.value)" class="min-h-11 rounded-xl border px-3 text-base sm:text-sm font-semibold">
                                 <option value="minimum" ${budgetScenario === 'minimum' ? 'selected' : ''}>Mínima</option>
                                 <option value="average" ${budgetScenario === 'average' ? 'selected' : ''}>Média</option>
@@ -1831,7 +1833,7 @@
                                 </li>
                             `).join('')}
                         </ul>
-                        <p class="text-[11px] leading-relaxed cp-ink-3">Estimativas para 2 pessoas (5 dias), sem compras pessoais. A faixa Média usa o ponto médio.</p>
+                        <p class="text-[15px] leading-relaxed cp-ink-3">Estimativas para 2 pessoas (5 dias), sem compras pessoais. A faixa Média usa o ponto médio.</p>
                     </div>
                 </section>
             `;
@@ -1842,16 +1844,16 @@
             const schedule = DAILY_SCHEDULES[dayKey];
             return `
                 <section class="cp-surface border rounded-xl p-4 space-y-3" aria-label="Horários e observações ${day.label}">
-                    <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-accent-text pb-2 border-b cp-border">${day.label} • cronograma</h3>
+                    <h3 class="text-xs font-bold uppercase tracking-[0.1em] cp-accent-text pb-2 border-b cp-border">${day.label} • cronograma</h3>
                     <ol class="divide-y cp-border">
                         ${schedule.items.map(item => `
-                            <li class="flex gap-3 py-2.5 text-xs">
-                                <span class="w-24 shrink-0 font-mono-num text-[11px] font-semibold cp-accent-text pt-0.5">${item.time}</span>
-                                <span class="min-w-0 cp-ink-2"><strong class="cp-ink-1">${item.title}</strong><span class="mt-0.5 block leading-relaxed">${item.detail}</span></span>
+                            <li class="flex gap-3 py-2.5">
+                                <span class="w-24 shrink-0 font-mono-num text-xs font-semibold cp-accent-text pt-0.5">${item.time}</span>
+                                <span class="min-w-0 text-[15px] cp-ink-2"><strong class="cp-ink-1">${item.title}</strong><span class="mt-0.5 block leading-relaxed">${item.detail}</span></span>
                             </li>
                         `).join('')}
                     </ol>
-                    <p class="cp-sunken border rounded-lg p-3 text-[11px] leading-relaxed cp-ink-2">${schedule.note}</p>
+                    <p class="cp-sunken border rounded-lg p-3 text-[15px] leading-relaxed cp-ink-2">${schedule.note}</p>
                 </section>
             `;
         }
@@ -1882,7 +1884,7 @@
             if (btn) btn.disabled = true;
             if (statusEl) {
                 statusEl.textContent = 'Buscando cotação...';
-                statusEl.className = 'text-[10px] font-medium text-slate-500';
+                statusEl.className = 'text-xs font-medium cp-ink-3';
             }
 
             let fetchedRate = null;
@@ -1939,12 +1941,12 @@
                 updateExchangeRate(roundedRate);
                 if (statusEl) {
                     statusEl.textContent = 'Atualizado agora';
-                    statusEl.className = 'text-[10px] font-semibold text-emerald-700';
+                    statusEl.className = 'text-xs font-semibold cp-accent-text';
                     setTimeout(() => statusEl.classList.add('hidden'), 3000);
                 }
             } else if (statusEl) {
                 statusEl.textContent = 'Sem conexão; mantendo valor atual.';
-                statusEl.className = 'text-[10px] font-medium text-amber-700';
+                statusEl.className = 'text-xs font-medium cp-accent-text';
                 setTimeout(() => statusEl.classList.add('hidden'), 3500);
             }
         }
@@ -2009,7 +2011,7 @@
             document.querySelectorAll('[data-mobile-view]').forEach(btn => {
                 const isActive = btn.dataset.mobileView === mobileView;
                 btn.setAttribute('aria-pressed', String(isActive));
-                btn.className = `min-h-10 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
+                btn.className = `min-h-11 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
                     isActive
                         ? 'cp-tab-active'
                         : 'cp-ink-2 hover:opacity-80'
@@ -2090,30 +2092,30 @@
             if (tabId === 'all') {
                 container.innerHTML = `
                     <div class="pb-4 border-b cp-border">
-                        <span class="block text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">Visão Geral • 30/12 a 03/01</span>
+                        <span class="block text-xs font-bold uppercase tracking-[0.14em] cp-accent-text">Visão Geral • 30/12 a 03/01</span>
                         <h2 class="font-display text-xl font-bold cp-ink-1 mt-1 leading-snug">${ITINERARY_DATA.all.title}.</h2>
-                        <p class="text-xs cp-ink-2 mt-1.5 leading-relaxed">${ITINERARY_DATA.all.summary}</p>
+                        <p class="text-[15px] cp-ink-2 mt-1.5 leading-relaxed">${ITINERARY_DATA.all.summary}</p>
                     </div>
 
                     <!-- Lista de Dias -->
                     <div class="space-y-2.5">
-                        <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-ink-3">Selecione um dia para ver rota, distâncias e gastos</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-[0.1em] cp-ink-3">Selecione um dia para ver rota, distâncias e gastos</h3>
                         <div class="cp-surface border rounded-xl divide-y cp-border overflow-hidden">
                         ${['day1', 'day2', 'day3', 'day4', 'day5'].map(key => {
                             const d = ITINERARY_DATA[key];
                             const b = DAILY_BUDGETS[key];
                             return `
-                                <button type="button" onclick="selectTab('${key}')" class="group w-full text-left cursor-pointer p-3.5 hover:bg-black/5 dark:hover:bg-white/5 transition block">
+                                <button type="button" onclick="selectTab('${key}')" class="cp-list-row group w-full text-left cursor-pointer p-3.5 block">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold cp-ink-1">
+                                        <span class="inline-flex items-center gap-1.5 text-xs font-bold cp-ink-1">
                                             <span class="w-2 h-2 rounded-full" style="background-color: ${d.color}"></span>
                                             ${d.label}
                                         </span>
-                                        <span class="text-[11px] font-semibold cp-ink-3 num">${d.stops.length} pontos • ${formatCurrencyRange(b.minClp, b.maxClp, mainCurrency)}</span>
+                                        <span class="text-xs font-semibold cp-ink-3 num">${d.stops.length} pontos • ${formatCurrencyRange(b.minClp, b.maxClp, mainCurrency)}</span>
                                     </div>
                                     <h4 class="font-bold cp-ink-1 text-sm mt-1.5 group-hover:underline">${d.title}</h4>
                                     <p class="text-xs cp-ink-3 mt-0.5">${d.subtitle}</p>
-                                    <div class="mt-2 flex items-center justify-between text-[11px]">
+                                    <div class="mt-2 flex items-center justify-between text-xs">
                                         <span class="font-mono-num cp-ink-2">${d.totalStats.distance}</span>
                                         <span class="cp-accent-text font-bold">Explorar →</span>
                                     </div>
@@ -2128,11 +2130,11 @@
             } else if (tabId === 'schedule') {
                 container.innerHTML = `
                     <div class="pb-4 border-b cp-border">
-                        <span class="block text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">Planejamento diário</span>
+                        <span class="block text-xs font-bold uppercase tracking-[0.14em] cp-accent-text">Planejamento diário</span>
                         <h2 class="font-display text-xl font-bold cp-ink-1 mt-1">${ITINERARY_DATA.schedule.title}.</h2>
                         <p class="mt-1 text-xs cp-ink-2">${ITINERARY_DATA.schedule.subtitle}</p>
                     </div>
-                    <div class="rounded-xl border p-3 text-xs leading-relaxed" style="background-color: var(--warn-soft); border-color: var(--line); color: var(--warn);">
+                    <div class="rounded-xl border p-3.5 text-[15px] leading-relaxed" style="background-color: var(--warn-soft); border-color: var(--line); color: var(--warn);">
                         Horários e funcionamento em feriados são estimativas: confirme diretamente com atrações, restaurantes e transportes antes da viagem.
                     </div>
                     ${DAY_KEYS.map(renderScheduleCard).join('')}
@@ -2140,7 +2142,7 @@
             } else if (tabId === 'summary') {
                 container.innerHTML = `
                     <div class="pb-4 border-b cp-border">
-                        <span class="block text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">Orçamento da viagem</span>
+                        <span class="block text-xs font-bold uppercase tracking-[0.14em] cp-accent-text">Orçamento da viagem</span>
                         <h2 class="font-display text-xl font-bold cp-ink-1 mt-1">${ITINERARY_DATA.summary.title}.</h2>
                         <p class="text-xs cp-ink-2 mt-1">${ITINERARY_DATA.summary.subtitle}</p>
                     </div>
@@ -2148,7 +2150,7 @@
                     ${renderTripBudgetCard()}
 
                     <div class="space-y-3">
-                        <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-ink-3">Detalhamento por dia</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-[0.1em] cp-ink-3">Detalhamento por dia</h3>
                         ${DAY_KEYS.map(renderBudgetCard).join('')}
                     </div>
                 `;
@@ -2156,7 +2158,7 @@
                 const day = ITINERARY_DATA[tabId];
                 container.innerHTML = `
                     <div class="pb-4 border-b cp-border">
-                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] cp-accent-text">
                             <span class="w-2 h-2 rounded-full" style="background-color: ${day.color}"></span>
                             ${day.label}
                         </span>
@@ -2166,11 +2168,11 @@
 
                     <div class="cp-sunken border rounded-xl grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x cp-border">
                         <div class="p-3">
-                            <span class="text-[10px] font-bold uppercase tracking-wider cp-ink-3 block">Distância / Tempo</span>
+                            <span class="text-xs font-bold uppercase tracking-wider cp-ink-3 block">Distância / Tempo</span>
                             <span class="text-xs font-bold cp-ink-1 mt-0.5 block font-mono-num">${day.totalStats.distance}</span>
                         </div>
                         <div class="p-3">
-                            <span class="text-[10px] font-bold uppercase tracking-wider cp-ink-3 block">Modal</span>
+                            <span class="text-xs font-bold uppercase tracking-wider cp-ink-3 block">Modal</span>
                             <span class="text-xs font-bold cp-ink-1 mt-0.5 block">${day.totalStats.recommendedModal}</span>
                         </div>
                     </div>
@@ -2178,10 +2180,10 @@
                     <!-- Paradas Clicáveis -->
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-ink-3 flex items-center gap-1.5">
+                            <h3 class="text-xs font-bold uppercase tracking-[0.1em] cp-ink-3 flex items-center gap-1.5">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pontos no Mapa
                             </h3>
-                            <span class="text-[11px] font-bold cp-ink-2 num">
+                            <span class="text-xs font-bold cp-ink-2 num">
                                 ${day.stops.filter(s => visitedStops.has(`${tabId}-${s.step}`)).length}/${day.stops.length} visitados
                             </span>
                         </div>
@@ -2198,24 +2200,24 @@
                                         : 'cp-stop-item';
                                 return `
                                 <div role="button" tabindex="0" data-stop-key="${stopKey}" aria-current="${isActiveStop ? 'true' : 'false'}" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')}" class="w-full text-left cursor-pointer group relative ${stateClasses} rounded-xl p-3.5">
-                                    <span class="absolute -left-[25px] top-3.5 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center num" style="background-color: ${day.color}">
+                                    <span class="absolute -left-[25px] top-3.5 w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center num" style="background-color: ${day.color}">
                                         ${stop.step}
                                     </span>
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-mono-num font-semibold cp-ink-3">${stop.time}</span>
-                                        <span class="text-[10px] font-bold cp-accent-text opacity-0 group-hover:opacity-100 transition">Ver no mapa ↗</span>
+                                        <span class="text-xs font-mono-num font-semibold cp-ink-3">${stop.time}</span>
+                                        <span class="text-xs font-bold cp-accent-text opacity-0 group-hover:opacity-100 transition">Ver no mapa ↗</span>
                                     </div>
-                                    <h4 class="text-sm font-bold cp-ink-1 mt-0.5 ${isVisited ? 'line-through opacity-70' : ''}">${stop.name}</h4>
-                                    <p class="text-[11px] cp-ink-3 mt-0.5">${stop.address}</p>
-                                    <p class="text-xs cp-ink-2 mt-1 leading-relaxed">${stop.desc}</p>
+                                    <h4 class="text-base font-bold cp-ink-1 mt-0.5 ${isVisited ? 'line-through opacity-70' : ''}">${stop.name}</h4>
+                                    <p class="text-xs cp-ink-3 mt-0.5">${stop.address}</p>
+                                    <p class="text-[15px] cp-ink-2 mt-1.5 leading-relaxed">${stop.desc}</p>
                                     <div class="mt-3 pt-2.5 border-t cp-border flex flex-wrap items-center gap-1.5">
-                                        <button type="button" onclick="event.stopPropagation(); toggleVisitedStop('${stopKey}')" aria-pressed="${isVisited ? 'true' : 'false'}" class="min-h-10 px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition flex items-center gap-1 ${isVisited ? 'cp-accent-block' : 'cp-btn'}">
+                                        <button type="button" onclick="event.stopPropagation(); toggleVisitedStop('${stopKey}')" aria-pressed="${isVisited ? 'true' : 'false'}" class="min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition flex items-center gap-1 ${isVisited ? 'cp-accent-block' : 'cp-btn'}">
                                             ${isVisited ? '✓ Visitado' : 'Marcar visitado'}
                                         </button>
-                                        <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="cp-btn-accent min-h-10 px-3 py-1.5 rounded-lg text-[11px] font-bold no-underline inline-flex items-center">
+                                        <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="cp-btn-accent min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold no-underline inline-flex items-center">
                                             Google Maps ↗
                                         </a>
-                                        <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="event.stopPropagation(); copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-10 px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
+                                        <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="event.stopPropagation(); copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
                                             Copiar endereço
                                         </button>
                                     </div>
@@ -2227,20 +2229,20 @@
 
                     <!-- Trechos -->
                     <div class="space-y-2.5">
-                        <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-ink-3 flex items-center gap-1.5">
+                        <h3 class="text-xs font-bold uppercase tracking-[0.1em] cp-ink-3 flex items-center gap-1.5">
                             <i data-lucide="route" class="w-3.5 h-3.5"></i> Trechos do Dia
                         </h3>
                         <div class="cp-surface border rounded-xl divide-y cp-border">
                         ${day.legs.map((leg, idx) => `
                             <div class="p-3.5">
-                                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold cp-accent-text mb-1">
+                                <div class="flex items-center justify-between gap-2 text-xs font-semibold cp-accent-text mb-1">
                                     <span>Trecho ${idx + 1} • ${leg.modal}</span>
                                     <span class="cp-sunken border px-2 py-0.5 rounded-md font-mono-num cp-ink-2">${leg.dist} • ${leg.time}</span>
                                 </div>
-                                <div class="text-xs font-bold cp-ink-1">
+                                <div class="text-sm font-bold cp-ink-1">
                                     ${leg.from} <span class="cp-ink-3 font-normal">→</span> ${leg.to}
                                 </div>
-                                <p class="text-[11px] cp-ink-3 mt-1">${leg.detail}</p>
+                                <p class="text-[15px] cp-ink-3 mt-1 leading-relaxed">${leg.detail}</p>
                             </div>
                         `).join('')}
                         </div>
