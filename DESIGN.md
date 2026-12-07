@@ -2,7 +2,7 @@
 name: roteiro-santiago-mapa
 world: Caderno Cartográfico dos Andes
 accent: "#8C2D2B"
-accent_dark: "#D96B52"
+accent_dark: "#E27A62"
 fonts: ["Fraunces", "Plus Jakarta Sans", "JetBrains Mono"]
 ---
 
@@ -11,7 +11,7 @@ fonts: ["Fraunces", "Plus Jakarta Sans", "JetBrains Mono"]
 ## 1. O Mundo Visual
 - **Material:** Papel mineral morno no modo claro (`#F6F3EC`) e ardósia vulcânica seca no modo escuro (`#141210`).
 - **Luz e profundidade:** Bordas finas de `1px` (`--line`) no painel lateral, cabeçalho e extratos; sem sombras em cards de conteúdo. Apenas os controles flutuantes sobre o mapa Leaflet usam elevação funcional discreta.
-- **Cor de ação única:** Carménère andino (`#8C2D2B` claro / `#D96B52` escuro), usada exclusivamente na aba ativa, no bloco principal de orçamento e nas ações primárias.
+- **Cor de ação única:** Carménère andino (`#8C2D2B` claro / `#E27A62` escuro), usada exclusivamente na aba ativa, no bloco principal de orçamento e nas ações primárias.
 
 ## 2. Tokens Principais (`index.html`)
 - `--bg`: `#F6F3EC` (dark: `#141210`)
@@ -19,9 +19,9 @@ fonts: ["Fraunces", "Plus Jakarta Sans", "JetBrains Mono"]
 - `--sunken`: `#ECE7DC` (dark: `#27231E`)
 - `--ink-1`: `#1F1C18` (dark: `#F5F1E8`)
 - `--ink-2`: `#4B453D` (dark: `#D1C9BA`)
-- `--ink-3`: `#746C61` (dark: `#9C9384`)
+- `--ink-3`: `#5C554C` (dark: `#9C9384`)
 - `--line`: `#DDD6C7` (dark: `#332D26`)
-- `--accent`: `#8C2D2B` (dark: `#D96B52`)
+- `--accent`: `#8C2D2B` (dark: `#E27A62`)
 
 ## 3. Tipografia e Números
 - **Títulos:** `Fraunces` (`letter-spacing: -0.02em`) com ponto final na moldura.
@@ -35,7 +35,7 @@ fonts: ["Fraunces", "Plus Jakarta Sans", "JetBrains Mono"]
 - **`Horários & Feriado`:** Cronograma com coluna fixa de horários em `JetBrains Mono` à esquerda e detalhes à direita.
 
 ## 5. Regras de Manutenção
-- Manter alvos de toque `>= 44px` (`min-h-11` / `min-h-10`) no mobile e sem rolagem horizontal em `360px` / `390px`.
+- Manter alvos de toque `>= 44px` (`min-h-11`), texto de leitura `>= 15px` (`text-[15px]`) e zero rolagem horizontal em `360px` / `390px`.
 - Nunca colocar card dentro de card nem usar gradientes genéricos/glassmorphism (`backdrop-blur`).
 - Preservar `:focus-visible` e `@media (prefers-reduced-motion: reduce)`.
 - Sempre incrementar `CACHE_NAME` em `sw.js` ao publicar mudanças visuais ou de conteúdo em `index.html`.
