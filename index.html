@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta id="theme-color-meta" name="theme-color" content="#4f46e5">
+    <meta id="theme-color-meta" name="theme-color" content="#8C2D2B">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="./manifest.json">
@@ -14,44 +14,146 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Leaflet CSS (Sem necessidade de API Key) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Fraunces, Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        :root {
+            --bg: #F6F3EC;
+            --surface: #FDFBF7;
+            --sunken: #ECE7DC;
+            --ink-1: #1F1C18;
+            --ink-2: #4B453D;
+            --ink-3: #746C61;
+            --line: #DDD6C7;
+            --line-strong: #C3B9A6;
+            --accent: #8C2D2B;
+            --accent-soft: #F6E6E3;
+            --accent-ink: #FDFBF7;
+            --ok: #2D6A4F;
+            --ok-soft: #E8F3EC;
+            --warn: #A16207;
+            --warn-soft: #FEF7E0;
+            --danger: #B91C1C;
+            --danger-soft: #FEEAEA;
+            --focus: #8C2D2B;
+        }
+        html.dark {
+            color-scheme: dark;
+            --bg: #141210;
+            --surface: #1D1A17;
+            --sunken: #27231E;
+            --ink-1: #F5F1E8;
+            --ink-2: #D1C9BA;
+            --ink-3: #9C9384;
+            --line: #332D26;
+            --line-strong: #4A4137;
+            --accent: #D96B52;
+            --accent-soft: rgba(217, 107, 82, 0.18);
+            --accent-ink: #141210;
+            --ok: #6EE7B7;
+            --ok-soft: rgba(45, 106, 79, 0.28);
+            --warn: #FCD34D;
+            --warn-soft: rgba(161, 98, 7, 0.28);
+            --danger: #FDA4AF;
+            --danger-soft: rgba(185, 28, 28, 0.28);
+            --focus: #D96B52;
+        }
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--ink-1);
+        }
+        .font-display {
+            font-family: 'Fraunces', Georgia, serif;
+            letter-spacing: -0.02em;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+        .num {
+            font-variant-numeric: tabular-nums;
+        }
+        .cp-bg { background-color: var(--bg); }
+        .cp-surface { background-color: var(--surface); border-color: var(--line); color: var(--ink-1); }
+        .cp-sunken { background-color: var(--sunken); border-color: var(--line); color: var(--ink-1); }
+        .cp-accent-block { background-color: var(--accent); color: var(--accent-ink); }
+        .cp-accent-soft { background-color: var(--accent-soft); color: var(--accent); border-color: var(--line); }
+        .cp-ink-1 { color: var(--ink-1); }
+        .cp-ink-2 { color: var(--ink-2); }
+        .cp-ink-3 { color: var(--ink-3); }
+        .cp-accent-text { color: var(--accent); }
+        .cp-border { border-color: var(--line); }
+        .cp-border-strong { border-color: var(--line-strong); }
+        .cp-btn {
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            color: var(--ink-1);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .cp-btn:hover { background-color: var(--sunken); border-color: var(--line-strong); }
+        .cp-btn-accent {
+            background-color: var(--accent-soft);
+            border: 1px solid transparent;
+            color: var(--accent);
+            transition: filter 0.15s ease;
+        }
+        .cp-btn-accent:hover { filter: brightness(0.96); }
+        .cp-tab-active {
+            background-color: var(--accent);
+            color: var(--accent-ink);
+            border: 1px solid var(--accent);
+        }
+        .cp-tab-idle {
+            background-color: var(--surface);
+            color: var(--ink-2);
+            border: 1px solid var(--line);
+        }
+        .cp-tab-idle:hover { background-color: var(--sunken); color: var(--ink-1); }
+        .cp-stop-item {
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .cp-stop-item:hover { background-color: var(--sunken); border-color: var(--line-strong); }
+        .cp-stop-active {
+            background-color: var(--accent-soft) !important;
+            border: 1.5px solid var(--accent) !important;
+        }
+        .cp-stop-visited {
+            background-color: var(--ok-soft);
+            border-color: var(--line);
+        }
+        :focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
         }
         /* Scrollbar personalizada */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 9999px; }
         /* Fundo de contingência caso ocorra queda temporária de rede em algum tile */
         .leaflet-container {
-            background-color: #e2e8f0;
+            background-color: var(--sunken);
             background-image:
-                linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+                linear-gradient(to right, rgba(120, 113, 108, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(120, 113, 108, 0.14) 1px, transparent 1px);
             background-size: 48px 48px;
         }
         /* Marcadores customizados no Leaflet */
-        .custom-div-icon {
-            background: transparent;
-            border: none;
-        }
+        .custom-div-icon { background: transparent; border: none; }
         .marker-pin {
             position: relative;
             width: 28px;
@@ -62,304 +164,129 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.35);
-            border: 2px solid #ffffff;
+            box-shadow: 0 3px 6px rgba(20, 18, 16, 0.28);
+            border: 2px solid #FDFBF7;
             transition: transform 0.15s ease;
         }
-        .marker-pin:hover {
-            transform: rotate(-45deg) scale(1.08);
-        }
-        .marker-pin span {
-            transform: rotate(45deg);
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 11px;
-        }
+        .marker-pin:hover { transform: rotate(-45deg) scale(1.08); }
+        .marker-pin span { transform: rotate(45deg); color: #FDFBF7; font-weight: 700; font-size: 11px; }
         .home-marker {
             width: 38px;
             height: 38px;
-            background: #0f172a;
+            background: #1F1C18;
             border-radius: 9999px;
-            border: 3px solid #fbbf24;
+            border: 3px solid #D97706;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #fbbf24;
-            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.4);
+            color: #FCD34D;
+            box-shadow: 0 4px 12px rgba(20, 18, 16, 0.35);
             font-size: 16px;
         }
         .leaflet-popup-content-wrapper {
             border-radius: 12px;
-            box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -2px rgba(15, 23, 42, 0.05);
+            background-color: var(--surface);
+            color: var(--ink-1);
+            border: 1px solid var(--line);
+            box-shadow: 0 8px 20px rgba(20, 18, 16, 0.14);
         }
-        .leaflet-popup-content {
-            margin: 12px 14px;
-            font-family: 'Inter', sans-serif;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        #exchange-rate[aria-invalid="true"] {
-            border-color: #e11d48;
-        }
-        @supports (height: 100dvh) {
-            body {
-                height: 100dvh;
-            }
-        }
+        .leaflet-popup-tip { background-color: var(--surface); }
+        .leaflet-popup-content { margin: 12px 14px; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #exchange-rate[aria-invalid="true"] { border-color: var(--danger); }
+        @supports (height: 100dvh) { body { height: 100dvh; } }
         @supports (padding: env(safe-area-inset-top)) {
-            body {
-                padding-top: env(safe-area-inset-top);
-                padding-bottom: env(safe-area-inset-bottom);
-            }
+            body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
         }
-        #sidebar-content {
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: contain;
-        }
+        #sidebar-content { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
         @media (pointer: coarse) {
-            .leaflet-control-zoom a {
-                min-width: 44px;
-                min-height: 44px;
-                line-height: 44px;
-                font-size: 24px;
-            }
+            .leaflet-control-zoom a { min-width: 44px; min-height: 44px; line-height: 44px; font-size: 24px; }
         }
-        /* Modo Dark */
-        html.dark {
-            color-scheme: dark;
+        input, select {
+            background-color: var(--surface);
+            color: var(--ink-1);
+            border-color: var(--line-strong);
         }
-        html.dark body {
-            background-color: #0f172a;
-            color: #e2e8f0;
-        }
-        html.dark header,
-        html.dark aside,
-        html.dark #mobile-view-bar {
-            background-color: #0f172a !important;
-            border-color: #1e293b !important;
-        }
-        html.dark .bg-white,
-        html.dark .bg-white\/95,
-        html.dark .bg-white\/70 {
-            background-color: #1e293b !important;
-        }
-        html.dark .bg-slate-50,
-        html.dark .bg-slate-50\/60 {
-            background-color: #162032 !important;
-        }
-        html.dark .bg-slate-100 {
-            background-color: #1e293b !important;
-        }
-        html.dark .bg-slate-200 {
-            background-color: #0b1220 !important;
-        }
-        html.dark .bg-indigo-50,
-        html.dark .bg-indigo-50\/70 {
-            background-color: rgba(49, 46, 129, 0.35) !important;
-        }
-        html.dark .bg-emerald-50,
-        html.dark .bg-emerald-50\/40,
-        html.dark .bg-emerald-50\/50,
-        html.dark .bg-emerald-50\/70 {
-            background-color: rgba(6, 78, 59, 0.32) !important;
-        }
-        html.dark .bg-amber-50 {
-            background-color: rgba(120, 53, 15, 0.32) !important;
-        }
-        html.dark .bg-teal-50\/70 {
-            background-color: rgba(19, 78, 74, 0.32) !important;
-        }
-        html.dark .bg-rose-50\/50 {
-            background-color: rgba(136, 19, 55, 0.28) !important;
-        }
-        html.dark .border-slate-100,
-        html.dark .border-slate-200,
-        html.dark .border-slate-200\/80,
-        html.dark .border-slate-200\/70,
-        html.dark .border-slate-300 {
-            border-color: #334155 !important;
-        }
-        html.dark .border-indigo-100,
-        html.dark .border-indigo-200 {
-            border-color: rgba(99, 102, 241, 0.38) !important;
-        }
-        html.dark .border-emerald-200 {
-            border-color: rgba(16, 185, 129, 0.38) !important;
-        }
-        html.dark .border-amber-200,
-        html.dark .border-amber-200\/80 {
-            border-color: rgba(245, 158, 11, 0.38) !important;
-        }
-        html.dark .border-teal-200 {
-            border-color: rgba(20, 184, 166, 0.38) !important;
-        }
-        html.dark .border-rose-200 {
-            border-color: rgba(244, 63, 94, 0.38) !important;
-        }
-        html.dark .divide-indigo-100 > :not([hidden]) ~ :not([hidden]) {
-            border-color: rgba(99, 102, 241, 0.25) !important;
-        }
-        html.dark .text-slate-900,
-        html.dark .text-slate-800 {
-            color: #f1f5f9 !important;
-        }
-        html.dark .text-slate-700,
-        html.dark .text-slate-600 {
-            color: #cbd5e1 !important;
-        }
-        html.dark .text-slate-500,
-        html.dark .text-slate-400 {
-            color: #94a3b8 !important;
-        }
-        html.dark .text-indigo-800,
-        html.dark .text-indigo-700,
-        html.dark .text-indigo-600 {
-            color: #a5b4fc !important;
-        }
-        html.dark .text-emerald-950,
-        html.dark .text-emerald-900\/90,
-        html.dark .text-emerald-700 {
-            color: #6ee7b7 !important;
-        }
-        html.dark .text-amber-950,
-        html.dark .text-amber-900,
-        html.dark .text-amber-900\/90 {
-            color: #fcd34d !important;
-        }
-        html.dark .text-teal-950,
-        html.dark .text-teal-800 {
-            color: #5eead4 !important;
-        }
-        html.dark .text-rose-700 {
-            color: #fda4af !important;
-        }
-        html.dark input,
-        html.dark select {
-            background-color: #0f172a !important;
-            color: #f8fafc !important;
-            border-color: #475569 !important;
-        }
-        html.dark ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        html.dark ::-webkit-scrollbar-thumb {
-            background: #334155;
-        }
-        html.dark .leaflet-container {
-            background-color: #0b1220;
-        }
-        html.dark .leaflet-tile-pane {
-            filter: brightness(0.86) contrast(1.06);
-        }
-        html.dark .leaflet-popup-content-wrapper,
-        html.dark .leaflet-popup-tip {
-            background-color: #1e293b;
-            color: #e2e8f0;
-        }
-        html.dark .leaflet-control-zoom a {
-            background-color: #1e293b;
-            color: #f1f5f9;
-            border-color: #334155;
-        }
-        html.dark .leaflet-control-attribution {
-            background-color: rgba(15, 23, 42, 0.8) !important;
-            color: #94a3b8 !important;
-        }
-        html.dark .leaflet-control-attribution a {
-            color: #93c5fd !important;
-        }
+        html.dark .leaflet-tile-pane { filter: brightness(0.86) contrast(1.06); }
+        html.dark .leaflet-control-zoom a { background-color: var(--surface); color: var(--ink-1); border-color: var(--line); }
+        html.dark .leaflet-control-attribution { background-color: rgba(20, 18, 16, 0.85) !important; color: var(--ink-3) !important; }
+        html.dark .leaflet-control-attribution a { color: var(--accent) !important; }
         @media print {
-            html, body {
-                height: auto !important;
-                overflow: visible !important;
-                background: #ffffff !important;
-                color: #0f172a !important;
-            }
-            @page {
-                margin: 12mm;
-            }
-            .print-avoid-break {
-                break-inside: avoid;
-                page-break-inside: avoid;
-            }
+            html, body { height: auto !important; overflow: visible !important; background: #ffffff !important; color: #1F1C18 !important; }
+            @page { margin: 12mm; }
+            .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+<body class="cp-bg cp-ink-1 h-screen flex flex-col overflow-hidden">
 
     <!-- Cabeçalho Principal -->
-    <header class="print:hidden bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3 z-20 shadow-sm shrink-0">
+    <header class="print:hidden cp-surface border-b px-3 sm:px-5 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3 z-20 shrink-0">
         <div class="flex items-center justify-between gap-2 sm:gap-3">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div class="bg-indigo-600 text-white p-2 sm:p-2.5 rounded-xl shadow-sm shrink-0">
-                    <i data-lucide="map" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="cp-accent-block p-2.5 rounded-xl shrink-0">
+                    <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-sm sm:text-lg font-bold text-slate-900 leading-tight truncate">
-                            Roteiro Santiago & Andes <span class="text-indigo-600">(30/12 a 03/01)</span>
-                        </h1>
-                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                            <i data-lucide="shield-check" class="w-3 h-3"></i> OpenStreetMap • Sem API Key
-                        </span>
-                    </div>
-                    <p class="hidden sm:flex text-xs text-slate-500 items-center gap-1.5 mt-0.5">
-                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-900 shrink-0"></span>
-                        Base: Av. Ricardo Lyon 322, Providencia (-33.4245917, -70.6083379)
+                    <span class="block text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">
+                        Santiago • 30/12 a 03/01
+                    </span>
+                    <h1 class="font-display text-base sm:text-xl font-bold cp-ink-1 leading-tight truncate">
+                        Roteiro Santiago & Andes.
+                    </h1>
+                    <p class="hidden sm:flex text-[11px] cp-ink-3 items-center gap-1.5 mt-0.5 truncate">
+                        <span class="inline-block w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>
+                        Base: Av. Ricardo Lyon 322, Providencia
                     </p>
                 </div>
             </div>
 
             <div class="flex items-center gap-1.5 lg:hidden shrink-0">
                 <button id="mobile-calc-toggle" type="button" onclick="openQuickCalc()" title="Calculadora de maquininha (CLP → R$ / US$)" aria-label="Abrir calculadora de maquininha"
-                    class="min-h-10 min-w-10 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold flex items-center justify-center cursor-pointer">
+                    class="cp-btn-accent min-h-11 min-w-11 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center cursor-pointer">
                     <i data-lucide="calculator" class="w-4 h-4"></i>
                 </button>
                 <button id="mobile-currency-toggle" type="button" onclick="toggleMobileCurrency()" aria-expanded="false" aria-controls="currency-controls"
-                    class="min-h-10 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
-                    <i data-lucide="coins" class="w-3.5 h-3.5 text-indigo-600"></i>
-                    <span id="mobile-currency-summary">183 CLP • BRL</span>
+                    class="cp-btn min-h-11 px-2.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="coins" class="w-3.5 h-3.5 cp-accent-text"></i>
+                    <span id="mobile-currency-summary" class="num">183 CLP • BRL</span>
                 </button>
                 <button id="mobile-theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false" title="Alternar modo claro/escuro" aria-label="Alternar modo claro ou escuro"
-                    class="min-h-10 min-w-10 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center cursor-pointer">
-                    <i data-lucide="moon" class="w-4 h-4 text-slate-700"></i>
+                    class="cp-btn min-h-11 min-w-11 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center cursor-pointer">
+                    <i data-lucide="moon" class="w-4 h-4 cp-accent-text"></i>
                 </button>
             </div>
         </div>
 
         <div id="currency-controls" class="hidden lg:flex items-center flex-wrap gap-2 self-start lg:self-auto shrink-0">
-            <label for="exchange-rate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">R$ 1 =</label>
+            <label for="exchange-rate" class="text-[11px] font-semibold cp-ink-2 whitespace-nowrap">R$ 1 =</label>
             <input id="exchange-rate" type="number" min="0.01" step="0.1" value="183" inputmode="decimal"
                 aria-label="Cotação em pesos chilenos por real brasileiro"
                 aria-describedby="exchange-rate-error"
                 oninput="updateExchangeRate(this.value)"
-                class="w-20 min-h-11 rounded-lg border border-slate-300 px-2 text-base sm:text-sm text-slate-900">
-            <span class="text-[11px] font-semibold text-slate-600">CLP</span>
+                class="w-20 min-h-11 rounded-xl border px-2.5 text-base sm:text-sm font-semibold num">
+            <span class="text-[11px] font-semibold cp-ink-2">CLP</span>
             <button id="refresh-rate-btn" type="button" onclick="fetchLiveExchangeRate()" title="Buscar cotação atualizada BRL → CLP" aria-label="Atualizar cotação BRL para CLP"
-                class="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1 cursor-pointer">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600"></i>
+                class="cp-btn min-h-11 min-w-11 rounded-xl px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 cp-accent-text"></i>
                 <span class="hidden sm:inline">Atualizar</span>
             </button>
             <button id="currency-toggle" type="button" onclick="toggleCurrency()" aria-pressed="false"
-                class="min-h-11 rounded-lg bg-indigo-50 px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-100 cursor-pointer">
+                class="cp-btn-accent min-h-11 rounded-xl px-3 text-xs font-bold cursor-pointer">
                 Exibir em: BRL
             </button>
             <button id="desktop-calc-toggle" type="button" onclick="openQuickCalc()" title="Calculadora de maquininha (CLP → R$ / US$)" aria-label="Abrir calculadora de maquininha"
-                class="hidden lg:inline-flex min-h-11 rounded-lg bg-indigo-50 px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-100 items-center gap-1.5 cursor-pointer">
+                class="cp-btn-accent hidden lg:inline-flex min-h-11 rounded-xl px-3 text-xs font-bold items-center gap-1.5 cursor-pointer">
                 <i data-lucide="calculator" class="w-4 h-4"></i>
                 <span>Calculadora</span>
             </button>
             <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false" title="Alternar modo claro/escuro" aria-label="Alternar modo claro ou escuro"
-                class="hidden lg:inline-flex min-h-11 min-w-11 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 items-center justify-center gap-1.5 cursor-pointer">
-                <i data-lucide="moon" class="w-4 h-4 text-indigo-600"></i>
+                class="cp-btn hidden lg:inline-flex min-h-11 min-w-11 rounded-xl px-2.5 text-xs font-bold items-center justify-center cursor-pointer">
+                <i data-lucide="moon" class="w-4 h-4 cp-accent-text"></i>
             </button>
-            <span id="exchange-rate-status" class="hidden text-[10px] font-medium text-emerald-700" role="status"></span>
-            <span id="exchange-rate-error" class="hidden text-[10px] font-medium text-rose-700" role="status"></span>
+            <span id="exchange-rate-status" class="hidden text-[10px] font-medium" style="color: var(--ok)" role="status"></span>
+            <span id="exchange-rate-error" class="hidden text-[10px] font-medium" style="color: var(--danger)" role="status"></span>
         </div>
 
         <!-- Abas de Navegação -->
@@ -369,19 +296,19 @@
     </header>
 
     <!-- Alternador de Visualização no Celular -->
-    <div id="mobile-view-bar" class="print:hidden lg:hidden bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-10" role="group" aria-label="Modo de visualização no celular">
-        <span class="text-[11px] font-semibold text-slate-500">Visualização:</span>
-        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl flex-1 max-w-[260px]">
+    <div id="mobile-view-bar" class="print:hidden lg:hidden cp-surface border-b px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-10" role="group" aria-label="Modo de visualização no celular">
+        <span class="text-[11px] font-semibold cp-ink-3">Visualização:</span>
+        <div class="cp-sunken grid grid-cols-3 gap-1 p-1 rounded-xl flex-1 max-w-[260px]">
             <button type="button" data-mobile-view="map" onclick="setMobileView('map')" aria-pressed="false"
-                class="min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
+                class="min-h-10 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer cp-ink-2">
                 <i data-lucide="map-pinned" class="w-3.5 h-3.5"></i> Mapa
             </button>
             <button type="button" data-mobile-view="split" onclick="setMobileView('split')" aria-pressed="true"
-                class="min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer bg-slate-900 text-white shadow-sm">
+                class="cp-tab-active min-h-10 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer">
                 <i data-lucide="columns-2" class="w-3.5 h-3.5"></i> Dividido
             </button>
             <button type="button" data-mobile-view="list" onclick="setMobileView('list')" aria-pressed="false"
-                class="min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer text-slate-600 hover:text-slate-900">
+                class="min-h-10 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer cp-ink-2">
                 <i data-lucide="list" class="w-3.5 h-3.5"></i> Roteiro
             </button>
         </div>
@@ -391,159 +318,159 @@
     <main class="print:hidden flex-1 min-h-0 flex flex-col-reverse lg:flex-row overflow-hidden relative">
 
         <!-- Painel Lateral (Detalhes, Trechos, Paradas e Comparativo) -->
-        <aside id="sidebar-panel" class="w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-[54%] lg:h-full z-10 shadow-lg lg:shadow-none">
-            <div id="sidebar-content" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <aside id="sidebar-panel" class="w-full min-h-0 lg:w-[440px] xl:w-[485px] cp-surface border-t lg:border-t-0 lg:border-r flex flex-col h-[54%] lg:h-full z-10">
+            <div id="sidebar-content" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
                 <!-- Conteúdo dinâmico via JavaScript -->
             </div>
         </aside>
 
         <!-- Mapa Interativo -->
-        <section id="map-panel" class="flex-1 min-h-0 relative h-[46%] lg:h-full bg-slate-200">
+        <section id="map-panel" class="flex-1 min-h-0 relative h-[46%] lg:h-full cp-sunken">
             <div id="map" class="w-full h-full z-0"></div>
 
             <!-- Badge de Status da Rota no Canto Superior Esquerdo -->
-            <div id="route-status-pill" class="hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl shadow-sm border border-slate-200/80 absolute top-4 left-4 z-[1000] text-[11px] font-medium text-slate-600">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <div id="route-status-pill" class="cp-surface border hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl shadow-sm absolute top-4 left-4 z-[1000] text-[11px] font-medium cp-ink-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                 <span id="route-status-text">Carregando mapa e rotas...</span>
             </div>
 
             <!-- Toast de Status do GPS / Mapa -->
-            <div id="map-toast" class="hidden items-center gap-2 bg-slate-900/90 text-white px-3 py-1.5 rounded-xl shadow-md absolute top-16 left-4 z-[1000] text-[11px] font-medium" role="status"></div>
+            <div id="map-toast" class="cp-accent-block hidden items-center gap-2 px-3 py-1.5 rounded-xl shadow-md absolute top-16 left-4 z-[1000] text-[11px] font-medium" role="status"></div>
 
             <!-- Botão Enquadrar Rota -->
-            <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" aria-label="Centralizar mapa na rota atual" class="min-h-11 min-w-11 bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-3 right-3 sm:top-4 sm:right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-                <i data-lucide="maximize-2" class="w-4 h-4 text-indigo-600"></i>
+            <button onclick="resetCurrentBounds()" type="button" title="Centralizar rota atual" aria-label="Centralizar mapa na rota atual" class="cp-btn min-h-11 min-w-11 p-2.5 rounded-xl shadow-sm absolute top-3 right-3 sm:top-4 sm:right-4 z-[1000] flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <i data-lucide="maximize-2" class="w-4 h-4 cp-accent-text"></i>
                 <span class="hidden sm:inline">Enquadrar Rota</span>
             </button>
 
             <!-- Botão Minha Localização (GPS) -->
-            <button id="locate-user-btn" onclick="locateUser()" type="button" title="Mostrar minha localização atual (GPS)" aria-label="Mostrar minha localização atual no mapa" class="min-h-11 min-w-11 bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute top-16 right-3 sm:top-16 sm:right-4 z-[1000] transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-                <i data-lucide="locate-fixed" class="w-4 h-4 text-emerald-600"></i>
+            <button id="locate-user-btn" onclick="locateUser()" type="button" title="Mostrar minha localização atual (GPS)" aria-label="Mostrar minha localização atual no mapa" class="cp-btn min-h-11 min-w-11 p-2.5 rounded-xl shadow-sm absolute top-16 right-3 sm:top-16 sm:right-4 z-[1000] flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <i data-lucide="locate-fixed" class="w-4 h-4" style="color: var(--ok)"></i>
                 <span class="hidden sm:inline">Onde estou</span>
             </button>
 
             <!-- Seletor de Camada do Mapa -->
-            <div class="flex items-center gap-1 bg-white/95 backdrop-blur-sm p-1 rounded-xl shadow-md border border-slate-200/80 absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1000]" role="group" aria-label="Camada do mapa">
+            <div class="cp-surface border flex items-center gap-1 p-1 rounded-xl shadow-sm absolute bottom-3 left-3 sm:bottom-5 sm:left-4 z-[1000]" role="group" aria-label="Camada do mapa">
                 <button type="button" data-map-layer="street" onclick="setMapLayer('street')" aria-pressed="true"
-                    class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer bg-slate-900 text-white">
+                    class="cp-tab-active min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">
                     Mapa
                 </button>
                 <button type="button" data-map-layer="hot" onclick="setMapLayer('hot')" aria-pressed="false"
-                    class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+                    class="min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer cp-ink-2">
                     Claro
                 </button>
                 <button type="button" data-map-layer="imagery" onclick="setMapLayer('imagery')" aria-pressed="false"
-                    class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+                    class="min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer cp-ink-2">
                     Satélite
                 </button>
                 <button type="button" data-map-layer="topo" onclick="setMapLayer('topo')" aria-pressed="false"
-                    class="min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+                    class="min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer cp-ink-2">
                     Relevo
                 </button>
             </div>
 
             <!-- Botão Legenda no Mobile -->
             <button id="mobile-legend-btn" type="button" onclick="toggleMobileLegend()" aria-expanded="false" aria-controls="map-legend" aria-label="Mostrar ou ocultar legenda do mapa"
-                class="sm:hidden min-h-10 min-w-10 bg-white/95 hover:bg-slate-50 text-slate-700 p-2.5 rounded-xl shadow-md border border-slate-200 absolute bottom-3 right-3 z-[1000] flex items-center justify-center cursor-pointer">
-                <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+                class="cp-btn sm:hidden min-h-11 min-w-11 p-2.5 rounded-xl shadow-sm absolute bottom-3 right-3 z-[1000] flex items-center justify-center cursor-pointer">
+                <i data-lucide="layers" class="w-4 h-4 cp-accent-text"></i>
             </button>
 
             <!-- Legenda Flutuante -->
-            <div id="map-legend" class="hidden sm:flex flex-col gap-1.5 bg-white/95 backdrop-blur-sm p-3 rounded-xl shadow-md border border-slate-200/80 absolute bottom-16 right-3 sm:bottom-5 sm:right-5 z-[1000] text-xs max-w-[245px]">
-                <div class="font-bold text-slate-700 border-b border-slate-100 pb-1 flex items-center justify-between gap-2">
-                    <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i> Legenda do Mapa</span>
-                    <button type="button" onclick="toggleMobileLegend(false)" aria-label="Fechar legenda" class="sm:hidden text-slate-400 hover:text-slate-700 text-xs font-bold px-1">✕</button>
+            <div id="map-legend" class="cp-surface border hidden sm:flex flex-col gap-1.5 p-3 rounded-xl shadow-sm absolute bottom-16 right-3 sm:bottom-5 sm:right-5 z-[1000] text-xs max-w-[250px]">
+                <div class="font-bold cp-ink-1 border-b cp-border pb-1 flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 cp-accent-text"></i> Legenda do Mapa</span>
+                    <button type="button" onclick="toggleMobileLegend(false)" aria-label="Fechar legenda" class="sm:hidden cp-ink-3 text-xs font-bold px-1">✕</button>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-4 h-4 rounded-full bg-slate-900 border-2 border-amber-400 inline-flex items-center justify-center text-[9px] text-amber-400 font-bold shrink-0">★</span>
-                    <span class="text-slate-600 truncate">Hotel: Av. Ricardo Lyon 322</span>
+                    <span class="w-4 h-4 rounded-full bg-stone-900 border-2 border-amber-400 inline-flex items-center justify-center text-[9px] text-amber-400 font-bold shrink-0">★</span>
+                    <span class="cp-ink-2 truncate">Hotel: Av. Ricardo Lyon 322</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 1 (30/12) — Chegada & Centro</span>
+                    <span class="w-3 h-3 rounded-full bg-[#8C2D2B] inline-block shrink-0"></span>
+                    <span class="cp-ink-2">Dia 1 (30/12) — Chegada & Centro</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 2 (31/12) — Concha y Toro & Torre Entel</span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-700 inline-block shrink-0"></span>
+                    <span class="cp-ink-2">Dia 2 (31/12) — Concha y Toro & Torre Entel</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-amber-500 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 3 (01/01) — Andes & Termas (Fechado)</span>
+                    <span class="w-3 h-3 rounded-full bg-amber-600 inline-block shrink-0"></span>
+                    <span class="cp-ink-2">Dia 3 (01/01) — Andes & Termas (Fechado)</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-rose-600 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 4 (02/01) — Parques Urbanos</span>
+                    <span class="w-3 h-3 rounded-full bg-rose-700 inline-block shrink-0"></span>
+                    <span class="cp-ink-2">Dia 4 (02/01) — Parques Urbanos</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-violet-600 inline-block shrink-0"></span>
-                    <span class="text-slate-600">Dia 5 (03/01) — Retorno Aeroporto</span>
+                    <span class="w-3 h-3 rounded-full bg-violet-700 inline-block shrink-0"></span>
+                    <span class="cp-ink-2">Dia 5 (03/01) — Retorno Aeroporto</span>
                 </div>
-                <div id="legend-provider-note" class="pt-1 border-t border-slate-100 text-[10px] text-slate-400">
-                    Mapa: ArcGIS World Street Map • Rotas: OSRM
+                <div id="legend-provider-note" class="pt-1 border-t cp-border text-[10px] cp-ink-3">
+                    Mapa: OpenStreetMap • Rotas: OSRM
                 </div>
             </div>
         </section>
     </main>
 
     <!-- Modal Calculadora Rápida de Maquininha (CLP -> BRL & USD) -->
-    <div id="quick-calc-modal" class="hidden fixed inset-0 z-[2000] bg-slate-950/60 backdrop-blur-sm p-4 items-center justify-center print:hidden" onclick="if(event.target===this) closeQuickCalc()" role="dialog" aria-modal="true" aria-labelledby="quick-calc-title">
-        <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl p-5 space-y-4">
+    <div id="quick-calc-modal" class="hidden fixed inset-0 z-[2000] bg-black/55 p-4 items-center justify-center print:hidden" onclick="if(event.target===this) closeQuickCalc()" role="dialog" aria-modal="true" aria-labelledby="quick-calc-title">
+        <div class="cp-surface border w-full max-w-md rounded-2xl shadow-xl p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <div class="p-2 rounded-xl bg-indigo-600 text-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="cp-accent-block p-2 rounded-xl">
                         <i data-lucide="calculator" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h2 id="quick-calc-title" class="text-sm font-bold text-slate-900">Calculadora de Maquininha</h2>
-                        <p class="text-[11px] text-slate-500">Converta CLP na hora para Real e Dólar (Conta Global)</p>
+                        <h2 id="quick-calc-title" class="font-display text-base font-bold cp-ink-1">Calculadora de Maquininha</h2>
+                        <p class="text-[11px] cp-ink-3">Converta CLP na hora para Real e Dólar</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeQuickCalc()" aria-label="Fechar calculadora" class="min-h-10 min-w-10 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+                <button type="button" onclick="closeQuickCalc()" aria-label="Fechar calculadora" class="cp-btn min-h-11 min-w-11 rounded-xl font-bold text-sm cursor-pointer">✕</button>
             </div>
 
             <div class="space-y-2">
-                <label for="quick-calc-clp" class="text-xs font-bold text-slate-700 block">Valor em Pesos Chilenos (CLP)</label>
+                <label for="quick-calc-clp" class="text-xs font-bold cp-ink-2 block">Valor em Pesos Chilenos (CLP)</label>
                 <input id="quick-calc-clp" type="number" min="0" step="500" inputmode="decimal" placeholder="Ex: 35000"
                     oninput="updateQuickCalc()"
-                    class="w-full min-h-12 rounded-xl border border-slate-300 px-3 text-base font-bold text-slate-900">
+                    class="w-full min-h-12 rounded-xl border px-3 text-base font-bold num">
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="addQuickCalcAmount(5000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">+5k</button>
-                    <button type="button" onclick="addQuickCalcAmount(10000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">+10k</button>
-                    <button type="button" onclick="addQuickCalcAmount(20000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">+20k</button>
-                    <button type="button" onclick="addQuickCalcAmount(0, true)" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 cursor-pointer ml-auto">Limpar</button>
+                    <button type="button" onclick="addQuickCalcAmount(5000)" class="cp-btn min-h-10 px-3 rounded-lg text-xs font-bold num cursor-pointer">+5k</button>
+                    <button type="button" onclick="addQuickCalcAmount(10000)" class="cp-btn min-h-10 px-3 rounded-lg text-xs font-bold num cursor-pointer">+10k</button>
+                    <button type="button" onclick="addQuickCalcAmount(20000)" class="cp-btn min-h-10 px-3 rounded-lg text-xs font-bold num cursor-pointer">+20k</button>
+                    <button type="button" onclick="addQuickCalcAmount(0, true)" class="cp-btn-accent min-h-10 px-3 rounded-lg text-xs font-bold cursor-pointer ml-auto">Limpar</button>
                 </div>
             </div>
 
-            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                    <input id="quick-calc-tip" type="checkbox" onchange="updateQuickCalc()" class="w-4 h-4 rounded border-slate-300 text-indigo-600 cursor-pointer">
-                    <span>Incluir +10% propina (gorjeta)</span>
+            <div class="cp-sunken border flex items-center justify-between gap-3 rounded-xl p-3">
+                <label class="flex items-center gap-2 text-xs font-semibold cp-ink-2 cursor-pointer">
+                    <input id="quick-calc-tip" type="checkbox" onchange="updateQuickCalc()" class="w-4 h-4 rounded cursor-pointer">
+                    <span>Incluir +10% propina</span>
                 </label>
-                <div class="flex items-center gap-1 text-[11px] text-slate-600">
+                <div class="flex items-center gap-1 text-[11px] cp-ink-2">
                     <label for="quick-calc-usd-rate" class="whitespace-nowrap">US$ 1 = R$</label>
                     <input id="quick-calc-usd-rate" type="number" min="0.01" step="0.01" value="5.50" inputmode="decimal"
                         oninput="updateUsdPerBrl(this.value)"
-                        class="w-16 rounded-lg border border-slate-300 px-1.5 py-1 text-base sm:text-xs font-bold text-slate-900">
+                        class="w-16 min-h-9 rounded-lg border px-1.5 py-1 text-base sm:text-xs font-bold num">
                 </div>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
-                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Total CLP</span>
-                    <span id="quick-calc-out-clp" class="text-sm font-extrabold text-slate-900 mt-1 block">$ 0</span>
+                <div class="cp-sunken border rounded-xl p-3 text-center">
+                    <span class="text-[10px] font-bold uppercase cp-ink-3 block">Total CLP</span>
+                    <span id="quick-calc-out-clp" class="text-sm font-bold cp-ink-1 mt-1 block font-mono-num">$ 0</span>
                 </div>
-                <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-center">
-                    <span class="text-[10px] font-bold uppercase text-indigo-700 block">Em Reais</span>
-                    <span id="quick-calc-out-brl" class="text-sm font-extrabold text-slate-900 mt-1 block">R$ 0,00</span>
+                <div class="cp-accent-soft border rounded-xl p-3 text-center">
+                    <span class="text-[10px] font-bold uppercase block">Em Reais</span>
+                    <span id="quick-calc-out-brl" class="text-sm font-bold cp-ink-1 mt-1 block font-mono-num">R$ 0,00</span>
                 </div>
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
-                    <span class="text-[10px] font-bold uppercase text-emerald-700 block">Conta Global</span>
-                    <span id="quick-calc-out-usd" class="text-sm font-extrabold text-slate-900 mt-1 block">US$ 0,00</span>
+                <div class="rounded-xl border p-3 text-center" style="background-color: var(--ok-soft); border-color: var(--line);">
+                    <span class="text-[10px] font-bold uppercase block" style="color: var(--ok)">Conta Global</span>
+                    <span id="quick-calc-out-usd" class="text-sm font-bold cp-ink-1 mt-1 block font-mono-num">US$ 0,00</span>
                 </div>
             </div>
 
-            <p class="text-[11px] text-slate-500 leading-relaxed">
-                Lembrete na maquininha: <strong>Crédito → sem parcelas → pagar em CLP</strong> (nunca em BRL/USD).
+            <p class="text-[11px] cp-ink-3 leading-relaxed">
+                Lembrete na maquininha: <strong class="cp-ink-1">Crédito → sem parcelas → pagar em CLP</strong> (nunca em BRL/USD).
             </p>
         </div>
     </div>
@@ -570,7 +497,7 @@
                 id: "all",
                 label: "Todos os Dias",
                 shortLabel: "Todos os Dias",
-                color: "#4f46e5",
+                color: "#8C2D2B",
                 title: "Visão Geral: 5 Dias em Santiago & Andes",
                 subtitle: "30/12/2026 (Chegada) até 03/01/2027 (Retorno ao Aeroporto)",
                 summary: "Mapa consolidado com todos os deslocamentos a partir da Av. Ricardo Lyon 322 (-33.4245917, -70.6083379): Centro Histórico (30/12), Vinícola Concha y Toro Premium (Pirque) e virada gratuita na Torre Entel (31/12), Cajón del Maipo, Embalse El Yeso e Termas Valle de Colina no feriado (01/01), Parques Urbanos com cidade aberta (02/01) e retorno ao Aeroporto (03/01)."
@@ -579,8 +506,8 @@
                 id: "day1",
                 label: "Dia 1 (30/12)",
                 shortLabel: "30/12",
-                color: "#4f46e5",
-                badgeBg: "bg-indigo-100 text-indigo-800",
+                color: "#8C2D2B",
+                badgeBg: "bg-[#F6E6E3] text-[#8C2D2B]",
                 title: "Dia 1 (30/12/2026) — Chegada e Centro Histórico",
                 subtitle: "Aeroporto -> Hospedagem [22,1 km / ~19-35 min] -> Circuito Urbano [~16,4 km]",
                 carVerdict: {
@@ -1255,10 +1182,10 @@
             document.querySelectorAll('[data-map-layer]').forEach(btn => {
                 const isActive = btn.dataset.mapLayer === selectedProviderId;
                 btn.setAttribute('aria-pressed', String(isActive));
-                btn.className = `min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                btn.className = `min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                     isActive
-                        ? 'bg-slate-900 text-white shadow-sm'
-                        : 'text-slate-700 hover:bg-slate-100'
+                        ? 'cp-tab-active'
+                        : 'cp-ink-2 hover:opacity-80'
                 }`;
             });
 
@@ -1293,7 +1220,7 @@
 
             const themeColorMeta = document.getElementById('theme-color-meta');
             if (themeColorMeta) {
-                themeColorMeta.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
+                themeColorMeta.setAttribute('content', isDark ? '#141210' : '#8C2D2B');
             }
 
             const iconName = isDark ? 'sun' : 'moon';
@@ -1302,7 +1229,7 @@
                 if (!btn) return;
                 btn.setAttribute('aria-pressed', String(isDark));
                 btn.title = isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro';
-                btn.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${isDark ? 'text-amber-400' : 'text-indigo-600'}"></i>`;
+                btn.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${isDark ? 'text-amber-400' : 'cp-accent-text'}"></i>`;
             });
             lucide.createIcons();
         }
@@ -1596,12 +1523,12 @@
                 .bindPopup(`
                     <div class="min-w-[220px]">
                         <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 rounded-full mb-1">Hospedagem Base</span>
-                        <h3 class="font-bold text-slate-900 text-sm">${BASE_HOTEL.name}</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">${BASE_HOTEL.address}</p>
-                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">${BASE_HOTEL.notes}</p>
-                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5">
-                            <a href="${homeMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold no-underline">Google Maps ↗</a>
-                            <button type="button" data-copy-address="${escapeHtmlAttr(BASE_HOTEL.address)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">Copiar</button>
+                        <h3 class="font-bold cp-ink-1 text-sm">${BASE_HOTEL.name}</h3>
+                        <p class="text-[11px] cp-ink-3 mt-0.5">${BASE_HOTEL.address}</p>
+                        <p class="text-xs cp-ink-2 mt-2 leading-relaxed">${BASE_HOTEL.notes}</p>
+                        <div class="mt-2.5 pt-2 border-t cp-border flex items-center gap-1.5">
+                            <a href="${homeMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center min-h-9 inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg cp-accent-block text-[11px] font-bold no-underline">Google Maps ↗</a>
+                            <button type="button" data-copy-address="${escapeHtmlAttr(BASE_HOTEL.address)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Copiar</button>
                         </div>
                     </div>
                 `);
@@ -1635,14 +1562,14 @@
                                     <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full text-white" style="background-color: ${day.color}">
                                         ${day.shortLabel} • Ponto ${stop.step}
                                     </span>
-                                    <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
+                                    <span class="text-[11px] font-mono-num font-semibold cp-ink-3">${stop.time}</span>
                                 </div>
-                                <h3 class="font-bold text-slate-900 text-sm leading-snug">${stop.name}</h3>
-                                <p class="text-[11px] text-slate-500 mt-0.5">${stop.address}</p>
-                                <p class="text-xs text-slate-700 mt-2 leading-relaxed">${stop.desc}</p>
-                                <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5">
-                                    <a href="${stopMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold no-underline">Google Maps ↗</a>
-                                    <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">Copiar</button>
+                                <h3 class="font-bold cp-ink-1 text-sm leading-snug">${stop.name}</h3>
+                                <p class="text-[11px] cp-ink-3 mt-0.5">${stop.address}</p>
+                                <p class="text-xs cp-ink-2 mt-2 leading-relaxed">${stop.desc}</p>
+                                <div class="mt-2.5 pt-2 border-t cp-border flex items-center gap-1.5">
+                                    <a href="${stopMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center min-h-9 inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg cp-accent-block text-[11px] font-bold no-underline">Google Maps ↗</a>
+                                    <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-9 px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Copiar</button>
                                 </div>
                             </div>
                         `);
@@ -1695,12 +1622,7 @@
         function updateActiveStopHighlight() {
             document.querySelectorAll('[data-stop-key]').forEach(btn => {
                 const isActive = btn.dataset.stopKey === activeStopKey;
-                btn.classList.toggle('ring-2', isActive);
-                btn.classList.toggle('ring-indigo-500', isActive);
-                btn.classList.toggle('bg-indigo-50', isActive);
-                btn.classList.toggle('border-indigo-300', isActive);
-                btn.classList.toggle('bg-slate-50', !isActive);
-                btn.classList.toggle('border-slate-200/80', !isActive);
+                btn.classList.toggle('cp-stop-active', isActive);
                 btn.setAttribute('aria-current', isActive ? 'true' : 'false');
             });
         }
@@ -1769,8 +1691,8 @@
             const secondaryRange = roundUpperBrl && secondaryCurrency === 'BRL'
                 ? `${formatMoney(min, 'BRL')} – R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Math.ceil(max / exchangeRateClpPerBrl))}`
                 : formatCurrencyRange(min, max, secondaryCurrency);
-            return `<span class="font-bold text-slate-900">${primaryRange}</span>
-                <span class="block text-[10px] font-medium text-slate-500">≈ ${secondaryRange}</span>`;
+            return `<span class="font-bold cp-ink-1 num">${primaryRange}</span>
+                <span class="block text-[10px] font-medium cp-ink-3 num">≈ ${secondaryRange}</span>`;
         }
 
         function renderBudgetAmount(clp, roundUpBrl = false) {
@@ -1781,8 +1703,8 @@
             const primaryAmount = mainCurrency === 'BRL' && roundUpBrl
                 ? brlAmount
                 : formatMoney(clp, mainCurrency);
-            return `<span class="font-bold text-slate-900">${primaryAmount}</span>
-                <span class="block text-[10px] font-medium text-slate-500">≈ ${secondaryCurrency === 'BRL' ? brlAmount : formatMoney(clp, secondaryCurrency)}</span>`;
+            return `<span class="font-bold cp-ink-1 num">${primaryAmount}</span>
+                <span class="block text-[10px] font-medium cp-ink-3 num">≈ ${secondaryCurrency === 'BRL' ? brlAmount : formatMoney(clp, secondaryCurrency)}</span>`;
         }
 
         function getScenarioValue(min, max) {
@@ -1841,61 +1763,76 @@
             const budget = DAILY_BUDGETS[dayKey];
             const cumulative = getCumulativeBudgetRange(dayKey);
             return `
-                <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3" aria-label="Gastos estimados ${day.label}">
-                    <div class="flex items-start justify-between gap-3">
+                <section class="cp-surface border rounded-xl p-4 space-y-3" aria-label="Gastos estimados ${day.label}">
+                    <div class="flex items-start justify-between gap-3 pb-3 border-b cp-border">
                         <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Faixa estimada do casal no dia</h3>
+                            <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-accent-text">${day.label} • extrato do dia</h3>
                             <p class="mt-1">${renderBudgetRange(budget.minClp, budget.maxClp)}</p>
-                            <p class="mt-1 text-[10px] text-slate-600">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioValue(budget.minClp, budget.maxClp))}</p>
+                            <p class="mt-1 text-[11px] cp-ink-3">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioValue(budget.minClp, budget.maxClp))}</p>
                         </div>
                         <div class="text-right">
-                            <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Acumulado</span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider cp-ink-3">Acumulado</span>
                             <p class="mt-1">${renderBudgetRange(cumulative.min, cumulative.max, dayKey === 'day5')}</p>
-                            <p class="mt-1 text-[10px] text-slate-600">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioCumulativeTotal(dayKey), dayKey === 'day5' && budgetScenario === 'maximum')}</p>
+                            <p class="mt-1 text-[11px] cp-ink-3">Cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioCumulativeTotal(dayKey), dayKey === 'day5' && budgetScenario === 'maximum')}</p>
                         </div>
                     </div>
-                    <ul class="divide-y divide-indigo-100 text-xs">
+                    <ul class="divide-y cp-border text-xs">
                         ${budget.items.map(item => `
-                            <li class="flex items-start justify-between gap-3 py-2">
-                                <span class="min-w-0 text-slate-700">${item.label}${item.detail ? `<span class="mt-0.5 block text-[10px] text-slate-500">${item.detail}</span>` : ''}</span>
+                            <li class="flex items-start justify-between gap-3 py-2.5">
+                                <span class="min-w-0 cp-ink-2">${item.label}${item.detail ? `<span class="mt-0.5 block text-[11px] cp-ink-3">${item.detail}</span>` : ''}</span>
                                 <span class="shrink-0 text-right">${renderBudgetRange(item.minClp, item.maxClp)}</span>
                             </li>
                         `).join('')}
                     </ul>
-                    <p class="text-[10px] leading-relaxed text-slate-500">Faixas estimadas para 2 pessoas, sem compras pessoais; BRL arredondado para o real inteiro.</p>
+                    <p class="text-[11px] leading-relaxed cp-ink-3">Faixas estimadas para 2 pessoas, sem compras pessoais; BRL arredondado para o real inteiro.</p>
                 </section>
             `;
         }
 
         function renderTripBudgetCard() {
             const trip = getTripBudgetRange();
+            const scenarioTotal = getScenarioTripTotal();
+            const isMax = budgetScenario === 'maximum';
+            const scenarioMain = isMax && mainCurrency === 'BRL'
+                ? `R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Math.ceil(scenarioTotal / exchangeRateClpPerBrl))}`
+                : formatMoney(scenarioTotal, mainCurrency);
+            const scenarioAlt = mainCurrency === 'BRL'
+                ? formatMoney(scenarioTotal, 'CLP')
+                : `R$ ${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(isMax ? Math.ceil(scenarioTotal / exchangeRateClpPerBrl) : Math.round(scenarioTotal / exchangeRateClpPerBrl))}`;
             return `
-                <section class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Acumulado estimado do casal (2 pessoas)</h3>
-                            <p class="mt-1">${renderBudgetRange(trip.min, trip.max, true)}</p>
+                <section class="space-y-4">
+                    <div class="cp-accent-block rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-[0.12em] opacity-85">Total estimado do casal (5 dias)</span>
+                            <i data-lucide="wallet" class="h-4 w-4 opacity-90 shrink-0"></i>
                         </div>
-                        <i data-lucide="wallet" class="h-5 w-5 shrink-0 text-indigo-700"></i>
+                        <div class="font-display text-2xl sm:text-3xl font-bold num leading-none pt-1">
+                            ${scenarioMain}
+                        </div>
+                        <p class="text-xs opacity-90 num">
+                            Cenário ${getScenarioLabel()} (≈ ${scenarioAlt}) • Faixa: ${formatCurrencyRange(trip.min, trip.max, mainCurrency)}
+                        </p>
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-white p-3">
-                        <label for="budget-scenario" class="text-xs font-bold text-slate-700">Simulador de faixa</label>
-                        <select id="budget-scenario" onchange="updateBudgetScenario(this.value)" class="min-h-11 rounded-lg border border-slate-300 px-3 text-base sm:text-sm font-semibold text-slate-900">
-                            <option value="minimum" ${budgetScenario === 'minimum' ? 'selected' : ''}>Mínima</option>
-                            <option value="average" ${budgetScenario === 'average' ? 'selected' : ''}>Média</option>
-                            <option value="maximum" ${budgetScenario === 'maximum' ? 'selected' : ''}>Máxima</option>
-                        </select>
-                        <span class="w-full text-xs text-slate-600">Total no cenário ${getScenarioLabel()}: ${renderBudgetAmount(getScenarioTripTotal(), budgetScenario === 'maximum')}</span>
+
+                    <div class="cp-surface border rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b cp-border">
+                            <label for="budget-scenario" class="text-xs font-bold cp-ink-1">Simulador de faixa</label>
+                            <select id="budget-scenario" onchange="updateBudgetScenario(this.value)" class="min-h-11 rounded-xl border px-3 text-base sm:text-sm font-semibold">
+                                <option value="minimum" ${budgetScenario === 'minimum' ? 'selected' : ''}>Mínima</option>
+                                <option value="average" ${budgetScenario === 'average' ? 'selected' : ''}>Média</option>
+                                <option value="maximum" ${budgetScenario === 'maximum' ? 'selected' : ''}>Máxima</option>
+                            </select>
+                        </div>
+                        <ul class="divide-y cp-border text-xs">
+                            ${DAY_KEYS.map(key => `
+                                <li class="flex items-center justify-between gap-3 py-2.5">
+                                    <span class="font-medium cp-ink-2">${ITINERARY_DATA[key].label}</span>
+                                    <span class="text-right">${renderBudgetRange(DAILY_BUDGETS[key].minClp, DAILY_BUDGETS[key].maxClp)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <p class="text-[11px] leading-relaxed cp-ink-3">Estimativas para 2 pessoas (5 dias), sem compras pessoais. A faixa Média usa o ponto médio.</p>
                     </div>
-                    <ul class="divide-y divide-indigo-100 text-xs">
-                        ${DAY_KEYS.map(key => `
-                            <li class="flex items-center justify-between gap-3 py-2">
-                                <span class="text-slate-700">${ITINERARY_DATA[key].label}</span>
-                                <span class="text-right">${renderBudgetRange(DAILY_BUDGETS[key].minClp, DAILY_BUDGETS[key].maxClp)}</span>
-                            </li>
-                        `).join('')}
-                    </ul>
-                    <p class="text-[10px] leading-relaxed text-slate-500">Estimativas para o casal (5 dias), sem compras pessoais e sem vinícola. A faixa Média usa o ponto médio; o teto total em BRL arredonda para cima para não subestimar.</p>
                 </section>
             `;
         }
@@ -1904,19 +1841,17 @@
             const day = ITINERARY_DATA[dayKey];
             const schedule = DAILY_SCHEDULES[dayKey];
             return `
-                <section class="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 space-y-3" aria-label="Horários e observações ${day.label}">
-                    <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-teal-800">${day.label} • horários e feriado</h3>
-                        <ol class="mt-3 space-y-3">
-                            ${schedule.items.map(item => `
-                                <li class="flex gap-3 text-xs">
-                                    <span class="w-24 shrink-0 font-bold text-teal-800">${item.time}</span>
-                                    <span class="min-w-0 text-slate-700"><strong class="text-slate-900">${item.title}</strong><span class="mt-0.5 block leading-relaxed">${item.detail}</span></span>
-                                </li>
-                            `).join('')}
-                        </ol>
-                    </div>
-                    <p class="rounded-lg border border-teal-200 bg-white/70 p-3 text-[11px] leading-relaxed text-teal-950">${schedule.note}</p>
+                <section class="cp-surface border rounded-xl p-4 space-y-3" aria-label="Horários e observações ${day.label}">
+                    <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-accent-text pb-2 border-b cp-border">${day.label} • cronograma</h3>
+                    <ol class="divide-y cp-border">
+                        ${schedule.items.map(item => `
+                            <li class="flex gap-3 py-2.5 text-xs">
+                                <span class="w-24 shrink-0 font-mono-num text-[11px] font-semibold cp-accent-text pt-0.5">${item.time}</span>
+                                <span class="min-w-0 cp-ink-2"><strong class="cp-ink-1">${item.title}</strong><span class="mt-0.5 block leading-relaxed">${item.detail}</span></span>
+                            </li>
+                        `).join('')}
+                    </ol>
+                    <p class="cp-sunken border rounded-lg p-3 text-[11px] leading-relaxed cp-ink-2">${schedule.note}</p>
                 </section>
             `;
         }
@@ -2060,24 +1995,24 @@
 
             if (sidebarPanel && mapPanel) {
                 if (mode === 'map') {
-                    sidebarPanel.className = 'hidden lg:flex w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex-col lg:h-full z-10 shadow-lg lg:shadow-none';
-                    mapPanel.className = 'flex-1 min-h-0 relative h-full lg:h-full bg-slate-200';
+                    sidebarPanel.className = 'hidden lg:flex w-full min-h-0 lg:w-[440px] xl:w-[485px] cp-surface border-t lg:border-t-0 lg:border-r flex-col lg:h-full z-10';
+                    mapPanel.className = 'flex-1 min-h-0 relative h-full lg:h-full cp-sunken';
                 } else if (mode === 'list') {
-                    sidebarPanel.className = 'w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-full lg:h-full z-10 shadow-lg lg:shadow-none';
-                    mapPanel.className = 'hidden lg:block flex-1 min-h-0 relative lg:h-full bg-slate-200';
+                    sidebarPanel.className = 'w-full min-h-0 lg:w-[440px] xl:w-[485px] cp-surface border-t lg:border-t-0 lg:border-r flex-col flex h-full lg:h-full z-10';
+                    mapPanel.className = 'hidden lg:block flex-1 min-h-0 relative lg:h-full cp-sunken';
                 } else {
-                    sidebarPanel.className = 'w-full min-h-0 lg:w-[440px] xl:w-[485px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200 flex flex-col h-[54%] lg:h-full z-10 shadow-lg lg:shadow-none';
-                    mapPanel.className = 'flex-1 min-h-0 relative h-[46%] lg:h-full bg-slate-200';
+                    sidebarPanel.className = 'w-full min-h-0 lg:w-[440px] xl:w-[485px] cp-surface border-t lg:border-t-0 lg:border-r flex flex-col h-[54%] lg:h-full z-10';
+                    mapPanel.className = 'flex-1 min-h-0 relative h-[46%] lg:h-full cp-sunken';
                 }
             }
 
             document.querySelectorAll('[data-mobile-view]').forEach(btn => {
                 const isActive = btn.dataset.mobileView === mobileView;
                 btn.setAttribute('aria-pressed', String(isActive));
-                btn.className = `min-h-9 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
+                btn.className = `min-h-10 px-2.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
                     isActive
-                        ? 'bg-slate-900 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'cp-tab-active'
+                        : 'cp-ink-2 hover:opacity-80'
                 }`;
             });
 
@@ -2154,125 +2089,133 @@
 
             if (tabId === 'all') {
                 container.innerHTML = `
-                    <div class="bg-gradient-to-br from-indigo-600 to-slate-900 text-white p-4 rounded-2xl shadow-sm">
-                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-white/15 rounded-full mb-2">Visão Geral • 30/12/2026 a 03/01/2027</span>
-                        <h2 class="text-lg font-bold leading-snug">${ITINERARY_DATA.all.title}</h2>
-                        <p class="text-xs text-indigo-100 mt-1 leading-relaxed">${ITINERARY_DATA.all.summary}</p>
+                    <div class="pb-4 border-b cp-border">
+                        <span class="block text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">Visão Geral • 30/12 a 03/01</span>
+                        <h2 class="font-display text-xl font-bold cp-ink-1 mt-1 leading-snug">${ITINERARY_DATA.all.title}.</h2>
+                        <p class="text-xs cp-ink-2 mt-1.5 leading-relaxed">${ITINERARY_DATA.all.summary}</p>
                     </div>
 
                     <!-- Lista de Dias -->
                     <div class="space-y-2.5">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Selecione um dia para ver rota, distâncias e gastos</h3>
+                        <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-ink-3">Selecione um dia para ver rota, distâncias e gastos</h3>
+                        <div class="cp-surface border rounded-xl divide-y cp-border overflow-hidden">
                         ${['day1', 'day2', 'day3', 'day4', 'day5'].map(key => {
                             const d = ITINERARY_DATA[key];
                             const b = DAILY_BUDGETS[key];
                             return `
-                                <button type="button" onclick="selectTab('${key}')" class="group w-full text-left cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-300 rounded-xl p-3.5 transition">
+                                <button type="button" onclick="selectTab('${key}')" class="group w-full text-left cursor-pointer p-3.5 hover:bg-black/5 dark:hover:bg-white/5 transition block">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full ${d.badgeBg}">${d.label}</span>
-                                        <span class="text-[11px] font-semibold text-slate-500">${d.stops.length} pontos • ${formatCurrencyRange(b.minClp, b.maxClp, mainCurrency)}</span>
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold cp-ink-1">
+                                            <span class="w-2 h-2 rounded-full" style="background-color: ${d.color}"></span>
+                                            ${d.label}
+                                        </span>
+                                        <span class="text-[11px] font-semibold cp-ink-3 num">${d.stops.length} pontos • ${formatCurrencyRange(b.minClp, b.maxClp, mainCurrency)}</span>
                                     </div>
-                                    <h4 class="font-bold text-slate-900 text-sm mt-2 group-hover:text-indigo-600 transition">${d.title}</h4>
-                                    <p class="text-xs text-slate-500 mt-0.5">${d.subtitle}</p>
-                                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                                        <span class="font-semibold text-slate-700">${d.totalStats.distance}</span>
-                                        <span class="text-indigo-600 font-bold group-hover:translate-x-0.5 transition">Explorar →</span>
+                                    <h4 class="font-bold cp-ink-1 text-sm mt-1.5 group-hover:underline">${d.title}</h4>
+                                    <p class="text-xs cp-ink-3 mt-0.5">${d.subtitle}</p>
+                                    <div class="mt-2 flex items-center justify-between text-[11px]">
+                                        <span class="font-mono-num cp-ink-2">${d.totalStats.distance}</span>
+                                        <span class="cp-accent-text font-bold">Explorar →</span>
                                     </div>
                                 </button>
                             `;
                         }).join('')}
+                        </div>
                     </div>
 
                     ${renderTripBudgetCard()}
                 `;
             } else if (tabId === 'schedule') {
                 container.innerHTML = `
-                    <div class="rounded-2xl bg-teal-900 p-4 text-white">
-                        <span class="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold mb-1.5">Planejamento diário</span>
-                        <h2 class="text-lg font-bold">${ITINERARY_DATA.schedule.title}</h2>
-                        <p class="mt-1 text-xs text-teal-100">${ITINERARY_DATA.schedule.subtitle}</p>
+                    <div class="pb-4 border-b cp-border">
+                        <span class="block text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">Planejamento diário</span>
+                        <h2 class="font-display text-xl font-bold cp-ink-1 mt-1">${ITINERARY_DATA.schedule.title}.</h2>
+                        <p class="mt-1 text-xs cp-ink-2">${ITINERARY_DATA.schedule.subtitle}</p>
                     </div>
-                    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+                    <div class="rounded-xl border p-3 text-xs leading-relaxed" style="background-color: var(--warn-soft); border-color: var(--line); color: var(--warn);">
                         Horários e funcionamento em feriados são estimativas: confirme diretamente com atrações, restaurantes e transportes antes da viagem.
                     </div>
                     ${DAY_KEYS.map(renderScheduleCard).join('')}
                 `;
             } else if (tabId === 'summary') {
                 container.innerHTML = `
-                    <div class="bg-slate-900 text-white p-4 rounded-2xl">
-                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-amber-400/20 text-amber-300 rounded-full mb-1.5">Orçamento da viagem</span>
-                        <h2 class="text-base sm:text-lg font-bold">${ITINERARY_DATA.summary.title}</h2>
-                        <p class="text-xs text-slate-300 mt-1">${ITINERARY_DATA.summary.subtitle}</p>
+                    <div class="pb-4 border-b cp-border">
+                        <span class="block text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">Orçamento da viagem</span>
+                        <h2 class="font-display text-xl font-bold cp-ink-1 mt-1">${ITINERARY_DATA.summary.title}.</h2>
+                        <p class="text-xs cp-ink-2 mt-1">${ITINERARY_DATA.summary.subtitle}</p>
                     </div>
 
                     ${renderTripBudgetCard()}
 
-                    <div class="space-y-2.5">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Detalhamento por dia</h3>
+                    <div class="space-y-3">
+                        <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-ink-3">Detalhamento por dia</h3>
                         ${DAY_KEYS.map(renderBudgetCard).join('')}
                     </div>
                 `;
             } else {
                 const day = ITINERARY_DATA[tabId];
                 container.innerHTML = `
-                    <div>
-                        <span class="px-2.5 py-1 text-xs font-bold rounded-full ${day.badgeBg}">${day.label}</span>
-                        <h2 class="text-lg font-bold text-slate-900 mt-2 leading-snug">${day.title}</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">${day.subtitle}</p>
+                    <div class="pb-4 border-b cp-border">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] cp-accent-text">
+                            <span class="w-2 h-2 rounded-full" style="background-color: ${day.color}"></span>
+                            ${day.label}
+                        </span>
+                        <h2 class="font-display text-xl font-bold cp-ink-1 mt-1 leading-snug">${day.title}.</h2>
+                        <p class="text-xs cp-ink-2 mt-1">${day.subtitle}</p>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div class="bg-slate-50 border border-slate-200/80 p-3 rounded-xl">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Distância / Tempo</span>
-                            <span class="text-xs font-bold text-slate-800 mt-0.5 block">${day.totalStats.distance}</span>
+                    <div class="cp-sunken border rounded-xl grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x cp-border">
+                        <div class="p-3">
+                            <span class="text-[10px] font-bold uppercase tracking-wider cp-ink-3 block">Distância / Tempo</span>
+                            <span class="text-xs font-bold cp-ink-1 mt-0.5 block font-mono-num">${day.totalStats.distance}</span>
                         </div>
-                        <div class="bg-slate-50 border border-slate-200/80 p-3 rounded-xl">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Modal</span>
-                            <span class="text-xs font-bold text-slate-800 mt-0.5 block">${day.totalStats.recommendedModal}</span>
+                        <div class="p-3">
+                            <span class="text-[10px] font-bold uppercase tracking-wider cp-ink-3 block">Modal</span>
+                            <span class="text-xs font-bold cp-ink-1 mt-0.5 block">${day.totalStats.recommendedModal}</span>
                         </div>
                     </div>
 
                     <!-- Paradas Clicáveis -->
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pontos no Mapa (clique para focar)
+                            <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-ink-3 flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pontos no Mapa
                             </h3>
-                            <span class="text-[11px] font-bold text-slate-500">
+                            <span class="text-[11px] font-bold cp-ink-2 num">
                                 ${day.stops.filter(s => visitedStops.has(`${tabId}-${s.step}`)).length}/${day.stops.length} visitados
                             </span>
                         </div>
-                        <div class="relative pl-4 border-l-2 border-slate-200 space-y-3 my-2">
+                        <div class="relative pl-4 border-l cp-border-strong space-y-3 my-2">
                             ${day.stops.map(stop => {
                                 const stopKey = `${tabId}-${stop.step}`;
                                 const isActiveStop = activeStopKey === stopKey;
                                 const isVisited = visitedStops.has(stopKey);
                                 const mapsUrl = getGoogleMapsUrl(stop.coords[0], stop.coords[1]);
-                                const activeClasses = isActiveStop
-                                    ? 'ring-2 ring-indigo-500 bg-indigo-50 border-indigo-300'
+                                const stateClasses = isActiveStop
+                                    ? 'cp-stop-item cp-stop-active'
                                     : isVisited
-                                        ? 'bg-emerald-50/40 border-emerald-200'
-                                        : 'bg-slate-50 border-slate-200/80';
+                                        ? 'cp-stop-item cp-stop-visited'
+                                        : 'cp-stop-item';
                                 return `
-                                <div role="button" tabindex="0" data-stop-key="${stopKey}" aria-current="${isActiveStop ? 'true' : 'false'}" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')}" class="w-full text-left cursor-pointer group relative ${activeClasses} hover:bg-indigo-50/60 border hover:border-indigo-200 rounded-xl p-3 transition">
-                                    <span class="absolute -left-[25px] top-3 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-sm" style="background-color: ${day.color}">
+                                <div role="button" tabindex="0" data-stop-key="${stopKey}" aria-current="${isActiveStop ? 'true' : 'false'}" onclick="focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusOnStop(${stop.coords[0]}, ${stop.coords[1]}, '${stopKey}')}" class="w-full text-left cursor-pointer group relative ${stateClasses} rounded-xl p-3.5">
+                                    <span class="absolute -left-[25px] top-3.5 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center num" style="background-color: ${day.color}">
                                         ${stop.step}
                                     </span>
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
-                                        <span class="text-[10px] font-bold text-indigo-600 opacity-0 group-hover:opacity-100 transition">Ver no mapa ↗</span>
+                                        <span class="text-[11px] font-mono-num font-semibold cp-ink-3">${stop.time}</span>
+                                        <span class="text-[10px] font-bold cp-accent-text opacity-0 group-hover:opacity-100 transition">Ver no mapa ↗</span>
                                     </div>
-                                    <h4 class="text-xs font-bold text-slate-900 mt-0.5 ${isVisited ? 'line-through text-slate-500' : ''}">${stop.name}</h4>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">${stop.address}</p>
-                                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${stop.desc}</p>
-                                    <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5">
-                                        <button type="button" onclick="event.stopPropagation(); toggleVisitedStop('${stopKey}')" aria-pressed="${isVisited ? 'true' : 'false'}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition flex items-center gap-1 ${isVisited ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                                    <h4 class="text-sm font-bold cp-ink-1 mt-0.5 ${isVisited ? 'line-through opacity-70' : ''}">${stop.name}</h4>
+                                    <p class="text-[11px] cp-ink-3 mt-0.5">${stop.address}</p>
+                                    <p class="text-xs cp-ink-2 mt-1 leading-relaxed">${stop.desc}</p>
+                                    <div class="mt-3 pt-2.5 border-t cp-border flex flex-wrap items-center gap-1.5">
+                                        <button type="button" onclick="event.stopPropagation(); toggleVisitedStop('${stopKey}')" aria-pressed="${isVisited ? 'true' : 'false'}" class="min-h-10 px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition flex items-center gap-1 ${isVisited ? 'cp-accent-block' : 'cp-btn'}">
                                             ${isVisited ? '✓ Visitado' : 'Marcar visitado'}
                                         </button>
-                                        <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold no-underline transition">
+                                        <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="cp-btn-accent min-h-10 px-3 py-1.5 rounded-lg text-[11px] font-bold no-underline inline-flex items-center">
                                             Google Maps ↗
                                         </a>
-                                        <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="event.stopPropagation(); copyAddress(this.dataset.copyAddress, this)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer transition">
+                                        <button type="button" data-copy-address="${escapeHtmlAttr(`${stop.name}, ${stop.address}`)}" onclick="event.stopPropagation(); copyAddress(this.dataset.copyAddress, this)" class="cp-btn min-h-10 px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
                                             Copiar endereço
                                         </button>
                                     </div>
@@ -2284,21 +2227,23 @@
 
                     <!-- Trechos -->
                     <div class="space-y-2.5">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <h3 class="text-[11px] font-bold uppercase tracking-[0.1em] cp-ink-3 flex items-center gap-1.5">
                             <i data-lucide="route" class="w-3.5 h-3.5"></i> Trechos do Dia
                         </h3>
+                        <div class="cp-surface border rounded-xl divide-y cp-border">
                         ${day.legs.map((leg, idx) => `
-                            <div class="bg-white border border-slate-200 rounded-xl p-3">
-                                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-indigo-600 mb-1">
+                            <div class="p-3.5">
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold cp-accent-text mb-1">
                                     <span>Trecho ${idx + 1} • ${leg.modal}</span>
-                                    <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${leg.dist} • ${leg.time}</span>
+                                    <span class="cp-sunken border px-2 py-0.5 rounded-md font-mono-num cp-ink-2">${leg.dist} • ${leg.time}</span>
                                 </div>
-                                <div class="text-xs font-bold text-slate-800">
-                                    ${leg.from} <span class="text-slate-400 font-normal">→</span> ${leg.to}
+                                <div class="text-xs font-bold cp-ink-1">
+                                    ${leg.from} <span class="cp-ink-3 font-normal">→</span> ${leg.to}
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-1">${leg.detail}</p>
+                                <p class="text-[11px] cp-ink-3 mt-1">${leg.detail}</p>
                             </div>
                         `).join('')}
+                        </div>
                     </div>
 
                     ${renderBudgetCard(tabId)}
@@ -2325,8 +2270,8 @@
                 const item = ITINERARY_DATA[key];
                 const isActive = currentTab === key;
                 const activeClasses = isActive
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700';
+                    ? 'cp-tab-active'
+                    : 'cp-tab-idle';
 
                 return `
                     <button
