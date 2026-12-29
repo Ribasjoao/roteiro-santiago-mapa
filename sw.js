@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roteiro-santiago-v14';
+const CACHE_NAME = 'roteiro-santiago-v15';
 const CORE_ASSETS = [
   './',
   './index.html',

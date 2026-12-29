@@ -389,7 +389,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-[#8C2D2B] inline-block shrink-0"></span>
-                    <span class="cp-ink-2">Dia 1 (30/12) — Chegada & Centro</span>
+                    <span class="cp-ink-2">Dia 1 (30/12) — Chegada, Outlet & Centro</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-emerald-700 inline-block shrink-0"></span>
@@ -510,21 +510,22 @@
                 shortLabel: "30/12",
                 color: "#8C2D2B",
                 badgeBg: "bg-[#F6E6E3] text-[#8C2D2B]",
-                title: "Dia 1 (30/12/2026) — Chegada e Centro Histórico",
-                subtitle: "Aeroporto -> Hospedagem [22,1 km / ~19-35 min] -> Circuito Urbano [~16,4 km]",
+                title: "Dia 1 (30/12/2026) — Chegada, Outlet & Centro Histórico",
+                subtitle: "Aeroporto -> Hospedagem [22,1 km] -> Easton Outlet Mall (Quilicura) -> Centro & Lastarria",
                 carVerdict: {
                     worthIt: false,
                     badge: "NÃO COMPENSA ALUGAR CARRO NO DIA 1",
                     reason: "O trajeto do aeroporto até a Av. Ricardo Lyon 322 (22,1 km / ~19–35 min) é simples de transfer oficial, e o circuito urbano (~16,4 km somando idas, metrô e deslocamentos pela região central) concentra pontos muito próximos a pé e bem atendidos pelo metrô, evitando trânsito e estacionamento no centro."
                 },
                 totalStats: {
-                    distance: "22,1 km (Aeroporto) + ~16,4 km (Rota urbana)",
-                    recommendedModal: "Transfer + Metrô / Uber + Caminhada",
-                    estimatedCost: "CLP 98.000–153.000 (≈ R$ 536–836 para o casal)"
+                    distance: "22,1 km (Aeroporto) + ~32 km (Outlet ida/volta) + ~10 km (Centro)",
+                    recommendedModal: "Transfer + Uber (Outlet) + Metrô / Caminhada",
+                    estimatedCost: "CLP 123.000–188.000 (≈ R$ 672–1.027 para o casal, sem compras)"
                 },
                 routeSequence: [
                     AIRPORT_COORDS,
                     HOTEL_COORDS,
+                    [-33.3375, -70.7089], // Easton Outlet Mall (Quilicura)
                     [-33.4408, -70.6512], // Calle Agustinas (casas de câmbio)
                     [-33.4334537, -70.6510394], // Mercado Central
                     [-33.4378192, -70.6504879], // Plaza de Armas / Catedral
@@ -551,6 +552,14 @@
                     },
                     {
                         step: 3,
+                        time: "14h00–16h30",
+                        name: "Easton Outlet Mall (Corta-vento)",
+                        address: "Av. Presidente Eduardo Frei Montalva 9709, Quilicura (-33.3375, -70.7089)",
+                        coords: [-33.3375, -70.7089],
+                        desc: "Parada dedicada para comprar corta-vento e roupas outdoor (lojas como The North Face, Columbia, Lippi, Nike e Adidas). Se sobrar tempo, o Arauco Premium Outlet Buenaventura fica a ~5–10 min de Uber (-33.3312, -70.7138)."
+                    },
+                    {
+                        step: 4,
                         time: "Tarde",
                         name: "Calle Agustinas",
                         address: "Calle Agustinas 1000–1100, Centro (-33.4408, -70.6512)",
@@ -558,7 +567,7 @@
                         desc: "Região tradicional de casas de câmbio no centro para trocar Reais por Pesos Chilenos."
                     },
                     {
-                        step: 4,
+                        step: 5,
                         time: "Tarde",
                         name: "Mercado Central",
                         address: "San Pablo / Centro (-33.4334537, -70.6510394)",
@@ -566,7 +575,7 @@
                         desc: "Estrutura histórica em ferro e clássica parada para frutos do mar e culinária chilena."
                     },
                     {
-                        step: 5,
+                        step: 6,
                         time: "Tarde",
                         name: "Plaza de Armas / Catedral",
                         address: "Centro Histórico (-33.4378192, -70.6504879)",
@@ -574,7 +583,7 @@
                         desc: "Marco zero de Santiago, Catedral Metropolitana, entorno histórico e letreiro STGO."
                     },
                     {
-                        step: 6,
+                        step: 7,
                         time: "Fim de Tarde",
                         name: "Palacio de la Moneda",
                         address: "Centro Cívico (-33.442403, -70.6539274)",
@@ -582,7 +591,7 @@
                         desc: "Sede do governo chileno e praças cívicas no coração do centro."
                     },
                     {
-                        step: 7,
+                        step: 8,
                         time: "Fim de Tarde",
                         name: "Cerro Santa Lucía",
                         address: "Av. Libertador Bernardo O'Higgins (-33.4402778, -70.6433333)",
@@ -590,7 +599,7 @@
                         desc: "Mirante histórico de Santiago com jardins, escadarias e vista da cidade."
                     },
                     {
-                        step: 8,
+                        step: 9,
                         time: "Noite",
                         name: "Bocanáriz — Bairro Lastarria",
                         address: "Lastarria, Santiago (-33.4384002, -70.6413193)",
@@ -608,12 +617,20 @@
                         detail: "Ligação direta via autopista urbana até Providencia."
                     },
                     {
-                        from: "Hospedagem -> Agustinas -> Mercado -> Plaza -> Moneda -> Santa Lucía -> Bocanáriz",
-                        to: "Rota Urbana Completa (Dia 1)",
-                        dist: "~16,4 km",
-                        time: "Tarde / Noite",
-                        modal: "Metrô / Caminhada / Uber",
-                        detail: "Conecta a base em Providencia aos pontos centrais e Lastarria."
+                        from: "Hospedagem (Av. Ricardo Lyon 322)",
+                        to: "Easton Outlet Mall",
+                        dist: "~16 km",
+                        time: "~25-35 min",
+                        modal: "Uber",
+                        detail: "Deslocamento de Providencia a Quilicura para a parada de compras no outlet."
+                    },
+                    {
+                        from: "Easton Outlet Mall",
+                        to: "Centro Histórico (Calle Agustinas) -> Lastarria",
+                        dist: "~16 km + caminhada",
+                        time: "~25-35 min",
+                        modal: "Uber + Caminhada",
+                        detail: "Saída do outlet direto para o Centro Histórico e continuação a pé pelos pontos centrais e Lastarria."
                     }
                 ]
             },
@@ -937,11 +954,12 @@
 
         const DAILY_BUDGETS = {
             day1: {
-                minClp: 98000,
-                maxClp: 153000,
+                minClp: 123000,
+                maxClp: 188000,
                 items: [
                     { label: "Transfer compartilhado Transvip/Delfos", minClp: 20000, maxClp: 28000 },
-                    { label: "Almoço no Mercado Central (El Galeón)", minClp: 25000, maxClp: 40000 },
+                    { label: "Almoço rápido (Providencia ou praça do outlet)", minClp: 25000, maxClp: 40000 },
+                    { label: "Uber ida/volta para Easton Outlet Mall (Quilicura)", minClp: 25000, maxClp: 35000 },
                     { label: "Metrô/Uber", minClp: 8000, maxClp: 15000 },
                     { label: "Jantar com vinho no Bocanáriz", minClp: 45000, maxClp: 70000 }
                 ]
@@ -996,11 +1014,12 @@
             day1: {
                 items: [
                     { time: "11h00", title: "Pouso no Aeroporto Arturo Merino Benítez", detail: "Reserve cerca de 1h–1h30 para imigração, bagagens e saída do terminal." },
-                    { time: "12h00–14h30", title: "Transfer e chegada a Providencia", detail: "O trajeto até a hospedagem pode levar aproximadamente 1h–1h30, conforme trânsito." },
-                    { time: "Até ~18h", title: "Câmbio na Calle Agustinas", detail: "Faça o câmbio antes do City Tour; casas de câmbio costumam fechar por volta das 18h. Confirme horários na data." },
-                    { time: "Tarde/noite", title: "Centro Histórico, Mercado Central e Lastarria", detail: "Deixe o passeio pelo Centro Histórico para a tarde; jantar no Bocanáriz." }
+                    { time: "12h30–13h30", title: "Transfer, deixar malas na Av. Ricardo Lyon 322 e almoço rápido", detail: "Siga do aeroporto à hospedagem em Providencia, deixe as malas e faça um almoço rápido." },
+                    { time: "14h00–16h30", title: "Easton Outlet Mall (Quilicura) — foco em corta-vento", detail: "The North Face, Columbia, Lippi, Nike e Adidas; pagar em CLP." },
+                    { time: "17h00–18h00", title: "Câmbio na Calle Agustinas", detail: "Saia do outlet direto de Uber para o Centro antes do fechamento (~18h)." },
+                    { time: "Noite", title: "Centro Histórico & Bocanáriz (Lastarria)", detail: "Passeio pelo Centro Histórico e jantar no Bocanáriz, em Lastarria." }
                 ],
-                note: "Atrasos na imigração ou no transfer podem encurtar o tempo para o câmbio. Priorize Agustinas antes dos passeios."
+                note: "Como o outlet foi encaixado à tarde, o tempo para o câmbio na Calle Agustinas e o Centro Histórico fica mais apertado. Priorize o corta-vento primeiro e saia do outlet até ~16h30."
             },
             day2: {
                 items: [
